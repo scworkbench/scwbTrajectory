@@ -1,6 +1,7 @@
 test_current_trajectory_complete_scientific_surface_contract <- function() {
   trajectory_activate_pack()
-  actual <- wb_operation_pack_inspect("scwbtrajectory")$manifest
+  actual <- jsonlite::read_json(system.file("scworkbench", "operation-pack.json",
+    package = "scwbTrajectory"), simplifyVector = FALSE)
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
@@ -34,7 +35,7 @@ test_current_trajectory_segment_axis_and_atomic_retry_contract <- function() {
   cells <- x$cells[c(3L, 1L, 4L, 2L)]
   pseudotime <- wb_prim_cell_vector_family(rep("L1", 4L), cells, c(0, .4, .7, 1),
     meta = list(trajectory_fit_id = "finite_segment", engine = "slingshot"))
-  inputs <- list(pseudotime = pseudotime, lineage = "L1", segment_id = "finite_segment",
+  inputs <- list(pseudotime = pseudotime, cell_ids = cells, lineage = "L1", segment_id = "finite_segment",
     segment_order = 1L, source_engine = "slingshot", min_cells = 1L)
   operation <- "scwbtrajectory::trajectory_segment_from_artifacts"
   failed <- wb_operation_pack_sdk_run(x$bundle, operation, inputs, fault = "after_first_terminal")
