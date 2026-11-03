@@ -197,7 +197,7 @@
           "kind": "feature_table",
           "table_type": "trajectory_branch_compare",
           "feature_associations": {
-            "policy": "supplied_feature_ids_v1",
+            "policy": "supplied",
             "registry_source": "matrix"
           }
         },
@@ -2503,7 +2503,7 @@
           "kind": "feature_table",
           "table_type": "trajectory_de",
           "feature_associations": {
-            "policy": "supplied_feature_ids_v1",
+            "policy": "supplied",
             "registry_source": "matrix"
           }
         },
@@ -5504,7 +5504,7 @@
           "kind": "feature_table",
           "table_type": "trajectory_single_changepoints",
           "feature_associations": {
-            "policy": "supplied_feature_ids_v1",
+            "policy": "supplied",
             "registry_source": "matrix"
           }
         },
