@@ -205,7 +205,7 @@
           "name": "branch_summary",
           "kind": "obs_table",
           "table_type": "trajectory_branch_compare_summary",
-          "entity_kind": "observation"
+          "entity_kind": "branch_pair"
         }
       ]
     },
@@ -425,13 +425,13 @@
           "name": "trend_table",
           "kind": "obs_table",
           "table_type": "trajectory_route_smooth",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_route_smooth_summary",
-          "entity_kind": "observation"
+          "entity_kind": "route"
         }
       ]
     },
@@ -583,7 +583,7 @@
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "space_path_score_summary",
-          "entity_kind": "observation"
+          "entity_kind": "path"
         }
       ]
     },
@@ -1235,7 +1235,7 @@
           "name": "segment_manifest",
           "kind": "obs_table",
           "table_type": "trajectory_segment_manifest",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_segment"
         }
       ]
     },
@@ -1666,13 +1666,13 @@
           "name": "segment_manifest",
           "kind": "obs_table",
           "table_type": "trajectory_segment_manifest",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_segment"
         },
         {
           "name": "display_endpoint_qc",
           "kind": "obs_table",
           "table_type": "trajectory_segment_display_path_endpoint_qc",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_segment_endpoint"
         }
       ]
     },
@@ -2016,13 +2016,13 @@
           "name": "segment_local_table",
           "kind": "obs_table",
           "table_type": "trajectory_segment_local_membership",
-          "entity_kind": "observation"
+          "entity_kind": "cell_segment"
         },
         {
           "name": "composite_manifest",
           "kind": "obs_table",
           "table_type": "trajectory_segment_join_manifest",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_segment"
         },
         {
           "name": "composite_membership",
@@ -2361,13 +2361,13 @@
           "name": "path_manifest",
           "kind": "obs_table",
           "table_type": "trajectory_segment_path_join_manifest",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_segment"
         },
         {
           "name": "endpoint_qc",
           "kind": "obs_table",
           "table_type": "trajectory_segment_display_path_endpoint_qc",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_segment_endpoint"
         }
       ]
     },
@@ -2511,7 +2511,7 @@
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_de_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -2643,13 +2643,13 @@
           "name": "trend_table",
           "kind": "obs_table",
           "table_type": "trajectory_smooth",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_smooth_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -2787,13 +2787,13 @@
           "name": "signature_table",
           "kind": "obs_table",
           "table_type": "trajectory_signature_smooth",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_signature_smooth_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -3059,37 +3059,37 @@
           "name": "signature_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_curve",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "dynamics_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics",
-          "entity_kind": "observation"
+          "entity_kind": "feature_set"
         },
         {
           "name": "top_sets",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_top",
-          "entity_kind": "observation"
+          "entity_kind": "feature_set"
         },
         {
           "name": "driver_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_drivers",
-          "entity_kind": "observation"
+          "entity_kind": "feature"
         },
         {
           "name": "driver_curve_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_driver_curve",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -3197,13 +3197,13 @@
           "name": "signal_table",
           "kind": "obs_table",
           "table_type": "trajectory_vector_smooth",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_vector_smooth_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -3381,25 +3381,25 @@
           "name": "signal_table",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics_curve",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "dynamics_table",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics",
-          "entity_kind": "observation"
+          "entity_kind": "signal"
         },
         {
           "name": "top_signals",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics_top",
-          "entity_kind": "observation"
+          "entity_kind": "signal"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -3649,37 +3649,37 @@
           "name": "signature_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_curve",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "dynamics_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics",
-          "entity_kind": "observation"
+          "entity_kind": "feature_set"
         },
         {
           "name": "top_sets",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_top",
-          "entity_kind": "observation"
+          "entity_kind": "feature_set"
         },
         {
           "name": "driver_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_drivers",
-          "entity_kind": "observation"
+          "entity_kind": "feature"
         },
         {
           "name": "driver_curve_table",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_driver_curve",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -3845,25 +3845,25 @@
           "name": "signal_table",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics_curve",
-          "entity_kind": "observation"
+          "entity_kind": "trajectory_bin"
         },
         {
           "name": "dynamics_table",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics",
-          "entity_kind": "observation"
+          "entity_kind": "signal"
         },
         {
           "name": "top_signals",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics_top",
-          "entity_kind": "observation"
+          "entity_kind": "signal"
         },
         {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_signal_dynamics_summary",
-          "entity_kind": "observation"
+          "entity_kind": "lineage"
         }
       ]
     },
@@ -5014,7 +5014,7 @@
           "name": "branch_summary",
           "kind": "obs_table",
           "table_type": "palantir_branch_summary",
-          "entity_kind": "observation"
+          "entity_kind": "branch"
         },
         {
           "name": "entropy",
@@ -5512,7 +5512,7 @@
           "name": "trend_regions",
           "kind": "obs_table",
           "table_type": "trajectory_single_changepoint_regions",
-          "entity_kind": "observation"
+          "entity_kind": "changepoint_region"
         },
         {
           "name": "trend_density",
@@ -5523,7 +5523,7 @@
           "name": "run_summary",
           "kind": "obs_table",
           "table_type": "trajectory_single_changepoint_summary",
-          "entity_kind": "observation"
+          "entity_kind": "analysis_run"
         }
       ]
     }
