@@ -77,5 +77,30 @@ test_current_trajectory_checkpoint_native_dependencies_contract <- function() {
     setequal(vapply(dependencies, `[[`, "", "reference"), c("set:left", "set:right")),
     all(vapply(dependencies, function(x) identical(as.integer(x$count), 2L), logical(1))))
   wb_session_discard(result$session)
+  # The full recipient owner must recognize actual declared native facts and
+  # still reject an extra binding with no matching invocation source.
+  stopifnot(wb_finalize_recipient_bundle(x$bundle)$ready)
+  wb_close_bundle(x$bundle)
+  report <- wb_bundle_validation_report(x$root, "recipient")
+  stopifnot(report$ok, nrow(report$diagnostics) == 0L,
+    nrow(report$skipped_checks) == 0L,
+    identical(report$pre_validation_fingerprint, report$post_validation_fingerprint))
+  x$bundle <- wb_open_bundle(x$root)
+  inserted <- DBI::dbExecute(x$bundle$con, paste0(
+    "INSERT INTO prov_run_entity_bindings(snapshot_id,commit_id,run_id,direction,binding_name,",
+    "entity_kind,entity_id,relationship_type,path,content_hash,content_identity_scheme,source,",
+    "resolution_json,source_membership_sha256,source_membership_identity_scheme,source_member_count,",
+    "effective_membership_sha256,effective_membership_identity_scheme,effective_member_count) SELECT snapshot_id,commit_id,run_id,direction,",
+    "'declared_dependency.fabricated.cell_set.set:left',entity_kind,entity_id,",
+    "relationship_type,path,content_hash,content_identity_scheme,source,resolution_json,",
+    "source_membership_sha256,source_membership_identity_scheme,source_member_count,",
+    "effective_membership_sha256,effective_membership_identity_scheme,effective_member_count ",
+    "FROM prov_run_entity_bindings WHERE entity_kind='cell_set' AND entity_id='set:left' LIMIT 1;"))
+  stopifnot(inserted == 1L, wb_finalize_recipient_bundle(x$bundle)$ready)
+  wb_close_bundle(x$bundle)
+  rejected <- wb_bundle_validation_report(x$root, "recipient")
+  stopifnot(!rejected$ok, any(rejected$diagnostics$code ==
+    "RUN_NAMED_CELL_SET_BINDING_FABRICATED"),
+    identical(rejected$pre_validation_fingerprint, rejected$post_validation_fingerprint))
   TRUE
 }
