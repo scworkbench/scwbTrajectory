@@ -51,3 +51,31 @@ test_current_trajectory_segment_axis_and_atomic_retry_contract <- function() {
   wb_session_discard(good$session)
   TRUE
 }
+
+test_current_trajectory_checkpoint_native_dependencies_contract <- function() {
+  x <- trajectory_fixture(); on.exit(trajectory_close(x), add = TRUE)
+  wb_cell_set_replace(x$bundle, "set:left", x$cells[1:4], source = "finite-checkpoint")
+  wb_cell_set_replace(x$bundle, "set:right", x$cells[21:24], source = "finite-checkpoint")
+  result <- wb_session_run_op(wb_session_new(), x$bundle,
+    "scwbtrajectory::space_path_define", inputs = list(space = "latent",
+      cell_ids = x$cells[c(1L, 3L, 21L, 23L)],
+      checkpoint_sets = c("set:left", "set:right"), n_path_points = 8L,
+      path_id_out = "partial_checkpoints", min_cells = 1L))
+  promotion <- wb_session_promote_current(x$bundle, result$session, outputs = "path")
+  stopifnot(all(promotion$promoted$status == "ok"))
+  details <- wb_prov_run_details(x$bundle, result$run$run_id,
+    promotion$provenance_snapshot_id)
+  bindings <- details$entity_bindings
+  for (id in c("set:left", "set:right")) stopifnot(any(
+    bindings$direction == "input" & bindings$entity_kind == "cell_set" &
+      bindings$entity_id == id & bindings$relationship_type == "CONSUMES" &
+      bindings$source == "declared_native_dependency" &
+      grepl("^[a-f0-9]{64}$", bindings$content_hash)))
+  dependencies <- Filter(function(x) identical(x$kind, "cell_set"),
+    details$run$inputs$registry_dependencies)
+  stopifnot(length(dependencies) == 2L,
+    setequal(vapply(dependencies, `[[`, "", "reference"), c("set:left", "set:right")),
+    all(vapply(dependencies, function(x) identical(as.integer(x$count), 2L), logical(1))))
+  wb_session_discard(result$session)
+  TRUE
+}

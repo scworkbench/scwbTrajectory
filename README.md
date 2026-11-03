@@ -64,7 +64,8 @@ current-source qualification must report that failure separately from any
 same-input comparison with the unchanged original scientific callback.
 
 Run `Rscript tests/run_contract_tests.R` for the finite current declaration,
-projection, segment/atomic-retry and original summary-equation gate. The migration
+projection, segment/atomic-retry, native checkpoint dependencies and original
+summary-equation gate. The migration
 qualification evidence separately records all 26 public examples, real model
 runtimes, historical failures, same-input original-source comparisons, negative
 controls and producer-hidden recipients. Historical ABI/prototype test functions

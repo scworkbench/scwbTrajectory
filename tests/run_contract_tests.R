@@ -7,6 +7,7 @@ for (file in c("test_current_trajectory_contract.R", "test_s2_preparation_contra
 cases <- c("test_current_trajectory_complete_scientific_surface_contract",
   "test_current_trajectory_two_space_projection_and_retained_source_contract",
   "test_current_trajectory_segment_axis_and_atomic_retry_contract",
+  "test_current_trajectory_checkpoint_native_dependencies_contract",
   "test_trajectory_s2_explicit_pseudotime_selection_contract",
   "test_trajectory_s2_summary_equations_contract")
 results <- lapply(cases, function(name) {
