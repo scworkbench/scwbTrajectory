@@ -186,7 +186,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "outputs": [
@@ -413,7 +415,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "outputs": [
@@ -2467,7 +2471,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "self_linked_contained_model_reads": [
@@ -2606,7 +2612,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "self_linked_contained_model_reads": [
@@ -2748,7 +2756,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "self_linked_contained_model_reads": [
@@ -3018,7 +3028,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "self_linked_contained_model_reads": [
@@ -3617,19 +3629,19 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         },
         {
           "name": "pseudotime_ancestry",
           "kind": "artifact_ancestry",
-          "input": "pseudotime",
-          "activation": "when_resolved_from_artifact"
+          "input": "pseudotime"
         },
         {
           "name": "membership_ancestry",
           "kind": "artifact_ancestry",
-          "input": "membership",
-          "activation": "when_resolved_from_artifact"
+          "input": "membership"
         }
       ],
       "outputs": [
@@ -3820,14 +3832,12 @@
         {
           "name": "pseudotime_ancestry",
           "kind": "artifact_ancestry",
-          "input": "pseudotime",
-          "activation": "when_resolved_from_artifact"
+          "input": "pseudotime"
         },
         {
           "name": "membership_ancestry",
           "kind": "artifact_ancestry",
-          "input": "membership",
-          "activation": "when_resolved_from_artifact"
+          "input": "membership"
         }
       ],
       "outputs": [
@@ -3912,10 +3922,16 @@
         "type": "object",
         "properties": {
           "start.clus": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "end.clus": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -3923,7 +3939,10 @@
             }
           },
           "exclude_clusters": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -4055,10 +4074,16 @@
         "type": "object",
         "properties": {
           "start.clus": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "end.clus": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -4066,7 +4091,10 @@
             }
           },
           "exclude_clusters": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -4084,7 +4112,10 @@
             "default": true
           },
           "include_clusters": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -4092,7 +4123,10 @@
             }
           },
           "exclude_cells": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -4336,12 +4370,18 @@
         "type": "object",
         "properties": {
           "stretch": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0,
             "maximum": 10
           },
           "shrink": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0,
             "maximum": 1
           },
@@ -5263,7 +5303,10 @@
         "type": "object",
         "properties": {
           "features": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -5271,7 +5314,10 @@
             }
           },
           "feature_set": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "pseudotime_direction": {
             "type": "string",
@@ -5282,7 +5328,10 @@
             ]
           },
           "membership_compartment": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "smooth_window": {
             "type": "integer",
@@ -5353,7 +5402,10 @@
             "maximum": 1000000
           },
           "region_windows": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
               "type": "object",
               "properties": {
@@ -5417,7 +5469,9 @@
         {
           "name": "feature_sets",
           "kind": "feature_set_registry",
-          "matrix_input": "matrix"
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
         }
       ],
       "dimension_policies": [
