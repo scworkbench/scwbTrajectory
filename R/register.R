@@ -1,4 +1,4 @@
-#' Register the provisional scwbTrajectory operation pack
+#' Register the current scwbTrajectory operation pack
 #'
 #' Installation is inert. scworkbench invokes this zero-argument entry point
 #' only at its explicit operation-pack activation boundary.

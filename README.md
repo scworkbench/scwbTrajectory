@@ -1,64 +1,75 @@
 # scwbTrajectory
 
-This repository is the explicitly activated scworkbench
-Trajectory operation pack. Its integrated ABI-v3 manifest retains the accepted
-S1/S2/S4 and accepted Monocle3 operations and adds the Phase 5 S5 Palantir
-fit/project methods alongside the S3 non-adoption Slingshot methods:
-`slingshot`, `slingshot_fit`, `slingshot_lineage_weights`, and
-`slingshot_project`. Call all methods under the `scwbtrajectory::` namespace after
-explicit activation. `slingshot_adopt` remains a core operation; this pack
-does not claim external-state adoption.
+This explicitly activated R operation pack declares all 26 methods at version
+0.1.2 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
+`scwbtrajectory::` interface before execution. The standard profile's historical
+25-method qualification at 0.1.1 does not qualify this 26-method source.
 
-`trajectory_single_changepoint_regions` detects one change point per feature along
-an ordered pseudotime axis. Its numeric core runs in a private Python process using
-`ruptures`; the interpreter comes from `scwbTrajectory.changepoint_python`, else
-`SCWORKBENCH_CHANGEPPOINT_PYTHON`, else `python3`, and the probe publishes the
-interpreter path and the library versions it actually used in `run_summary`.
-Published ranks and pseudotime boundaries are half-open: boundary rank `b` sits
-before the cell at 0-based rank `b`, and `trend_density` publishes the count of
-boundary `b` at cell rank `b`. A region is gated by the density of its own
-direction: an up region by the up density, a down region by the down density. The
-combined density is published as a diagnostic and gates nothing, because mixing the
-directions lets a strong up population carry a lone down breakpoint over
-`change_threshold`. A feature with missing matrix values follows `non_finite_policy`:
-`drop` publishes it unanalysed with its `missing_value_count`, `error` rejects the
-run and names the feature and its count of missing values.
+The methods are:
 
-The accepted pack that the standard profile qualified has 25 operations at version
-0.1.1. This branch carries 26 operations at 0.1.2 and is experimental; it is not
-what that profile qualifies. Model-backed
-`trajectory_geneset_dynamics` and `trajectory_signal_dynamics` require `model`.
-Their separate `_explicit` operations require typed pseudotime and
-`pseudotime_key`; these are distinct identities, not a shortcut through the
-model interface. Inspect the qualified live interface before execution.
+- `trajectory_branch_compare`, `trajectory_route_smooth`, `space_path_score`,
+  `space_path_project_2d`, and `space_path_define`;
+- `trajectory_segment_from_artifacts`, `trajectory_space_path_segment`,
+  `trajectory_segment_join`, and `trajectory_segment_path_join`;
+- `trajectory_de`, `trajectory_smooth`, `trajectory_signature_smooth`,
+  `trajectory_geneset_dynamics`, `trajectory_vector_smooth`,
+  `trajectory_signal_dynamics`, `trajectory_geneset_dynamics_explicit`, and
+  `trajectory_signal_dynamics_explicit`;
+- `slingshot`, `slingshot_fit`, `slingshot_lineage_weights`,
+  `slingshot_project`, `monocle3_fit`, `monocle3_project`, `palantir_fit`,
+  `palantir_project`, and `trajectory_single_changepoint_regions`.
 
-Installation is inert. Activate the installed manifest explicitly with
-`wb_operation_pack_activate()`. The pack consumes only authenticated typed
-inputs and publishes complete declared output closures through core-owned
-atomic staging. It does not receive a bundle, database, registry, SQL, or
-committed-path handle.
+Scientific parameters, defaults, numerical methods, and the R-to-Python science
+remain those of the original 26-method source. Core supplies scoped readers,
+logical input axes, and writers. Callbacks receive no bundle/database handle or
+committed model path. Matrix methods scan the complete ordered feature axis in
+bounded partitions and apply their original scientific feature selection.
 
-`palantir_project` requires `pickle_execution_trust =
-"operator_verified_source_v1"`. This is an explicit operator trust decision,
-not a signature, sandbox, or proof that a hash-valid pickle is safe to execute.
-The private Python process receives bounded typed inputs and a checked
-stage-local model, never a bundle path or host model path.
+Fitted, display, query, and segment axes have separate scientific roles. Fit
+writers declare the fitted subset before cell-indexed siblings; sparse families
+and relation writers declare their actual ordered layouts. Segment writers
+submit their derived ordered cells through the issued writer. Named checkpoint
+axes, optional display/endpoints, and retained artifact collections are declared
+scientific dependencies. Their native lifecycle and producer facts participate
+in ordinary source validation and provenance. Scientific closures publish
+atomically through the existing core owners. The retained invocation records
+contain actual source/output references and completion facts.
 
-The 2D path projection declares its source space explicitly as a typed input.
-The old core surface inferred that source from `path$space_id`; callers should
-pass the same space as `source_space`. This is the only S1 call-shape
-difference and keeps state authority inside the ABI reader boundary.
+`trajectory_geneset_dynamics` and `trajectory_signal_dynamics` require a model;
+the separate `_explicit` methods require typed pseudotime and its key. The
+existing S2 model extractor accepts `SlingshotDataSet` or `cell_data_set`. It does
+not accept the `SingleCellExperiment` saved by `slingshot_fit`; that limitation is
+preserved. `slingshot_lineage_weights` and `slingshot_project` consume the latter
+model through their declared scoped readers. `slingshot_adopt` remains core-owned.
 
-All outputs use `exact_canonical_value` replay equivalence. Branch comparison
-publishes `branch_de_table` with `branch_summary`; route smoothing publishes
-`trend_table` with `fit_summary`; path scoring publishes `path_scores` with
-`fit_summary`; projection publishes `curves`. The engine stages and audits each
-declared output closure as one transition before any session output is visible.
+Palantir uses the existing private R-to-Python route. `palantir_project` requires
+`pickle_execution_trust = "operator_verified_source_v1"`; a matching digest
+establishes byte integrity and does not make an untrusted pickle safe to execute.
+The private process receives the selected scientific inputs and a checked local
+model copy. Configure its interpreter with `SCWORKBENCH_PYBENCH_PYTHON`.
 
-The S1 ABI adds two generic validation declarations without adding a reader or
-writer: `declared_keys_with_optional_prefix_v1` authenticates fixed family keys
-after an optional string prefix, and `data_dependent_family_v1` admits a
-runtime-sized path-family row axis while preserving kind and semantic checks.
-Projection also uses the engine's generic persisted-2D-space normalization,
-which converts the public `cell_id`/`x`/`y` table view to the authenticated
-row-named coordinate matrix transported to the pack.
+Single change-point computation uses Python `ruptures`. Its interpreter is
+`getOption("scwbTrajectory.changepoint_python")`, then
+`SCWORKBENCH_CHANGEPPOINT_PYTHON`, then `python3`. The published run summary
+reports the actual interpreter and scientific library versions; it does not
+silently install or substitute dependencies. Boundary rank `b` precedes the cell
+at zero-based rank `b`, and density is aligned to that rank. Region gating uses
+the density of its own direction. Missing expression follows the existing
+`non_finite_policy`: `drop` records it unanalysed; `error` rejects it.
+
+The original historical numerical fixtures remain evidence with their original
+tolerances. A different runtime or selected axis can fail those comparisons;
+current-source qualification must report that failure separately from any
+same-input comparison with the unchanged original scientific callback.
+
+Run `Rscript tests/run_contract_tests.R` for the finite current declaration,
+projection, segment/atomic-retry and original summary-equation gate. The migration
+qualification evidence separately records all 26 public examples, real model
+runtimes, historical failures, same-input original-source comparisons, negative
+controls and producer-hidden recipients. Historical ABI/prototype test functions
+and frozen numerical fixtures remain available in the source as historical
+references; the current gate does not claim they pass under the new declaration.
+The checked-in declaration is authoritative. `tools/validate_manifest.R` validates
+and explicitly loads the installed pair; the retired ABI manifest generators
+must not regenerate this current declaration.

@@ -1,0 +1,3582 @@
+{
+  "source": "de6e0810578e918cf9425858eddd0549e41195be",
+  "operations": [
+    {
+      "name": "trajectory_branch_compare",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "branch_a": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "branch_b": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feature_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_pct": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "p_adjust_method": {
+            "type": "string",
+            "default": "BH"
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "comparison",
+          "statistics"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "matrix",
+            "help": "Typed matrix input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "branch_membership",
+            "label": "branch_membership",
+            "help": "Typed branch_membership input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "branch_a",
+            "type": "string",
+            "help": "Branch/lineage key A."
+          },
+          {
+            "name": "branch_b",
+            "type": "string",
+            "help": "Branch/lineage key B."
+          },
+          {
+            "name": "feature_set",
+            "type": "string",
+            "help": "Optional matrix feature-set name."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Optional explicit feature IDs."
+          },
+          {
+            "name": "min_pct",
+            "type": "dbl",
+            "help": "Minimum detection fraction."
+          },
+          {
+            "name": "p_adjust_method",
+            "type": "string",
+            "help": "P-value adjustment method."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Authenticated feature chunk size."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "branch_de_table",
+            "description": "Declared branch_de_table terminal."
+          },
+          {
+            "name": "branch_summary",
+            "description": "Declared branch_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "branch_de_table": [
+          "branch_de_table",
+          "branch_summary"
+        ],
+        "branch_summary": [
+          "branch_de_table",
+          "branch_summary"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_route_smooth",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "route_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feature_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "n_bins": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 5,
+            "maximum": 1000
+          },
+          "summary_fun": {
+            "type": "string",
+            "default": "mean",
+            "enum": [
+              "mean",
+              "median"
+            ]
+          },
+          "min_cells_per_bin": {
+            "type": "integer",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "weight_mode": {
+            "type": "string",
+            "default": "probability",
+            "enum": [
+              "probability",
+              "binary_threshold"
+            ]
+          },
+          "prob_min": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "summary",
+          "route"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "matrix",
+            "help": "Typed matrix input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "branch_membership",
+            "label": "branch_membership",
+            "help": "Typed branch_membership input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route_key",
+            "type": "string",
+            "help": "Route key in branch membership."
+          },
+          {
+            "name": "feature_set",
+            "type": "string",
+            "help": "Optional matrix feature-set name."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Optional explicit feature IDs."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of pseudotime bins."
+          },
+          {
+            "name": "summary_fun",
+            "type": "choice",
+            "help": "Mean or median summary."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum cells per bin."
+          },
+          {
+            "name": "weight_mode",
+            "type": "choice",
+            "help": "Probability or binary weights."
+          },
+          {
+            "name": "prob_min",
+            "type": "dbl",
+            "help": "Minimum route probability."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Authenticated feature chunk size."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "trend_table",
+            "description": "Declared trend_table terminal."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Declared fit_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "trend_table": [
+          "fit_summary",
+          "trend_table"
+        ],
+        "fit_summary": [
+          "fit_summary",
+          "trend_table"
+        ]
+      }
+    },
+    {
+      "name": "space_path_score",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "score_mode": {
+            "type": "string",
+            "default": "orthogonal_projection",
+            "enum": [
+              "orthogonal_projection"
+            ]
+          },
+          "distance_metric": {
+            "type": "string",
+            "default": "euclidean",
+            "enum": [
+              "euclidean"
+            ]
+          },
+          "score_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "geometry",
+          "path"
+        ],
+        "inputs": [
+          {
+            "name": "space",
+            "label": "space",
+            "help": "Typed space input."
+          },
+          {
+            "name": "path",
+            "label": "path",
+            "help": "Typed path input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "score_mode",
+            "type": "choice",
+            "help": "Orthogonal-projection scoring mode."
+          },
+          {
+            "name": "distance_metric",
+            "type": "choice",
+            "help": "Euclidean distance metric."
+          },
+          {
+            "name": "score_prefix",
+            "type": "string",
+            "help": "Optional prefix for score keys."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "path_scores",
+            "description": "Declared path_scores terminal."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Declared fit_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "promotion_closure": {
+        "path_scores": [
+          "fit_summary",
+          "path_scores"
+        ],
+        "fit_summary": [
+          "fit_summary",
+          "path_scores"
+        ]
+      }
+    },
+    {
+      "name": "space_path_project_2d",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "project_mode": {
+            "type": "string",
+            "default": "local_interpolation",
+            "enum": [
+              "local_interpolation"
+            ]
+          },
+          "approx_points": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 2,
+            "maximum": 50000
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "geometry",
+          "path",
+          "display"
+        ],
+        "inputs": [
+          {
+            "name": "path",
+            "label": "path",
+            "help": "Typed path input."
+          },
+          {
+            "name": "source_space",
+            "label": "source_space",
+            "help": "Typed source_space input."
+          },
+          {
+            "name": "plot_space",
+            "label": "plot_space",
+            "help": "Typed plot_space input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_mode",
+            "type": "choice",
+            "help": "Local-interpolation projection mode."
+          },
+          {
+            "name": "approx_points",
+            "type": "int",
+            "help": "Optional display point count."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "curves",
+            "description": "Declared curves terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_path_2d_family"
+        },
+        {
+          "requirement_id": "rann_runtime",
+          "kind": "r_package",
+          "name": "RANN",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.6.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "nn2"
+        }
+      ],
+      "promotion_closure": {
+        "curves": [
+          "curves"
+        ]
+      }
+    },
+    {
+      "name": "space_path_define",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "checkpoint_sets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "fit_mode": {
+            "type": "string",
+            "default": "linear",
+            "enum": [
+              "linear",
+              "manifold_smooth"
+            ]
+          },
+          "checkpoint_summary": {
+            "type": "string",
+            "default": "centroid",
+            "enum": [
+              "centroid"
+            ]
+          },
+          "n_path_points": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 2,
+            "maximum": 50000
+          },
+          "smooth_k": {
+            "type": "integer",
+            "default": 30,
+            "minimum": 2,
+            "maximum": 5000
+          },
+          "smooth_n_iter": {
+            "type": "integer",
+            "default": 2,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "smooth_weight": {
+            "type": "string",
+            "default": "inverse_distance",
+            "enum": [
+              "inverse_distance",
+              "gaussian"
+            ]
+          },
+          "path_id_out": {
+            "type": "string",
+            "default": "space_path"
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "geometry",
+          "path"
+        ],
+        "inputs": [
+          {
+            "name": "space",
+            "label": "space",
+            "help": "Typed space input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "checkpoint_sets",
+            "type": "string_vec",
+            "help": "Ordered named checkpoints."
+          },
+          {
+            "name": "fit_mode",
+            "type": "choice",
+            "help": "Linear or manifold-smoothed fitting."
+          },
+          {
+            "name": "checkpoint_summary",
+            "type": "choice",
+            "help": "Checkpoint summary rule."
+          },
+          {
+            "name": "n_path_points",
+            "type": "int",
+            "help": "Optional path point count."
+          },
+          {
+            "name": "smooth_k",
+            "type": "int",
+            "help": "Smoothing neighbourhood size."
+          },
+          {
+            "name": "smooth_n_iter",
+            "type": "int",
+            "help": "Smoothing iterations."
+          },
+          {
+            "name": "smooth_weight",
+            "type": "choice",
+            "help": "Smoothing weight rule."
+          },
+          {
+            "name": "path_id_out",
+            "type": "string",
+            "help": "Output path key."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "path",
+            "description": "Declared path terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_space_path_family"
+        }
+      ],
+      "promotion_closure": {
+        "path": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_segment_from_artifacts",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "segment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "segment_order": {
+            "type": "number",
+            "default": 1
+          },
+          "lineage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composite_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allow_legacy": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "adapter",
+          "composition"
+        ],
+        "inputs": [
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "model",
+            "label": "model",
+            "help": "Typed model input."
+          },
+          {
+            "name": "lineage_weights",
+            "label": "lineage_weights",
+            "help": "Typed lineage_weights input."
+          },
+          {
+            "name": "membership",
+            "label": "membership",
+            "help": "Typed membership input."
+          },
+          {
+            "name": "confidence",
+            "label": "confidence",
+            "help": "Typed confidence input."
+          },
+          {
+            "name": "path",
+            "label": "path",
+            "help": "Typed path input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "segment_id",
+            "type": "string",
+            "help": "Segment identifier."
+          },
+          {
+            "name": "segment_order",
+            "type": "dbl",
+            "help": "Composite order."
+          },
+          {
+            "name": "lineage",
+            "type": "string",
+            "help": "Selected lineage key."
+          },
+          {
+            "name": "confidence_key",
+            "type": "string",
+            "help": "Optional confidence key."
+          },
+          {
+            "name": "source_engine",
+            "type": "string",
+            "help": "Fitted trajectory engine."
+          },
+          {
+            "name": "start_label",
+            "type": "string",
+            "help": "Start label."
+          },
+          {
+            "name": "end_label",
+            "type": "string",
+            "help": "End label."
+          },
+          {
+            "name": "composite_id",
+            "type": "string",
+            "help": "Optional composite identity."
+          },
+          {
+            "name": "allow_legacy",
+            "type": "bool",
+            "help": "Allow absent fit identity."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pseudotime",
+            "description": "Declared pseudotime terminal."
+          },
+          {
+            "name": "membership",
+            "description": "Declared membership terminal."
+          },
+          {
+            "name": "confidence",
+            "description": "Declared confidence terminal."
+          },
+          {
+            "name": "segment_manifest",
+            "description": "Declared segment_manifest terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "promotion_closure": {
+        "pseudotime": [
+          "confidence",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "membership": [
+          "confidence",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "confidence": [
+          "confidence",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "segment_manifest": [
+          "confidence",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_space_path_segment",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "segment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "segment_order": {
+            "type": "number",
+            "default": 1
+          },
+          "score_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_cells": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "distance_threshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "distance_quantile": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "start_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_lineage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_space_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_endpoint": {
+            "type": [
+              "object",
+              "string",
+              "null"
+            ]
+          },
+          "end_endpoint": {
+            "type": [
+              "object",
+              "string",
+              "null"
+            ]
+          },
+          "start_cell_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_cell_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint_summary_method": {
+            "type": "string",
+            "default": "centroid",
+            "enum": [
+              "centroid",
+              "medoid"
+            ]
+          },
+          "endpoint_max_distance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endpoint_qc_action": {
+            "type": "string",
+            "default": "fail",
+            "enum": [
+              "fail",
+              "warn",
+              "none"
+            ]
+          },
+          "composite_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pseudotime_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "bridge",
+          "composition"
+        ],
+        "inputs": [
+          {
+            "name": "path_scores",
+            "label": "path_scores",
+            "help": "Typed path_scores input."
+          },
+          {
+            "name": "path",
+            "label": "path",
+            "help": "Typed path input."
+          },
+          {
+            "name": "display_path",
+            "label": "display_path",
+            "help": "Typed display_path input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "segment_id",
+            "type": "string",
+            "help": "Segment identifier."
+          },
+          {
+            "name": "segment_order",
+            "type": "dbl",
+            "help": "Composite order."
+          },
+          {
+            "name": "score_prefix",
+            "type": "string",
+            "help": "Path-score key prefix."
+          },
+          {
+            "name": "candidate_cells",
+            "type": "string_vec",
+            "help": "Candidate cells."
+          },
+          {
+            "name": "distance_threshold",
+            "type": "dbl",
+            "help": "Distance threshold."
+          },
+          {
+            "name": "distance_quantile",
+            "type": "dbl",
+            "help": "Distance quantile."
+          },
+          {
+            "name": "display_space_id",
+            "type": "string",
+            "help": "Authenticated 2D display space."
+          },
+          {
+            "name": "start_endpoint",
+            "type": "string",
+            "help": "Start endpoint selector."
+          },
+          {
+            "name": "end_endpoint",
+            "type": "string",
+            "help": "End endpoint selector."
+          },
+          {
+            "name": "endpoint_qc_action",
+            "type": "choice",
+            "help": "Endpoint QC action."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pseudotime",
+            "description": "Declared pseudotime terminal."
+          },
+          {
+            "name": "membership",
+            "description": "Declared membership terminal."
+          },
+          {
+            "name": "confidence",
+            "description": "Declared confidence terminal."
+          },
+          {
+            "name": "segment_manifest",
+            "description": "Declared segment_manifest terminal."
+          },
+          {
+            "name": "display_endpoint_qc",
+            "description": "Declared display_endpoint_qc terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "promotion_closure": {
+        "pseudotime": [
+          "confidence",
+          "display_endpoint_qc",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "membership": [
+          "confidence",
+          "display_endpoint_qc",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "confidence": [
+          "confidence",
+          "display_endpoint_qc",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "segment_manifest": [
+          "confidence",
+          "display_endpoint_qc",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ],
+        "display_endpoint_qc": [
+          "confidence",
+          "display_endpoint_qc",
+          "membership",
+          "pseudotime",
+          "segment_manifest"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_segment_join",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "pseudotime": {
+                  "type": [
+                    "object",
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "composite_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composite_key": {
+            "type": "string",
+            "default": "composite_L1"
+          },
+          "join_policy": {
+            "type": "string",
+            "default": "exact_boundary_collapse",
+            "enum": [
+              "exact_boundary_collapse"
+            ]
+          },
+          "min_weight": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "allow_legacy": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "composition",
+          "provenance"
+        ],
+        "inputs": [],
+        "parameters": [
+          {
+            "name": "segments",
+            "type": "list",
+            "help": "Ordered retained segments."
+          },
+          {
+            "name": "composite_id",
+            "type": "string",
+            "help": "Composite identity."
+          },
+          {
+            "name": "composite_key",
+            "type": "string",
+            "help": "Composite key."
+          },
+          {
+            "name": "join_policy",
+            "type": "choice",
+            "help": "Boundary policy."
+          },
+          {
+            "name": "min_weight",
+            "type": "dbl",
+            "help": "Lineage-weight floor."
+          },
+          {
+            "name": "allow_legacy",
+            "type": "bool",
+            "help": "Allow absent fit identity."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "composite_pseudotime_unit_segment",
+            "description": "Declared composite_pseudotime_unit_segment terminal."
+          },
+          {
+            "name": "composite_pseudotime_cell_weighted_0_1",
+            "description": "Declared composite_pseudotime_cell_weighted_0_1 terminal."
+          },
+          {
+            "name": "segment_local_table",
+            "description": "Declared segment_local_table terminal."
+          },
+          {
+            "name": "composite_manifest",
+            "description": "Declared composite_manifest terminal."
+          },
+          {
+            "name": "composite_membership",
+            "description": "Declared composite_membership terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "promotion_closure": {
+        "composite_pseudotime_unit_segment": [
+          "composite_manifest",
+          "composite_membership",
+          "composite_pseudotime_cell_weighted_0_1",
+          "composite_pseudotime_unit_segment",
+          "segment_local_table"
+        ],
+        "composite_pseudotime_cell_weighted_0_1": [
+          "composite_manifest",
+          "composite_membership",
+          "composite_pseudotime_cell_weighted_0_1",
+          "composite_pseudotime_unit_segment",
+          "segment_local_table"
+        ],
+        "segment_local_table": [
+          "composite_manifest",
+          "composite_membership",
+          "composite_pseudotime_cell_weighted_0_1",
+          "composite_pseudotime_unit_segment",
+          "segment_local_table"
+        ],
+        "composite_manifest": [
+          "composite_manifest",
+          "composite_membership",
+          "composite_pseudotime_cell_weighted_0_1",
+          "composite_pseudotime_unit_segment",
+          "segment_local_table"
+        ],
+        "composite_membership": [
+          "composite_manifest",
+          "composite_membership",
+          "composite_pseudotime_cell_weighted_0_1",
+          "composite_pseudotime_unit_segment",
+          "segment_local_table"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_segment_path_join",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "path": {
+                  "type": [
+                    "object",
+                    "string",
+                    "null"
+                  ]
+                },
+                "segment_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "order": {
+                  "type": "number"
+                },
+                "lineage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "start_endpoint": {
+                  "type": [
+                    "object",
+                    "string",
+                    "null"
+                  ]
+                },
+                "end_endpoint": {
+                  "type": [
+                    "object",
+                    "string",
+                    "null"
+                  ]
+                },
+                "display_space_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_engine": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "start_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "start_cell_set": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end_cell_set": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "endpoint_summary_method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "endpoint_max_distance": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "endpoint_qc_action": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "composite_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composite_key": {
+            "type": "string",
+            "default": "composite_path"
+          },
+          "display_space_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint_summary_method": {
+            "type": "string",
+            "default": "centroid",
+            "enum": [
+              "centroid",
+              "medoid"
+            ]
+          },
+          "endpoint_max_distance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endpoint_qc_action": {
+            "type": "string",
+            "default": "fail",
+            "enum": [
+              "fail",
+              "warn",
+              "none"
+            ]
+          },
+          "allow_legacy": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "display",
+          "composition"
+        ],
+        "inputs": [],
+        "parameters": [
+          {
+            "name": "paths",
+            "type": "list",
+            "help": "Ordered retained paths."
+          },
+          {
+            "name": "composite_id",
+            "type": "string",
+            "help": "Composite identity."
+          },
+          {
+            "name": "composite_key",
+            "type": "string",
+            "help": "Composite path key."
+          },
+          {
+            "name": "display_space_id",
+            "type": "string",
+            "help": "Fallback 2D space."
+          },
+          {
+            "name": "endpoint_summary_method",
+            "type": "choice",
+            "help": "Centroid or medoid."
+          },
+          {
+            "name": "endpoint_max_distance",
+            "type": "dbl",
+            "help": "Endpoint tolerance."
+          },
+          {
+            "name": "endpoint_qc_action",
+            "type": "choice",
+            "help": "Endpoint QC action."
+          },
+          {
+            "name": "allow_legacy",
+            "type": "bool",
+            "help": "Allow absent fit identity."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "curves",
+            "description": "Declared curves terminal."
+          },
+          {
+            "name": "path_manifest",
+            "description": "Declared path_manifest terminal."
+          },
+          {
+            "name": "endpoint_qc",
+            "description": "Declared endpoint_qc terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_path_2d_family"
+        }
+      ],
+      "promotion_closure": {
+        "curves": [
+          "curves",
+          "endpoint_qc",
+          "path_manifest"
+        ],
+        "path_manifest": [
+          "curves",
+          "endpoint_qc",
+          "path_manifest"
+        ],
+        "endpoint_qc": [
+          "curves",
+          "endpoint_qc",
+          "path_manifest"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_de",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "feature_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "lineage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_pct_nonzero": {
+            "type": "number"
+          },
+          "min_sd": {
+            "type": "number"
+          },
+          "p_adjust_method": {
+            "type": "string"
+          },
+          "test": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "de_table": [
+          "de_table",
+          "fit_summary"
+        ],
+        "fit_summary": [
+          "de_table",
+          "fit_summary"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_smooth",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "feature_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "lineage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "summary_fun": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "trend_table": [
+          "fit_summary",
+          "trend_table"
+        ],
+        "fit_summary": [
+          "fit_summary",
+          "trend_table"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_signature_smooth",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "feature_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "lineage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "score_method": {
+            "type": "string"
+          },
+          "summary_fun": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "feature_set"
+        ]
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "signature_table": [
+          "fit_summary",
+          "signature_table"
+        ],
+        "fit_summary": [
+          "fit_summary",
+          "signature_table"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_geneset_dynamics",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "bootstrap_n": {
+            "type": "integer"
+          },
+          "bootstrap_seed": {
+            "type": "integer"
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "ci_level": {
+            "type": "number"
+          },
+          "class_min_amplitude": {
+            "type": "number"
+          },
+          "end_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feature_sets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "lineage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "loess_span": {
+            "type": "number"
+          },
+          "low_abundance_max_score": {
+            "type": "number"
+          },
+          "max_set_size": {
+            "type": "integer"
+          },
+          "min_amplitude": {
+            "type": "number"
+          },
+          "min_bins_observed": {
+            "type": "integer"
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "min_detected_fraction": {
+            "type": "number"
+          },
+          "min_features_detected": {
+            "type": "integer"
+          },
+          "min_max_score": {
+            "type": "number"
+          },
+          "min_mean_score": {
+            "type": "number"
+          },
+          "min_set_size": {
+            "type": "integer"
+          },
+          "min_signal_to_noise": {
+            "type": "number"
+          },
+          "monotonic_min_abs_rho": {
+            "type": "number"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "n_permutations": {
+            "type": "integer"
+          },
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "on_off_min_delta": {
+            "type": "number"
+          },
+          "p_adjust_method": {
+            "type": "string"
+          },
+          "permutation_seed": {
+            "type": "integer"
+          },
+          "pseudotime_direction": {
+            "type": "string"
+          },
+          "score_method": {
+            "type": "string"
+          },
+          "smooth_method": {
+            "type": "string"
+          },
+          "start_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary_fun": {
+            "type": "string"
+          },
+          "top_driver_genes": {
+            "type": "integer"
+          },
+          "top_n": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace"
+        ]
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "signature_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "dynamics_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "top_sets": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "driver_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "driver_curve_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "fit_summary": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_vector_smooth",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "lineage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "signal_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "summary_fun": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "signal_table": [
+          "fit_summary",
+          "signal_table"
+        ],
+        "fit_summary": [
+          "fit_summary",
+          "signal_table"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_signal_dynamics",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "bootstrap_n": {
+            "type": "integer"
+          },
+          "bootstrap_seed": {
+            "type": "integer"
+          },
+          "ci_level": {
+            "type": "number"
+          },
+          "class_min_amplitude": {
+            "type": "number"
+          },
+          "end_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineage": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "loess_span": {
+            "type": "number"
+          },
+          "min_amplitude": {
+            "type": "number"
+          },
+          "min_bins_observed": {
+            "type": "integer"
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "monotonic_min_abs_rho": {
+            "type": "number"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "on_off_min_delta": {
+            "type": "number"
+          },
+          "pseudotime_direction": {
+            "type": "string"
+          },
+          "signal_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "smooth_method": {
+            "type": "string"
+          },
+          "start_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary_fun": {
+            "type": "string"
+          },
+          "top_n": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "signal_table": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ],
+        "dynamics_table": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ],
+        "top_signals": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ],
+        "fit_summary": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_geneset_dynamics_explicit",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "bootstrap_n": {
+            "type": "integer"
+          },
+          "bootstrap_seed": {
+            "type": "integer"
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "ci_level": {
+            "type": "number"
+          },
+          "class_min_amplitude": {
+            "type": "number"
+          },
+          "end_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feature_sets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "loess_span": {
+            "type": "number"
+          },
+          "low_abundance_max_score": {
+            "type": "number"
+          },
+          "max_set_size": {
+            "type": "integer"
+          },
+          "min_amplitude": {
+            "type": "number"
+          },
+          "min_bins_observed": {
+            "type": "integer"
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "min_detected_fraction": {
+            "type": "number"
+          },
+          "min_features_detected": {
+            "type": "integer"
+          },
+          "min_max_score": {
+            "type": "number"
+          },
+          "min_mean_score": {
+            "type": "number"
+          },
+          "min_set_size": {
+            "type": "integer"
+          },
+          "min_signal_to_noise": {
+            "type": "number"
+          },
+          "monotonic_min_abs_rho": {
+            "type": "number"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "n_permutations": {
+            "type": "integer"
+          },
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "on_off_min_delta": {
+            "type": "number"
+          },
+          "p_adjust_method": {
+            "type": "string"
+          },
+          "permutation_seed": {
+            "type": "integer"
+          },
+          "pseudotime_direction": {
+            "type": "string"
+          },
+          "pseudotime_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "score_method": {
+            "type": "string"
+          },
+          "smooth_method": {
+            "type": "string"
+          },
+          "start_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary_fun": {
+            "type": "string"
+          },
+          "top_driver_genes": {
+            "type": "integer"
+          },
+          "top_n": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace",
+          "pseudotime_key"
+        ]
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "signature_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "dynamics_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "top_sets": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "driver_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "driver_curve_table": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ],
+        "fit_summary": [
+          "driver_curve_table",
+          "driver_table",
+          "dynamics_table",
+          "fit_summary",
+          "signature_table",
+          "top_sets"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_signal_dynamics_explicit",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "bootstrap_n": {
+            "type": "integer"
+          },
+          "bootstrap_seed": {
+            "type": "integer"
+          },
+          "ci_level": {
+            "type": "number"
+          },
+          "class_min_amplitude": {
+            "type": "number"
+          },
+          "end_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loess_span": {
+            "type": "number"
+          },
+          "min_amplitude": {
+            "type": "number"
+          },
+          "min_bins_observed": {
+            "type": "integer"
+          },
+          "min_cells_per_bin": {
+            "type": "integer"
+          },
+          "monotonic_min_abs_rho": {
+            "type": "number"
+          },
+          "n_bins": {
+            "type": "integer"
+          },
+          "on_off_min_delta": {
+            "type": "number"
+          },
+          "pseudotime_direction": {
+            "type": "string"
+          },
+          "pseudotime_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signal_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "smooth_method": {
+            "type": "string"
+          },
+          "start_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary_fun": {
+            "type": "string"
+          },
+          "top_n": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "pseudotime_key"
+        ]
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        }
+      ],
+      "promotion_closure": {
+        "signal_table": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ],
+        "dynamics_table": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ],
+        "top_signals": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ],
+        "fit_summary": [
+          "dynamics_table",
+          "fit_summary",
+          "signal_table",
+          "top_signals"
+        ]
+      }
+    },
+    {
+      "name": "slingshot",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "start.clus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end.clus": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "exclude_clusters": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "stretch": {
+            "type": "number",
+            "default": 2,
+            "minimum": 0,
+            "maximum": 10
+          },
+          "reweight": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "slingshot_runtime",
+          "kind": "r_package",
+          "name": "slingshot",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.8.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "slingshot"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        }
+      ],
+      "promotion_closure": {
+        "pseudotime": [
+          "curves",
+          "pseudotime"
+        ],
+        "curves": [
+          "curves",
+          "pseudotime"
+        ]
+      }
+    },
+    {
+      "name": "slingshot_fit",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "start.clus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end.clus": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "exclude_clusters": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "stretch": {
+            "type": "number",
+            "default": 2,
+            "minimum": 0,
+            "maximum": 10
+          },
+          "reweight": {
+            "type": "boolean",
+            "default": true
+          },
+          "include_clusters": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "exclude_cells": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "shrink": {
+            "type": "number",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maxit": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "slingshot_runtime",
+          "kind": "r_package",
+          "name": "slingshot",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.8.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "slingshot"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        }
+      ],
+      "promotion_closure": {
+        "model": [
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ],
+        "pseudotime": [
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ],
+        "lineage_weights": [
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ]
+      }
+    },
+    {
+      "name": "slingshot_lineage_weights",
+      "params_schema": {
+        "type": "object",
+        "properties": [],
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "slingshot_runtime",
+          "kind": "r_package",
+          "name": "slingshot",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.8.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "slingshot"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        }
+      ],
+      "promotion_closure": {
+        "lineage_weights": [
+          "lineage_weights"
+        ]
+      }
+    },
+    {
+      "name": "slingshot_project",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "stretch": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10
+          },
+          "shrink": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "approx_points": {
+            "type": "integer",
+            "default": 200,
+            "minimum": 0,
+            "maximum": 5000
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "slingshot_runtime",
+          "kind": "r_package",
+          "name": "slingshot",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.8.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "slingshot"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        }
+      ],
+      "promotion_closure": {
+        "curves": [
+          "curves"
+        ]
+      }
+    },
+    {
+      "name": "monocle3_fit",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "dims": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "root_cells": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "root_pr_nodes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "k": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 2,
+            "maximum": 500
+          },
+          "cluster_method": {
+            "type": "string",
+            "default": "leiden",
+            "enum": [
+              "leiden",
+              "louvain"
+            ]
+          },
+          "num_iter": {
+            "type": "integer",
+            "default": 2,
+            "minimum": 1,
+            "maximum": 200
+          },
+          "partition_qval": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "weight": {
+            "type": "boolean",
+            "default": false
+          },
+          "resolution": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "random_seed": {
+            "type": "integer",
+            "default": 42,
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "use_partition": {
+            "type": "boolean",
+            "default": false
+          },
+          "close_loop": {
+            "type": "boolean",
+            "default": false
+          },
+          "verbose": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "monocle3_runtime",
+          "kind": "r_package",
+          "name": "monocle3",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.4.0,<2.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "new_cell_data_set"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        },
+        {
+          "requirement_id": "igraph_runtime",
+          "kind": "r_package",
+          "name": "igraph",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "is_tree"
+        }
+      ],
+      "promotion_closure": {
+        "pseudotime": [
+          "branch_membership",
+          "model",
+          "pseudotime"
+        ],
+        "branch_membership": [
+          "branch_membership",
+          "model",
+          "pseudotime"
+        ],
+        "model": [
+          "branch_membership",
+          "model",
+          "pseudotime"
+        ]
+      }
+    },
+    {
+      "name": "monocle3_project",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "approx_points": {
+            "type": "integer",
+            "default": 200,
+            "minimum": 0,
+            "maximum": 5000
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "monocle3_runtime",
+          "kind": "r_package",
+          "name": "monocle3",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.4.0,<2.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "new_cell_data_set"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        },
+        {
+          "requirement_id": "igraph_runtime",
+          "kind": "r_package",
+          "name": "igraph",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "is_tree"
+        }
+      ],
+      "promotion_closure": {
+        "curves": [
+          "curves"
+        ]
+      }
+    },
+    {
+      "name": "palantir_fit",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "root_cell": {
+            "type": "string",
+            "minLength": 1
+          },
+          "terminal_cells": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "dims": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "knn": {
+            "type": "integer",
+            "default": 30,
+            "minimum": 2,
+            "maximum": 1000
+          },
+          "n_diffusion_components": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 2,
+            "maximum": 200
+          },
+          "n_waypoints": {
+            "type": "integer",
+            "default": 300,
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "use_early_cell_as_start": {
+            "type": "boolean",
+            "default": true
+          },
+          "seed": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "maximum": 999999
+          }
+        },
+        "required": [
+          "root_cell",
+          "terminal_cells",
+          "dims"
+        ],
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        }
+      ],
+      "promotion_closure": {
+        "pseudotime": [
+          "branch_membership",
+          "branch_summary",
+          "entropy",
+          "model",
+          "pseudotime"
+        ],
+        "branch_membership": [
+          "branch_membership",
+          "branch_summary",
+          "entropy",
+          "model",
+          "pseudotime"
+        ],
+        "branch_summary": [
+          "branch_membership",
+          "branch_summary",
+          "entropy",
+          "model",
+          "pseudotime"
+        ],
+        "entropy": [
+          "branch_membership",
+          "branch_summary",
+          "entropy",
+          "model",
+          "pseudotime"
+        ],
+        "model": [
+          "branch_membership",
+          "branch_summary",
+          "entropy",
+          "model",
+          "pseudotime"
+        ]
+      }
+    },
+    {
+      "name": "palantir_project",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "prob_min": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "smoothness": {
+            "type": "number",
+            "default": 1,
+            "minimum": 0.05,
+            "maximum": 20
+          },
+          "min_cells_per_branch": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "approx_points": {
+            "type": "integer",
+            "default": 200,
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "pickle_execution_trust": {
+            "type": "string",
+            "enum": [
+              "operator_verified_source_v1"
+            ]
+          }
+        },
+        "required": [
+          "pickle_execution_trust"
+        ],
+        "additionalProperties": false
+      },
+      "public_interface": null,
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        }
+      ],
+      "promotion_closure": {
+        "curves": [
+          "curves"
+        ]
+      }
+    },
+    {
+      "name": "trajectory_single_changepoint_regions",
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "feature_set": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pseudotime_direction": {
+            "type": "string",
+            "default": "ascending",
+            "enum": [
+              "ascending",
+              "descending"
+            ]
+          },
+          "membership_compartment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "smooth_window": {
+            "type": "integer",
+            "default": 200,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "window_width": {
+            "type": "integer",
+            "default": 100,
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "window_jump": {
+            "type": "integer",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "window_min_size": {
+            "type": "integer",
+            "default": 2,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "direction_window": {
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "density_smooth_window": {
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "density_scale": {
+            "type": "number",
+            "default": 20,
+            "minimum": 0
+          },
+          "change_threshold": {
+            "type": "number",
+            "default": 30,
+            "minimum": 0
+          },
+          "non_finite_policy": {
+            "type": "string",
+            "default": "error",
+            "enum": [
+              "error",
+              "drop"
+            ]
+          },
+          "degenerate_bkp_policy": {
+            "type": "string",
+            "default": "error",
+            "enum": [
+              "error",
+              "drop"
+            ]
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 256,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "region_windows": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "region_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "rank_start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rank_end": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "region_id",
+                "direction",
+                "rank_start",
+                "rank_end"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "changepoint",
+          "pseudotime"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "matrix",
+            "help": "Typed matrix input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "membership",
+            "label": "membership",
+            "help": "Typed membership input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Optional explicit feature IDs."
+          },
+          {
+            "name": "feature_set",
+            "type": "string",
+            "help": "Optional matrix feature-set name."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "choice",
+            "help": "Ascending or descending axis."
+          },
+          {
+            "name": "membership_compartment",
+            "type": "string",
+            "help": "Optional cell-vector compartment restricting the axis."
+          },
+          {
+            "name": "smooth_window",
+            "type": "int",
+            "help": "Centred pre-smoothing window."
+          },
+          {
+            "name": "window_width",
+            "type": "int",
+            "help": "Sliding-window cost width."
+          },
+          {
+            "name": "window_jump",
+            "type": "int",
+            "help": "Breakpoint quantisation step."
+          },
+          {
+            "name": "window_min_size",
+            "type": "int",
+            "help": "Minimum segment length."
+          },
+          {
+            "name": "direction_window",
+            "type": "int",
+            "help": "Samples averaged either side."
+          },
+          {
+            "name": "density_smooth_window",
+            "type": "int",
+            "help": "Breakpoint histogram smoothing."
+          },
+          {
+            "name": "density_scale",
+            "type": "dbl",
+            "help": "Multiplier on the smoothed histogram."
+          },
+          {
+            "name": "change_threshold",
+            "type": "dbl",
+            "help": "Density at which a rank is significant for its own direction: up regions are gated by the up density, down regions by the down density."
+          },
+          {
+            "name": "non_finite_policy",
+            "type": "choice",
+            "help": "Error or drop on missing (null) or non-finite input values."
+          },
+          {
+            "name": "degenerate_bkp_policy",
+            "type": "choice",
+            "help": "Error or drop when no interior breakpoint exists."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Authenticated feature chunk size."
+          },
+          {
+            "name": "region_windows",
+            "type": "list",
+            "help": "Objects of region_id, direction, rank_start, rank_end; ranks are half-open [rank_start, rank_end). Omit to analyse the whole axis in both directions."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "feature_single_changepoints",
+            "description": "Declared feature_single_changepoints terminal."
+          },
+          {
+            "name": "trend_regions",
+            "description": "Declared trend_regions terminal."
+          },
+          {
+            "name": "trend_density",
+            "description": "Declared trend_density terminal."
+          },
+          {
+            "name": "run_summary",
+            "description": "Declared run_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "feature_single_changepoints": [
+          "feature_single_changepoints",
+          "run_summary",
+          "trend_density",
+          "trend_regions"
+        ],
+        "trend_regions": [
+          "feature_single_changepoints",
+          "run_summary",
+          "trend_density",
+          "trend_regions"
+        ],
+        "trend_density": [
+          "feature_single_changepoints",
+          "run_summary",
+          "trend_density",
+          "trend_regions"
+        ],
+        "run_summary": [
+          "feature_single_changepoints",
+          "run_summary",
+          "trend_density",
+          "trend_regions"
+        ]
+      }
+    }
+  ]
+}

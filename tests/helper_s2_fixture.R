@@ -109,7 +109,7 @@ trajectory_s2_mock_boundary <- function(x, fault_terminal = NULL) {
     invisible(TRUE)
   })
   context <- list(effective_cells = x$cells,
-    typed_slice_reads = list(matrix_chunks = list(features = x$features)))
+    inputs = list(matrix = list(features = x$features)))
   list(readers = readers, writers = writers, context = context,
     state = state, snapshot = snapshot)
 }
