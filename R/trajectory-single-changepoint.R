@@ -270,7 +270,7 @@
     "density_scale must be positive and change_threshold finite.")
 
   all_features <- as.character(
-    context$typed_slice_reads$matrix_chunks$features)
+    context$inputs$matrix$features)
   features <- .trajectory_feature_sets(readers, params, all_features,
     required = TRUE, prefix = .trajectory_cp_prefix)
   python <- .trajectory_cp_python()

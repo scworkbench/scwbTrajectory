@@ -38,7 +38,7 @@
   membership <- if (is.function(readers$membership)) readers$membership() else
     NULL
   registry <- readers$feature_sets()
-  all_features <- as.character(context$typed_slice_reads$matrix_chunks$features)
+  all_features <- as.character(context$inputs$matrix$features)
   .trajectory_assert(length(all_features) > 0L,
     "trajectory_geneset_dynamics: authenticated matrix feature axis is empty.")
   .trajectory_assert(identical(as.character(unlist(registry$feature_universe,

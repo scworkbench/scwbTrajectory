@@ -3,7 +3,7 @@
 .trajectory_s2_model_matrix_inputs <- function(readers, params, context,
                                                required, prefix) {
   snapshot <- readers$feature_sets()
-  all_features <- as.character(context$typed_slice_reads$matrix_chunks$features)
+  all_features <- as.character(context$inputs$matrix$features)
   .trajectory_assert(length(all_features) > 0L &&
       !anyDuplicated(all_features),
     paste0(prefix, ": authenticated matrix feature axis is invalid."))
@@ -22,7 +22,7 @@
 .run_trajectory_de_model <- function(readers, writers, params, context) {
   source <- .trajectory_s2_model_axis(readers$model_payload)
   snapshot <- readers$feature_sets()
-  all_features <- as.character(context$typed_slice_reads$matrix_chunks$features)
+  all_features <- as.character(context$inputs$matrix$features)
   selected <- .trajectory_s2_model_features(snapshot, all_features,
     feature_set = params$feature_set %||% NULL,
     features = params$features %||% NULL,
@@ -81,7 +81,7 @@
   membership <- if (is.function(readers$membership)) readers$membership() else
     NULL
   registry <- readers$feature_sets()
-  all_features <- as.character(context$typed_slice_reads$matrix_chunks$features)
+  all_features <- as.character(context$inputs$matrix$features)
   .trajectory_assert(length(all_features) > 0L &&
       identical(as.character(unlist(registry$feature_universe,
         use.names = FALSE)), all_features),

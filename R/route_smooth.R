@@ -106,7 +106,7 @@
     "trajectory_route_smooth: summary_fun must be 'mean' or 'median'.")
   weight_mode <- as.character(params$weight_mode %||% "probability")[1L]
   all_features <- as.character(
-    context$typed_slice_reads$matrix_chunks$features)
+    context$inputs$matrix$features)
   features <- .trajectory_feature_sets(readers, params, all_features,
     required = TRUE, prefix = "trajectory_route_smooth")
   route <- .trajectory_route(readers$pseudotime(),

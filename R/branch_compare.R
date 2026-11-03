@@ -81,7 +81,7 @@
   .trajectory_assert(!identical(branch_a, branch_b),
     "trajectory_branch_compare: branch_a and branch_b must differ.")
   all_features <- as.character(
-    context$typed_slice_reads$matrix_chunks$features)
+    context$inputs$matrix$features)
   features <- .trajectory_feature_sets(readers, params, all_features,
     required = FALSE, prefix = "trajectory_branch_compare")
   cells <- as.character(context$effective_cells)

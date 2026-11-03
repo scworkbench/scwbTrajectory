@@ -1389,11 +1389,9 @@
     composite_id = params$composite_id %||% NULL,
     allow_legacy = params$allow_legacy %||% FALSE)
   .trajectory_write_outputs(writers, result$outputs)
-  declaration <- scworkbench::wb_derived_cell_output_axis_declaration(
-    context$derived_cell_output_axis_grants[[1L]],
+  writers$declare_cell_output_axis("segment_cells",
     result$outputs$pseudotime$cell_id)
-  list(status = "ok",
-    derived_cell_output_axis_declarations = list(declaration))
+  invisible(NULL)
 }
 
 .run_trajectory_space_path_segment <- function(readers, writers, params,
@@ -1428,11 +1426,9 @@
     display = display$display,
     endpoint_axes = display$endpoint_axes)
   .trajectory_write_outputs(writers, result$outputs)
-  declaration <- scworkbench::wb_derived_cell_output_axis_declaration(
-    context$derived_cell_output_axis_grants[[1L]],
+  writers$declare_cell_output_axis("segment_cells",
     result$outputs$pseudotime$cell_id)
-  list(status = "ok",
-    derived_cell_output_axis_declarations = list(declaration))
+  invisible(NULL)
 }
 
 .run_trajectory_segment_join <- function(readers, writers, params, context) {
@@ -1453,11 +1449,9 @@
       as.character(segment$segment_id)[1L])
     as.character(local$cell_id[local$segment_id == segment_id])
   })
-  declaration <- scworkbench::wb_derived_cell_output_axis_declaration(
-    context$derived_cell_output_axis_grants[[1L]],
+  writers$declare_cell_output_axis("composite_cells",
     result$outputs$composite_membership$cell_id, member_selections)
-  list(status = "ok",
-    derived_cell_output_axis_declarations = list(declaration))
+  invisible(NULL)
 }
 
 .run_trajectory_segment_path_join <- function(readers, writers, params,
