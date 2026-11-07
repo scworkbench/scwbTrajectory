@@ -1,0 +1,131 @@
+{
+  "schema_version": "scworkbench.operation_pack.current",
+  "backend": "R",
+  "namespace": "provenancefixture",
+  "package": {
+    "name": "scwbOutputProvenanceFixture",
+    "version": "0.0.1"
+  },
+  "entry_point": "scwbOutputProvenanceFixture::register_operation_pack",
+  "operations": [
+    {
+      "name": "emit",
+      "qualified_name": "provenancefixture::emit",
+      "title": "emit",
+      "description": "Deterministic native contract fixture; no scientific fitting.",
+      "runner": ".emit",
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "participation": "selected",
+          "reader_name": "chunks",
+          "block_size_parameter": "chunk_size",
+          "read_mode": "ordered_cells",
+          "value_policy": "nonnegative_integer_v1"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signal",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous",
+          "axis_source": "matrix"
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous",
+          "axis_source": "matrix"
+        },
+        {
+          "name": "lineage_weights",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous",
+          "axis_source": "matrix"
+        },
+        {
+          "name": "curves",
+          "kind": "path_2d_family"
+        },
+        {
+          "name": "summary",
+          "kind": "obs_table",
+          "table_type": "provenance_fixture_summary",
+          "entity_kind": "generic"
+        }
+      ],
+      "dependencies": [],
+      "params_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 16
+          },
+          "fit_id": {
+            "type": "string",
+            "default": "logical_fixture_fit"
+          }
+        }
+      },
+      "promotion_closure": {
+        "signal": [
+          "signal",
+          "pseudotime",
+          "lineage_weights",
+          "curves",
+          "summary"
+        ],
+        "pseudotime": [
+          "signal",
+          "pseudotime",
+          "lineage_weights",
+          "curves",
+          "summary"
+        ],
+        "lineage_weights": [
+          "signal",
+          "pseudotime",
+          "lineage_weights",
+          "curves",
+          "summary"
+        ],
+        "curves": [
+          "signal",
+          "pseudotime",
+          "lineage_weights",
+          "curves",
+          "summary"
+        ],
+        "summary": [
+          "signal",
+          "pseudotime",
+          "lineage_weights",
+          "curves",
+          "summary"
+        ]
+      },
+      "dimension_policies": [
+        {
+          "output": "signal",
+          "policy": "data_dependent_family_v1"
+        },
+        {
+          "output": "pseudotime",
+          "policy": "data_dependent_family_v1"
+        },
+        {
+          "output": "lineage_weights",
+          "policy": "data_dependent_family_v1"
+        },
+        {
+          "output": "curves",
+          "policy": "data_dependent_family_v1"
+        }
+      ]
+    }
+  ]
+}

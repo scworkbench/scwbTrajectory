@@ -74,3 +74,14 @@ references; the current gate does not claim they pass under the new declaration.
 The checked-in declaration is authoritative. `tools/validate_manifest.R` validates
 and explicitly loads the installed pair; the retired ABI manifest generators
 must not regenerate this current declaration.
+
+Composite identities in 0.1.3 are stable logical labels. The public segment and
+path joins resolve omitted or NULL `composite_id` to `composite_L1` and
+`composite_path`, respectively, through the existing invocation parameter
+validator before execution. Explicit names are preserved in run parameters and
+replay. Supply different names when independent composites need distinct labels;
+these defaults do not claim unique registry or model identities. Parent fit
+compatibility still uses actual authenticated inputs and `trajectory_fit_id`,
+never a shared composite label. Outputs retain their composite association;
+clock/process-generated labels are no longer emitted. Historical outputs are
+unchanged.

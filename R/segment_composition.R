@@ -1,12 +1,3 @@
-.wb_new_trajectory_composite_id <- function(label = "composite") {
-  safe <- gsub("[^A-Za-z0-9_]+", "_", as.character(label %||% "composite")[1])
-  safe <- gsub("^_+|_+$", "", safe)
-  if (!nzchar(safe)) safe <- "composite"
-  paste0("trajcomp_", safe, "_", format(Sys.time(), "%Y%m%d_%H%M%S"),
-    "_", substr(digest::digest(list(Sys.time(), Sys.getpid(), safe),
-      algo = "sha256"), 1L, 8L))
-}
-
 .wb_segment_ref_artifact_id <- function(x) {
   if (is.list(x)) {
     aid <- x$artifact_id %||% x$id %||% NULL
@@ -781,7 +772,7 @@
     }
   }
 
-  composite_id <- as.character(composite_id %||% .wb_new_trajectory_composite_id(segment_ids[1]))[1]
+  composite_id <- as.character(composite_id %||% composite_key %||% "composite_L1")[1]
   composite_key <- as.character(composite_key %||% "composite_L1")[1]
   .trajectory_assert(nzchar(composite_id), "composite_id must be non-empty.")
   .trajectory_assert(nzchar(composite_key), "composite_key must be non-empty.")
@@ -1223,7 +1214,7 @@
   manifests <- manifests[ord]
   segment_ids <- segment_ids[ord]
 
-  composite_id <- as.character(composite_id %||% .wb_new_trajectory_composite_id(segment_ids[1]))[1]
+  composite_id <- as.character(composite_id %||% composite_key %||% "composite_path")[1]
   composite_key <- as.character(composite_key %||% "composite_path")[1]
   .trajectory_assert(nzchar(composite_id), "composite_id must be non-empty.")
   .trajectory_assert(nzchar(composite_key), "composite_key must be non-empty.")
@@ -1432,12 +1423,15 @@
 }
 
 .run_trajectory_segment_join <- function(readers, writers, params, context) {
+  .trajectory_assert(is.character(params$composite_id) && length(params$composite_id) == 1L &&
+    !is.na(params$composite_id) && nzchar(params$composite_id),
+    "Composite identity must be resolved in the invocation parameters before execution.")
   segments <- .trajectory_collection_items(readers, params, "segments",
     "segments", c("pseudotime", "model", "lineage_weights", "membership",
       "confidence", "path", "segment_manifest"))
   result <- .trajectory_segment_join(
     segments = segments,
-    composite_id = params$composite_id %||% NULL,
+    composite_id = params$composite_id,
     composite_key = params$composite_key %||% "composite_L1",
     join_policy = params$join_policy %||% "exact_boundary_collapse",
     min_weight = params$min_weight %||% NULL,
@@ -1456,6 +1450,9 @@
 
 .run_trajectory_segment_path_join <- function(readers, writers, params,
                                               context) {
+  .trajectory_assert(is.character(params$composite_id) && length(params$composite_id) == 1L &&
+    !is.na(params$composite_id) && nzchar(params$composite_id),
+    "Composite identity must be resolved in the invocation parameters before execution.")
   paths <- .trajectory_collection_items(readers, params, "paths", "paths",
     "path")
   groups <- stats::setNames(lapply(paths, function(item)
@@ -1464,7 +1461,7 @@
         as.character(item$segment_id)[1L], character(1)))
   result <- .trajectory_segment_path_join(
     paths = paths,
-    composite_id = params$composite_id %||% NULL,
+    composite_id = params$composite_id,
     composite_key = params$composite_key %||% "composite_path",
     display_space_id = params$display_space_id %||% NULL,
     endpoint_summary_method = params$endpoint_summary_method %||% "centroid",

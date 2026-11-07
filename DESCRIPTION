@@ -1,7 +1,7 @@
 Package: scwbTrajectory
 Type: Package
 Title: Trajectory Operations for scworkbench
-Version: 0.1.2
+Version: 0.1.3
 Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Explicitly activated current-contract operation pack containing
     branch comparison, route smoothing, analytical path construction and
