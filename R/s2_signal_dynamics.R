@@ -220,9 +220,7 @@
     fit_rows[[si]] <- data.frame(
       lineage_id = as.character(lin),
       pseudotime_source_kind = as.character(pt_meta$pseudotime_source_kind),
-      pseudotime_artifact_id = as.character(pt_meta$pseudotime_artifact_id),
       pseudotime_key = as.character(pt_meta$pseudotime_key),
-      membership_artifact_id = as.character(pt_meta$membership_artifact_id),
       n_pseudotime_cells = as.integer(pt_meta$n_pseudotime_cells),
       n_membership_cells = as.integer(pt_meta$n_membership_cells),
       n_cells_used = as.integer(length(cells_lin)),
@@ -294,9 +292,7 @@
         meta = list(
           signal_kind = as.character(signal$kind),
           pseudotime_source_kind = as.character(pt_meta$pseudotime_source_kind),
-          pseudotime_artifact_id = as.character(pt_meta$pseudotime_artifact_id),
           pseudotime_key = as.character(pt_meta$pseudotime_key),
-          membership_artifact_id = as.character(pt_meta$membership_artifact_id),
           n_signal_keys = as.integer(length(signal_keys)),
           summary_fun = as.character(summary_fun),
           min_cells_per_bin = as.integer(min_cells_per_bin),
@@ -321,9 +317,7 @@
         meta = list(
           dynamic_score = "amplitude + sd_value + abs(late_minus_early) + abs(spearman_rho) * sd_value",
           pseudotime_source_kind = as.character(pt_meta$pseudotime_source_kind),
-          pseudotime_artifact_id = as.character(pt_meta$pseudotime_artifact_id),
           pseudotime_key = as.character(pt_meta$pseudotime_key),
-          membership_artifact_id = as.character(pt_meta$membership_artifact_id),
           curve_class = "turns_on/turns_off/transient_peak/transient_dip/weak_on/weak_off/flat_or_noisy",
           passes_filters = "min_amplitude, min_bins_observed"
         )

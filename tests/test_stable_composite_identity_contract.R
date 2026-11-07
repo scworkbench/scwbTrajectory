@@ -1,6 +1,6 @@
 # Install tests/fixtures/output-provenance before this focused native contract.
 # This check retains its root when requested so a separate R process can retry.
-test_trajectory_stable_composite_identity_contract <- function(root = NULL, expect_exact = FALSE) {
+test_trajectory_stable_composite_identity_contract <- function(root = NULL, expect_exact = TRUE) {
   library(scworkbench)
   wb_operation_pack_load('scwbOutputProvenanceFixture');wb_operation_pack_load('scwbTrajectory')
   if(is.null(root)){root<-tempfile('stable-composite-');on.exit(unlink(root,recursive=TRUE),add=TRUE)}

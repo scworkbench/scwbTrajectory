@@ -1,13 +1,3 @@
-.wb_segment_ref_artifact_id <- function(x) {
-  if (is.list(x)) {
-    aid <- x$artifact_id %||% x$id %||% NULL
-    if (!is.null(aid)) return(as.character(aid)[1L])
-  }
-  if (is.character(x) && length(x) == 1L && startsWith(x, "artifact:"))
-    return(sub("^artifact:", "", x))
-  ""
-}
-
 .wb_segment_resolve_primitive <- function(bundle, x, runs = NULL, expected_kind = NULL, label = "segment input") {
   .trajectory_assert(!is.null(x), paste0("trajectory_segment_join(): missing ", label, "."))
   prim <- x
@@ -270,12 +260,6 @@
     source_pseudotime_key = lineage,
     confidence_key = conf_key,
     trajectory_fit_id = as.character(info$trajectory_fit_id[1] %||% ""),
-    model_artifact_id = .wb_segment_ref_artifact_id(model),
-    pseudotime_artifact_id = .wb_segment_ref_artifact_id(pseudotime),
-    membership_artifact_id = .wb_segment_ref_artifact_id(membership),
-    lineage_weights_artifact_id = .wb_segment_ref_artifact_id(lineage_weights),
-    confidence_artifact_id = .wb_segment_ref_artifact_id(confidence),
-    path_artifact_id = .wb_segment_ref_artifact_id(path),
     start_label = as.character(start_label %||% "")[1],
     end_label = as.character(end_label %||% "")[1],
     normalization_rule = "segment-local min-max pseudotime scaled to [0,1]",
@@ -439,9 +423,6 @@
     lineage_id = pt_key,
     source_pseudotime_key = progress_key,
     confidence_key = conf_key,
-    path_artifact_id = .wb_segment_ref_artifact_id(path),
-    display_path_artifact_id = .wb_segment_ref_artifact_id(display_path),
-    path_scores_artifact_id = .wb_segment_ref_artifact_id(path_scores),
     start_label = as.character(start_label %||% "")[1],
     end_label = as.character(end_label %||% "")[1],
     normalization_rule = "path_progress_0_1",
@@ -685,18 +666,6 @@
       lineage_id = lineage,
       trajectory_fit_id = as.character(info$trajectory_fit_id[1] %||% ""),
       trajectory_engine = as.character(info$engine[1] %||% ""),
-      model_artifact_id = as.character(seg$.artifact_ids$model %||% "")[1L],
-      pseudotime_artifact_id = as.character(
-        seg$.artifact_ids$pseudotime %||% "")[1L],
-      membership_artifact_id = as.character(
-        seg$.artifact_ids$membership %||% "")[1L],
-      lineage_weights_artifact_id = as.character(
-        seg$.artifact_ids$lineage_weights %||% "")[1L],
-      confidence_artifact_id = as.character(
-        seg$.artifact_ids$confidence %||% "")[1L],
-      path_artifact_id = as.character(seg$.artifact_ids$path %||% "")[1L],
-      segment_manifest_artifact_id = as.character(
-        seg$.artifact_ids$segment_manifest %||% "")[1L],
       start_label = as.character(seg$start_label %||% "")[1],
       end_label = as.character(seg$end_label %||% "")[1],
       normalization_rule = normalization_rule,
@@ -836,9 +805,7 @@
   manifest <- manifest[, c(
     "trajectory_composite_id", "segment_id", "segment_order", "segment_index",
     "source_kind", "source_engine", "lineage_id", "trajectory_fit_id", "trajectory_engine",
-    "model_artifact_id", "pseudotime_artifact_id", "membership_artifact_id",
-    "lineage_weights_artifact_id", "confidence_artifact_id", "path_artifact_id",
-    "segment_manifest_artifact_id", "start_label", "end_label",
+    "start_label", "end_label",
     "normalization_rule", "boundary_policy", "join_policy", "scaling_rule", "overlap_handling_rule",
     "segment_weight_cell_fraction", "weighted_coordinate_start", "weighted_coordinate_end",
     "n_segment_cells", "n_unique_cells", "n_waypoint_cells", "caveats"
@@ -1197,7 +1164,6 @@
       lineage_id = lineage,
       trajectory_fit_id = as.character(info$trajectory_fit_id[1] %||% ""),
       trajectory_engine = as.character(info$engine[1] %||% source_engine),
-      path_artifact_id = as.character(seg$.artifact_ids$path %||% "")[1L],
       start_label = as.character(seg$start_label %||% "")[1],
       end_label = as.character(seg$end_label %||% "")[1],
       n_path_points = nrow(pv),
@@ -1239,8 +1205,7 @@
   manifest$caveats <- "Derived display path from separately fitted segment paths; no parent trajectory model objects were merged."
   manifest <- manifest[, c(
     "trajectory_composite_id", "composite_key", "segment_id", "segment_order", "segment_index",
-    "source_kind", "source_engine", "lineage_id", "trajectory_fit_id", "trajectory_engine", "path_artifact_id",
-    "start_label", "end_label", "n_path_points", "endpoint_qc_rows", "composite_point_start", "composite_point_end", "caveats"
+    "source_kind", "source_engine", "lineage_id", "trajectory_fit_id", "trajectory_engine", "start_label", "end_label", "n_path_points", "endpoint_qc_rows", "composite_point_start", "composite_point_end", "caveats"
   ), drop = FALSE]
   if (nrow(endpoint_qc)) {
     endpoint_qc$trajectory_composite_id <- composite_id
@@ -1328,16 +1293,13 @@
   ord <- order(orders, method = "radix")
   items <- items[ord]
   for (i in seq_along(items)) {
-    artifact_ids <- list()
     for (slot in slots) {
       reference <- items[[i]][[slot]] %||% NULL
       if (is.null(reference) || (is.character(reference) &&
           length(reference) == 1L && !nzchar(reference))) next
-      artifact_ids[[slot]] <- .wb_segment_ref_artifact_id(reference)
-      items[[i]][[slot]] <- readers$read_retained_artifact_collection_item(
+      items[[i]][[slot]] <- readers$read_completed_producer_collection_item(
         collection, i, slot)
     }
-    items[[i]]$.artifact_ids <- artifact_ids
   }
   items
 }

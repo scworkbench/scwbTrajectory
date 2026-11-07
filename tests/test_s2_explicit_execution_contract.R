@@ -48,10 +48,8 @@ test_trajectory_s2_explicit_ancestry_metadata_contract <- function() {
       ancestry_ids = list(pseudotime = "pt_artifact",
         membership = "membership_artifact"))
     stopifnot(!inherits(observed$value, "error"),
-      identical(observed$outputs$fit_summary$table$
-        pseudotime_artifact_id, "pt_artifact"),
-      identical(observed$outputs$fit_summary$table$
-        membership_artifact_id, "membership_artifact"),
+      !any(c("pseudotime_artifact_id", "membership_artifact_id") %in%
+        names(observed$outputs$fit_summary$table)),
       identical(observed$boundary$state$calls$pseudotime_ancestry, 1L),
       identical(observed$boundary$state$calls$membership_ancestry, 1L))
     invalid <- .trajectory_s2_run_direct(x, operation,

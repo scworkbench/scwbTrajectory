@@ -1751,7 +1751,7 @@
           "name": "scworkbench",
           "version": {
             "scheme": "r_package_version_constraint_v1",
-            "specifier": ">=0.1.0,<0.2.0"
+            "specifier": ">=0.1.7,<0.2.0"
           },
           "disposition": "required",
           "import_probe": "wb_prim_cell_vector_family"
@@ -1850,7 +1850,7 @@
         {
           "name": "segments",
           "parameter": "segments",
-          "reader": "read_retained_artifact_collection_item",
+          "reader": "read_completed_producer_collection_item",
           "item_key_field": "segment_id",
           "order_field": "order",
           "minimum_items": 2,
@@ -2109,7 +2109,7 @@
           "name": "scworkbench",
           "version": {
             "scheme": "r_package_version_constraint_v1",
-            "specifier": ">=0.1.0,<0.2.0"
+            "specifier": ">=0.1.7,<0.2.0"
           },
           "disposition": "required",
           "import_probe": "wb_prim_path_2d_family"
@@ -2293,7 +2293,7 @@
         {
           "name": "paths",
           "parameter": "paths",
-          "reader": "read_retained_artifact_collection_item",
+          "reader": "read_completed_producer_collection_item",
           "item_key_field": "segment_id",
           "order_field": "order",
           "minimum_items": 2,

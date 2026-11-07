@@ -85,3 +85,23 @@ compatibility still uses actual authenticated inputs and `trajectory_fit_id`,
 never a shared composite label. Outputs retain their composite association;
 clock/process-generated labels are no longer emitted. Historical outputs are
 unchanged.
+
+The two collection joins opt into core 0.1.7 completed-producer collections.
+Declared slots can consume exact completed session outputs or current retained
+artifacts through the same authenticated collection owner. Item order, allowed
+slot kinds, parent-fit compatibility, derived axes and publication audits remain
+strict. Staged inputs carry real producer/receipt facts and no fabricated artifact
+or snapshot identity. This opt-in does not change retained-only declarations in
+other operation packs.
+
+The 0.1.3 scientific output contract also removes occurrence-only artifact columns
+from fitted/bridge segment manifests and both collection manifests. Segment IDs,
+order, lineage, content-derived `trajectory_fit_id`, parent fit IDs, normalization,
+boundaries and composite labels remain. Core collection witnesses, input/DAG facts
+and native provenance retain actual selected producers. Explicit signal/geneset
+dynamics curve/dynamics metadata and fit-summary rows omit pseudotime/membership
+artifact IDs while keeping source kind, pseudotime keys, lineage and membership
+semantics. Shared model-mode diagnostics omit those same formerly empty columns.
+Authenticated ancestry readers and all arithmetic/settings remain unchanged;
+private method parameters are not scientific payloads. Historical outputs and
+receipts are not rewritten and require their original contract for comparison.
