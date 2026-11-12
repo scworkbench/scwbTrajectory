@@ -1,10 +1,11 @@
 # scwbTrajectory
 
 This explicitly activated R operation pack declares all 26 methods at version
-0.1.2 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+0.1.3 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
-`scwbtrajectory::` interface before execution. The standard profile's historical
-25-method qualification at 0.1.1 does not qualify this 26-method source.
+`scwbtrajectory::` interface before execution. The standard profile source lock and installation receipt identify the exact
+qualified source; method counts and package versions alone do not establish
+replay or numerical equivalence.
 
 The methods are:
 
