@@ -97,6 +97,14 @@ test_slingshot_focused_public_lifecycle <- function() {
   stopifnot(identical(a$run$outputs$model$cells, fitted_a),
     identical(a$run$outputs$model$model_space_id, "endpoint_fit"),
     identical(a$run$params$model_id_out, "endpoint_fit"))
+  equivalent <- fit("equivalent_fit", "root", c("left", "right"), c("c1", "c2"))
+  stopifnot(!identical(equivalent$run$outputs$model$model_space_id,
+      a$run$outputs$model$model_space_id),
+    identical(equivalent$run$outputs$model$trajectory_fit_id,
+      a$run$outputs$model$trajectory_fit_id),
+    identical(equivalent$run$outputs$pseudotime, a$run$outputs$pseudotime),
+    identical(equivalent$run$outputs$lineage_weights, a$run$outputs$lineage_weights))
+  wb_session_discard(equivalent$session)
   direct_a <- slingshot_repair_direct(x, fitted_a, "root", c("left", "right"))
   slingshot_repair_check_family(a$run$outputs$pseudotime,
     slingshot::slingPseudotime(direct_a), fitted_a)
@@ -196,7 +204,6 @@ test_slingshot_focused_public_lifecycle <- function() {
     print(replay$per_run)
     print(replay$per_output[, c("output_name", "replay_equivalence_policy", "equivalence_verified")])
     stopifnot(replay$summary$valid, all(replay$per_output$equivalence_verified))
-    print(replay$per_output[, c("output_name", "replay_equivalence_policy", "equivalence_verified")])
     wb_session_discard(replay$replay_session)
   }
   TRUE
@@ -222,5 +229,47 @@ test_slingshot_focused_model_axis <- function() {
   stopifnot(inherits(try(extract(reader), silent = TRUE), "try-error"))
   saveRDS(list(pseudotime = sce_axis$axis), path)
   stopifnot(inherits(try(extract(reader), silent = TRUE), "try-error"))
+  TRUE
+}
+
+
+# Identity uses Slingshot's existing scientific representation, with exact
+# ordered axes/lineages; permutations are not silently treated as equivalent.
+test_slingshot_focused_scientific_identity <- function() {
+  x <- slingshot_repair_fixture(); on.exit(trajectory_close(x), add = TRUE)
+  first <- slingshot_repair_direct(x, x$cells, "root", c("left", "right"))
+  second <- slingshot_repair_direct(x, x$cells, "root", c("left", "right"))
+  identity <- getFromNamespace(".trajectory_slingshot_fit_id", "scwbTrajectory")
+  bytes <- getFromNamespace(".trajectory_slingshot_model_bytes", "scwbTrajectory")
+  scientific <- slingshot::SlingshotDataSet(first)
+  id <- identity(first)
+  stopifnot(startsWith(id, "trajfit_slingshot_v2_"),
+    !identical(bytes(first), bytes(second)),
+    identical(id, identity(second)), identical(id, identity(scientific)),
+    isTRUE(all.equal(slingshot::slingPseudotime(first),
+      slingshot::slingPseudotime(second), tolerance = 0)),
+    isTRUE(all.equal(slingshot::slingCurveWeights(first),
+      slingshot::slingCurveWeights(second), tolerance = 0)))
+  # Change each scientific component independently; do not filter model fields.
+  variants <- list(
+    pseudotime = function(m) { m@curves[[1L]]$lambda[1L] <-
+        m@curves[[1L]]$lambda[1L] + .01; m },
+    weight = function(m) { m@curves[[1L]]$w[1L] <- .5; m },
+    coordinates = function(m) { m@reducedDim[1L, 1L] <-
+        m@reducedDim[1L, 1L] + .01; m },
+    cell_order = function(m) { m@reducedDim <-
+        m@reducedDim[rev(seq_len(nrow(m@reducedDim))), , drop = FALSE]; m },
+    cell_label = function(m) { rownames(m@reducedDim)[1L] <- "changed_cell"; m },
+    cluster_label = function(m) { colnames(m@clusterLabels)[1L] <- "changed_cluster"; m },
+    adjacency = function(m) { m@adjacency[1L, 2L] <-
+        m@adjacency[1L, 2L] + .01; m },
+    fitting_choice = function(m) { m@slingParams$maxit <- m@slingParams$maxit + 1L; m },
+    lineage_order = function(m) { m@lineages <- rev(m@lineages);
+        m@curves <- rev(m@curves); m },
+    lineage_label = function(m) { names(m@lineages)[1L] <- "changed_lineage"; m })
+  for (name in names(variants)) {
+    stopifnot(!identical(id, identity(variants[[name]](scientific))))
+    cat("SCIENTIFIC_IDENTITY_CHANGE_DETECTED", name, "\n")
+  }
   TRUE
 }

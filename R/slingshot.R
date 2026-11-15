@@ -134,8 +134,16 @@
   model
 }
 
-.trajectory_slingshot_fit_id <- function(bytes) paste0("trajfit_slingshot_",
-  substr(digest::digest(bytes, algo = "sha256", serialize = FALSE), 1L, 20L))
+# Slingshot's scientific container retains reduced dimensions, cluster labels,
+# ordered lineages, adjacency, curves (including lambda/weights), and parameters.
+# Hash that existing representation, not the SCE's serialized igraph identity.
+# The native SCE remains untouched and its complete bytes stay authenticated by
+# the model tree. v2 deliberately does not alias historical byte-derived IDs.
+.trajectory_slingshot_fit_id <- function(model) paste0("trajfit_slingshot_v2_",
+  substr(digest::digest(list(
+    schema = "scwbTrajectory.slingshot.scientific_fit.v2",
+    fit = slingshot::SlingshotDataSet(model)),
+    algo = "sha256", serialize = TRUE), 1L, 20L))
 
 .run_slingshot <- function(readers, writers, params, context) {
   fit <- .trajectory_slingshot_fit_input(readers$space_2d(),
@@ -158,7 +166,7 @@
   writers$declare_derived_fitted_axis(fit$cells)
   model <- .trajectory_slingshot_fit(fit, params)
   bytes <- .trajectory_slingshot_model_bytes(model)
-  fit_id <- .trajectory_slingshot_fit_id(bytes)
+  fit_id <- .trajectory_slingshot_fit_id(model)
   fit_space_id <- as.character(context$input_ids$fit_space)[1L]
   pseudotime <- .trajectory_slingshot_family(model,
     slingshot::slingPseudotime, fit_id, fit_space_id,
@@ -170,7 +178,7 @@
   writers$write_terminal_primitive("lineage_weights", weights)
   tree <- writers$open_model_tree("model")
   writeBin(bytes, tree$path(tree$primary_path))
-  # Operational fit identity is explicit and replayable; the payload-derived
+  # Operational fit identity is explicit and replayable; the scientific
   # trajectory_fit_id above continues to identify the scientific fit family.
   reference <- scworkbench::wb_prim_model_ref(params$model_id_out, fit_space_id,
     engine = "slingshot")
@@ -187,13 +195,12 @@
     context) {
   verified <- readers$fitted_model()
   model <- .trajectory_slingshot_read_model(verified)
-  bytes <- verified$read_bytes(verified$primary_path)
   fit_space_id <- as.character(verified$source_space_id)[1L]
   .trajectory_assert(length(fit_space_id) == 1L && !is.na(fit_space_id) &&
       nzchar(fit_space_id),
     "Authenticated Slingshot model source-space ID is unavailable.")
   weights <- .trajectory_slingshot_family(model,
-    slingshot::slingCurveWeights, .trajectory_slingshot_fit_id(bytes),
+    slingshot::slingCurveWeights, .trajectory_slingshot_fit_id(model),
     fit_space_id, "trajectory_membership_weight",
     "lineage_membership_weight")
   .trajectory_slingshot_sparse_layout(writers, "lineage_weights", weights)
@@ -219,7 +226,7 @@
       nzchar(fit_space_id),
     "Authenticated Slingshot model source-space ID is unavailable.")
   curves <- .trajectory_slingshot_curves(projected,
-    .trajectory_slingshot_fit_id(verified$read_bytes(verified$primary_path)),
+    .trajectory_slingshot_fit_id(model),
     fit_space_id,
     "projected_lineage_curve",
     as.integer(params$approx_points %||% 200L))

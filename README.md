@@ -48,8 +48,20 @@ pseudotime. `slingshot_adopt` remains core-owned.
 `slingshot_fit` requires `model_id_out`, a distinct operational identifier for
 each independent fit (for example `endpoint_fit` and `root_only_fit`). The
 identifier is recorded with invocation parameters and preserved for replay.
-The source space remains `in_space_id`/`fit_space_id`; payload-derived
-`trajectory_fit_id` continues to associate scientific sibling families. Select
+The source space remains `in_space_id`/`fit_space_id`. Scientific sibling
+families use versioned `trajfit_slingshot_v2_` identifiers: SHA-256 of Slingshot's
+existing `SlingshotDataSet` scientific representation under a v2 domain. This
+retains fitted coordinates, cluster labels, adjacency, ordered lineages, curves
+(including pseudotime and weights), and fitting parameters. The full native SCE
+is still stored and authenticated byte for byte; incidental SCE/igraph identity
+does not determine scientific family equivalence. Equivalent results can have
+different model bytes. Changed numerical results remain unequal; stochastic
+fits are not promised identical results. Cell and lineage names/orders are
+significant; labels or lineage permutations are not canonicalized away.
+Historical `trajfit_slingshot_` IDs used serialized model bytes and remain a
+separate version. Existing artifacts are not rewritten. New consumers of an
+older retained model compute v2 families; do not mix those with historical v1
+siblings. Use the original pinned pack for historical family associations/replay. Select
 the desired model with `wb_ref_run(fit$run$run_id, "model")` for staged chaining
 or `wb_ref_artifact(model_artifact_id, "model")` after promotion. Use retained
 cluster-vector references (for example from `metadata_cell_vector`) when the

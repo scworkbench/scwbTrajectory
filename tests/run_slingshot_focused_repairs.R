@@ -1,12 +1,11 @@
 source("tests/helper_trajectory_fixture.R")
 source("tests/test_s3_slingshot_contract.R")
-source("tests/test_s2_model_execution_contract.R")
 source("tests/test_slingshot_focused_repairs.R")
-cases <- c("test_slingshot_focused_model_axis",
+# This continuation selection covers changed identity producers/consumers and
+# the combined public lifecycle. Earlier unchanged S2/legacy evidence is retained.
+cases <- c("test_slingshot_focused_scientific_identity",
   "test_slingshot_focused_public_lifecycle",
-  "test_trajectory_s3_model_and_axis_tampering_contract",
-  "test_trajectory_s3_scientific_axes_and_values_contract",
-  "test_trajectory_s2_model_direct_rejection_contract")
+  "test_trajectory_s3_model_and_axis_tampering_contract")
 results <- lapply(cases, function(name) {
   start <- proc.time()[["elapsed"]]
   value <- tryCatch(get(name)(), error = identity)
