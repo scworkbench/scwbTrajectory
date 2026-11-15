@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-SCHEMA = "scwbtrajectory.changepoint_core.v1"
+SCHEMA = "scwbtrajectory.changepoint_core.v2"
 
 EXIT_IMPORT = 2
 EXIT_API = 3

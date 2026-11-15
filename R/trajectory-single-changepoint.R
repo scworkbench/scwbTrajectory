@@ -2,7 +2,7 @@
 # in inst/scworkbench/changepoint_core.py and runs in private Python compute;
 # this file owns axis ordering, region semantics and every terminal write.
 
-.trajectory_cp_schema <- "scwbtrajectory.changepoint_core.v1"
+.trajectory_cp_schema <- "scwbtrajectory.changepoint_core.v2"
 .trajectory_cp_prefix <- "trajectory_single_changepoint_regions"
 .trajectory_cp_codes <- c("2" = "RUNTIME_IMPORT_UNAVAILABLE",
   "3" = "RUNTIME_API_UNAVAILABLE", "4" = "REQUEST_INVALID",
@@ -40,7 +40,7 @@
   request_path <- file.path(stage, "request.json")
   response_path <- file.path(stage, "response.json")
   jsonlite::write_json(request, request_path, auto_unbox = TRUE,
-    na = "null", null = "null", digits = NA)
+    na = "null", null = "null", digits = 17, always_decimal = TRUE)
   # A missing interpreter surfaces either as status 127 from the shell or as an
   # R-level "error in running command"; both mean the same thing here.
   launched <- tryCatch(list(output = suppressWarnings(system2(python,
@@ -323,7 +323,7 @@
       "the analysed cell axis exceeds the authenticated matrix cell axis.")
     payload <- lapply(seq_along(names), function(i) list(
       feature_id = names[i],
-      values = I(as.list(as.numeric(block[i, index, drop = FALSE])))))
+      values = I(as.numeric(block[i, index, drop = FALSE]))))
     response <- .trajectory_cp_call("features", list(
       schema = .trajectory_cp_schema, phase = "features",
       cells = I(as.list(cells)), features = I(payload), params = method),
