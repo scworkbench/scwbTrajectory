@@ -21,7 +21,7 @@ test_trajectory_s2_bounded_signal_parity_contract <- function() {
   for (selection in list(NULL, 'falling', c('falling', 'rising'))) {
     fixed <- list(effective_cells = cells, signal_keys = selection, n_bins = 5L,
       min_cells_per_bin = 1L, min_bins_observed = 2L, bootstrap_n = 8L, bootstrap_seed = 17L)
-    for (source_args in list(list(pseudotime = pt), list(model_source = source))) {
+    for (source_args in list(list(pseudotime = pt, pseudotime_key = 'L1'), list(model_source = source))) {
       legacy <- do.call(dynamics, c(list(signal = signal), fixed, source_args))
       bounded <- do.call(dynamics, c(list(signal_reader = reader,
         signal_key_axis = keys, signal_cell_axis = cells), fixed, source_args))
