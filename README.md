@@ -51,7 +51,9 @@ identifier is recorded with invocation parameters and preserved for replay.
 The source space remains `in_space_id`/`fit_space_id`; payload-derived
 `trajectory_fit_id` continues to associate scientific sibling families. Select
 the desired model with `wb_ref_run(fit$run$run_id, "model")` for staged chaining
-or `wb_ref_artifact(model_artifact_id, "model")` after promotion. Existing
+or `wb_ref_artifact(model_artifact_id, "model")` after promotion. Use retained
+cluster-vector references (for example from `metadata_cell_vector`) when the
+fit must support public provenance replay. Existing
 retained models remain readable, but old invocations without `model_id_out`
 require their original pinned pack for exact replay.
 

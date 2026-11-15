@@ -75,11 +75,23 @@ test_slingshot_focused_public_lifecycle <- function() {
   x <- slingshot_repair_fixture()
   on.exit(trajectory_close(x), add = TRUE)
   b <- x$bundle
+  wb_attach_metadata(b, data.frame(cell_id = x$cells, cluster = x$groups))
+  clusters <- wb_session_run_op(wb_session_new(), b, "metadata_cell_vector",
+    inputs = list(source_column = "cluster", vector_name = "fit_clusters",
+      value_type = "categorical", min_cells = 1L))
+  pc <- wb_session_promote_current(b, clusters$session, outputs = "vector")
+  cluster_ref <- wb_ref_artifact(pc$promoted$artifact_id[[1L]], "vector")
+  wb_session_discard(clusters$session)
   fit <- function(id, start, end = NULL, exclude = NULL)
     wb_session_run_op(wb_session_new(), b, "scwbtrajectory::slingshot_fit",
-      inputs = list(fit_space = "fit", clusters = x$cluster,
+      inputs = list(fit_space = "fit", clusters = cluster_ref,
         model_id_out = id, start.clus = start, end.clus = end,
         exclude_cells = exclude, min_cells = 1L))
+  before <- trajectory_s3_state(b)
+  for (invalid in list(NULL, "")) {
+    rejected <- try(fit(invalid, "root"), silent = TRUE)
+    stopifnot(inherits(rejected, "try-error"), identical(trajectory_s3_state(b), before))
+  }
   a <- fit("endpoint_fit", "root", c("left", "right"), c("c1", "c2"))
   fitted_a <- x$cells[!x$cells %in% c("c1", "c2")]
   stopifnot(identical(a$run$outputs$model$cells, fitted_a),
@@ -120,7 +132,10 @@ test_slingshot_focused_public_lifecycle <- function() {
   stopifnot(!identical(expected_a$trend_table$table, expected_z$trend_table$table))
   for (item in list(list(a, pa, aid, "endpoint_fit"), list(z, pz, zid, "root_only_fit"))) {
     details <- wb_prov_run_details(b, item[[1]]$run$run_id, item[[2]]$provenance_snapshot_id)
-    stopifnot(identical(details$run$params$model_id_out, item[[4]]),
+    stopifnot(identical(details$run$symbolic_inputs$clusters$artifact_id,
+        cluster_ref$artifact_id),
+      identical(details$outputs$artifact_id[details$outputs$output_name == "model"], item[[3]]),
+      identical(details$run$params$model_id_out, item[[4]]),
       identical(details$run$run_id, item[[1]]$run$run_id))
     retained <- wb_art_load(b, item[[3]])
     stopifnot(identical(retained$in_space_id, "fit"),
@@ -138,7 +153,9 @@ test_slingshot_focused_public_lifecycle <- function() {
     stopifnot(identical(reuse$run$outputs, item[[2]]))
     # Retain the actual consumer with its selected model provenance.
     p <- wb_session_promote_current(b, reuse$session, outputs = names(reuse$run$outputs))
-    stopifnot(all(p$promoted$status == "ok"))
+    details <- wb_prov_run_details(b, reuse$run$run_id, p$provenance_snapshot_id)
+    stopifnot(all(p$promoted$status == "ok"),
+      identical(details$run$symbolic_inputs$model$artifact_id, item[[1]]))
     wb_session_discard(reuse$session)
     weights <- wb_session_run_op(wb_session_new(), b,
       "scwbtrajectory::slingshot_lineage_weights", inputs = list(model = ref, min_cells = 1L))
