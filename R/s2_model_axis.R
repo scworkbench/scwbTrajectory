@@ -22,7 +22,8 @@
       !is.na(path) && nzchar(path),
     "S2 model payload reader returned no private primary path.")
   model <- readRDS(path)
-  if (methods::is(model, "SlingshotDataSet")) {
+  if (methods::is(model, "SlingshotDataSet") ||
+      methods::is(model, "SingleCellExperiment")) {
     .trajectory_assert(requireNamespace("slingshot", quietly = TRUE),
       "S2 Slingshot model extraction requires slingshot.")
     pt <- slingshot::slingPseudotime(model)

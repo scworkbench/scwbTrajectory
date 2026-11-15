@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.3"
+    "version": "0.1.4"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -4146,9 +4146,17 @@
             "default": 10,
             "minimum": 1,
             "maximum": 200
+          },
+          "model_id_out": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique operational identifier for this fitted model. Preserve it for replay; use a different identifier for each independent fit."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": [
+          "model_id_out"
+        ]
       },
       "inputs": [
         {

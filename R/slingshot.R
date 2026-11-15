@@ -170,7 +170,9 @@
   writers$write_terminal_primitive("lineage_weights", weights)
   tree <- writers$open_model_tree("model")
   writeBin(bytes, tree$path(tree$primary_path))
-  reference <- scworkbench::wb_prim_model_ref(fit_space_id, fit_space_id,
+  # Operational fit identity is explicit and replayable; the payload-derived
+  # trajectory_fit_id above continues to identify the scientific fit family.
+  reference <- scworkbench::wb_prim_model_ref(params$model_id_out, fit_space_id,
     engine = "slingshot")
   reference$model_type <- "slingshot"
   reference$trajectory_fit_id <- fit_id

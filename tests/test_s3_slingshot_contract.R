@@ -31,7 +31,7 @@ trajectory_s3_close <- function(x) {
 trajectory_s3_fit <- function(x, extra = list()) {
   scworkbench::wb_session_run_op(scworkbench::wb_session_new(), x$bundle,
     "scwbtrajectory::slingshot_fit", inputs = c(list(
-      fit_space = "fit", clusters = x$cluster,
+      fit_space = "fit", clusters = x$cluster, model_id_out = "fixture_fit",
       start.clus = "root", end.clus = c("left", "right"),
       min_cells = 1L), extra))
 }
@@ -89,7 +89,7 @@ test_trajectory_s3_registered_fit_contract <- function() {
     cells), value_type = "categorical")
   fit <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
     bundle, "scwbtrajectory::slingshot_fit", inputs = list(
-      fit_space = "fit", clusters = cluster,
+      fit_space = "fit", clusters = cluster, model_id_out = "fixture_fit",
       start.clus = "root", end.clus = c("left", "right"),
       min_cells = 1L))
   stopifnot(identical(sort(names(fit$run$outputs)),

@@ -1,7 +1,7 @@
 # scwbTrajectory
 
 This explicitly activated R operation pack declares all 26 methods at version
-0.1.3 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+0.1.4 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The standard profile source lock and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
@@ -39,10 +39,21 @@ contain actual source/output references and completion facts.
 
 `trajectory_geneset_dynamics` and `trajectory_signal_dynamics` require a model;
 the separate `_explicit` methods require typed pseudotime and its key. The
-existing S2 model extractor accepts `SlingshotDataSet` or `cell_data_set`. It does
-not accept the `SingleCellExperiment` saved by `slingshot_fit`; that limitation is
-preserved. `slingshot_lineage_weights` and `slingshot_project` consume the latter
-model through their declared scoped readers. `slingshot_adopt` remains core-owned.
+S2 model extractor accepts authenticated `SlingshotDataSet`, Slingshot-fitted
+`SingleCellExperiment`, or `cell_data_set` models. `slingshot_fit` therefore feeds
+`trajectory_smooth` directly; `slingshot_project` emits display curves and is
+optional for plotting. Exact fitted cell order is checked before extracting
+pseudotime. `slingshot_adopt` remains core-owned.
+
+`slingshot_fit` requires `model_id_out`, a distinct operational identifier for
+each independent fit (for example `endpoint_fit` and `root_only_fit`). The
+identifier is recorded with invocation parameters and preserved for replay.
+The source space remains `in_space_id`/`fit_space_id`; payload-derived
+`trajectory_fit_id` continues to associate scientific sibling families. Select
+the desired model with `wb_ref_run(fit$run$run_id, "model")` for staged chaining
+or `wb_ref_artifact(model_artifact_id, "model")` after promotion. Existing
+retained models remain readable, but old invocations without `model_id_out`
+require their original pinned pack for exact replay.
 
 Palantir uses the existing private R-to-Python route. `palantir_project` requires
 `pickle_execution_trust = "operator_verified_source_v1"`; a matching digest
@@ -106,3 +117,7 @@ semantics. Shared model-mode diagnostics omit those same formerly empty columns.
 Authenticated ancestry readers and all arithmetic/settings remain unchanged;
 private method parameters are not scientific payloads. Historical outputs and
 receipts are not rewritten and require their original contract for comparison.
+
+Run `Rscript tests/run_slingshot_focused_repairs.R` for the focused 0.1.4
+Slingshot fit/smoothing, distinct-fit lifecycle, strict replay, scientific
+reference, and authentication checks. This bounded gate requires Slingshot.
