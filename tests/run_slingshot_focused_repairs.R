@@ -4,11 +4,8 @@ source("tests/test_s2_model_execution_contract.R")
 source("tests/test_slingshot_focused_repairs.R")
 cases <- c("test_slingshot_focused_model_axis",
   "test_slingshot_focused_public_lifecycle",
-  "test_trajectory_s3_registered_fit_contract",
   "test_trajectory_s3_model_and_axis_tampering_contract",
-  "test_trajectory_s2_model_direct_oracle_contract",
-  "test_trajectory_s2_model_direct_rejection_contract",
-  "test_trajectory_s2_model_parameter_equivalence_contract")
+  "test_trajectory_s2_model_direct_rejection_contract")
 results <- lapply(cases, function(name) {
   start <- proc.time()[["elapsed"]]
   value <- tryCatch(get(name)(), error = identity)

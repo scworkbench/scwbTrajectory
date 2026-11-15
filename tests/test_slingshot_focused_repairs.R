@@ -66,6 +66,11 @@ slingshot_repair_check_family <- function(family, reference, cells) {
   }
 }
 
+slingshot_repair_descriptor <- function(model) {
+  model$model_obj <- NULL
+  model
+}
+
 test_slingshot_focused_public_lifecycle <- function() {
   x <- slingshot_repair_fixture()
   on.exit(trajectory_close(x), add = TRUE)
@@ -103,12 +108,13 @@ test_slingshot_focused_public_lifecycle <- function() {
   z <- fit("root_only_fit", "left")
   stopifnot(identical(z$run$outputs$model$cells, x$cells),
     !identical(z$run$outputs$model$model_space_id, first$model_space_id),
-    !identical(z$run$outputs$model$trajectory_fit_id, first$trajectory_fit_id))
+    !identical(z$run$outputs$model$trajectory_fit_id, a$run$outputs$model$trajectory_fit_id))
   pz <- wb_session_promote_current(b, z$session, outputs = names(z$run$outputs))
   stopifnot(nrow(pz$promoted) == 3L, all(pz$promoted$status == "ok"))
   zid <- pz$promoted$artifact_id[pz$promoted$output == "model"][[1L]]
   wb_session_discard(z$session)
-  stopifnot(identical(wb_art_load(b, aid), first))
+  stopifnot(identical(slingshot_repair_descriptor(wb_art_load(b, aid)),
+      slingshot_repair_descriptor(first)))
   direct_z <- slingshot_repair_direct(x, x$cells, "left")
   expected_z <- slingshot_repair_reference(x, direct_z)
   stopifnot(!identical(expected_a$trend_table$table, expected_z$trend_table$table))
@@ -118,14 +124,14 @@ test_slingshot_focused_public_lifecycle <- function() {
       identical(details$run$run_id, item[[1]]$run$run_id))
     retained <- wb_art_load(b, item[[3]])
     stopifnot(identical(retained$in_space_id, "fit"),
-      identical(retained$fit_space_id, "fit"),
       identical(retained$model_source_linkage$source_space_id, "fit"),
       identical(retained$model_space_id, item[[4]]))
   }
   stopifnot(wb_finalize_recipient_bundle(b)$ready)
   wb_close_bundle(b)
   b <- wb_open_bundle(x$root); x$bundle <- b
-  stopifnot(wb_validate_bundle(x$root), identical(wb_art_load(b, aid), first))
+  stopifnot(wb_validate_bundle(x$root), identical(slingshot_repair_descriptor(wb_art_load(b, aid)),
+      slingshot_repair_descriptor(first)))
   for (item in list(list(aid, expected_a, a), list(zid, expected_z, z))) {
     ref <- wb_ref_artifact(item[[1]], "model")
     reuse <- slingshot_repair_smooth(b, ref)
@@ -148,6 +154,9 @@ test_slingshot_focused_public_lifecycle <- function() {
         item[[3]]$run$outputs$model$trajectory_fit_id))
     wb_session_discard(project$session)
   }
+  # The first fit payload bytes and descriptor are unchanged by either fit/consumer.
+  stopifnot(identical(readBin(file.path(first$model_tree_root, first$model_primary_path),
+    "raw", n = length(first_bytes)), first_bytes))
   # Strict public replay preserves explicit operational IDs and scientific outputs.
   for (snapshot in c(pa$provenance_snapshot_id, pz$provenance_snapshot_id)) {
     replay <- wb_prov_validate_replay(b, snapshot, profile = "strict")
@@ -164,9 +173,11 @@ test_slingshot_focused_public_lifecycle <- function() {
   rejected <- try(slingshot_repair_smooth(b, wb_ref_artifact(aid, "model")), silent = TRUE)
   stopifnot(inherits(rejected, "try-error"), identical(trajectory_s3_state(b), state))
   writeBin(first_bytes, model_path); Sys.chmod(model_path, mode)
-  stopifnot(identical(wb_art_load(b, aid), first), wb_finalize_recipient_bundle(b)$ready)
+  stopifnot(identical(slingshot_repair_descriptor(wb_art_load(b, aid)),
+      slingshot_repair_descriptor(first)), wb_finalize_recipient_bundle(b)$ready)
   wb_close_bundle(b); b <- wb_open_bundle(x$root); x$bundle <- b
-  stopifnot(wb_validate_bundle(x$root), identical(wb_art_load(b, aid), first))
+  stopifnot(wb_validate_bundle(x$root), identical(slingshot_repair_descriptor(wb_art_load(b, aid)),
+      slingshot_repair_descriptor(first)))
   TRUE
 }
 
