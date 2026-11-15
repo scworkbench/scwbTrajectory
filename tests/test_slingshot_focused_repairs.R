@@ -174,13 +174,6 @@ test_slingshot_focused_public_lifecycle <- function() {
   # The first fit payload bytes and descriptor are unchanged by either fit/consumer.
   stopifnot(identical(readBin(file.path(first$model_tree_root, first$model_primary_path),
     "raw", n = length(first_bytes)), first_bytes))
-  # Strict public replay preserves explicit operational IDs and scientific outputs.
-  for (snapshot in c(pa$provenance_snapshot_id, pz$provenance_snapshot_id)) {
-    replay <- wb_prov_validate_replay(b, snapshot, profile = "strict")
-    stopifnot(replay$summary$valid, all(replay$per_output$equivalence_verified))
-    print(replay$per_output[, c("output_name", "replay_equivalence_policy", "equivalence_verified")])
-    wb_session_discard(replay$replay_session)
-  }
   # The smoother still rejects tampering before publication.
   model_path <- file.path(first$model_tree_root, first$model_primary_path)
   mode <- file.info(model_path)$mode
@@ -195,6 +188,17 @@ test_slingshot_focused_public_lifecycle <- function() {
   wb_close_bundle(b); b <- wb_open_bundle(x$root); x$bundle <- b
   stopifnot(wb_validate_bundle(x$root), identical(slingshot_repair_descriptor(wb_art_load(b, aid)),
       slingshot_repair_descriptor(first)))
+  cat("PUBLIC_LIFECYCLE_TWO_FITS_SELECTION_TAMPER_FINALIZE_REOPEN_PASS\n")
+  # Strict public replay preserves explicit operational IDs and scientific outputs.
+  for (snapshot in c(pa$provenance_snapshot_id, pz$provenance_snapshot_id)) {
+    replay <- wb_prov_validate_replay(b, snapshot, profile = "strict")
+    print(replay$summary)
+    print(replay$per_run)
+    print(replay$per_output[, c("output_name", "replay_equivalence_policy", "equivalence_verified")])
+    stopifnot(replay$summary$valid, all(replay$per_output$equivalence_verified))
+    print(replay$per_output[, c("output_name", "replay_equivalence_policy", "equivalence_verified")])
+    wb_session_discard(replay$replay_session)
+  }
   TRUE
 }
 
