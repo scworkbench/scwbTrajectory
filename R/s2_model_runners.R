@@ -65,9 +65,10 @@
 .run_trajectory_vector_smooth_model <- function(readers, writers,
                                                 params, context) {
   source <- .trajectory_s2_model_axis(readers$model_payload)
-  signal <- readers$signal()
   result <- .trajectory_s2_call(.trajectory_s2_vector_model,
-    list(signal = signal, source = source,
+    list(signal_reader = readers$signal,
+      signal_key_axis = context$inputs$signal$keys,
+      signal_cell_axis = unique(as.character(context$inputs$signal$cells)), source = source,
       effective_cells = as.character(context$effective_cells)), params)
   .trajectory_s2_publish(result, writers,
     c("signal_table", "fit_summary"))
@@ -114,12 +115,14 @@
   .trajectory_assert(is.null(params$pseudotime_key),
     "Model mode does not accept pseudotime_key.")
   source <- .trajectory_s2_model_axis(readers$model_payload)
-  signal <- readers$signal()
   membership <- if (is.function(readers$membership)) readers$membership() else
     NULL
   result <- .trajectory_s2_call(.trajectory_s2_signal_dynamics,
     list(effective_cells = as.character(context$effective_cells),
-      signal = signal, model_source = source, membership = membership),
+      signal_reader = readers$signal,
+      signal_key_axis = context$inputs$signal$keys,
+      signal_cell_axis = unique(as.character(context$inputs$signal$cells)),
+      model_source = source, membership = membership),
     params)
   .trajectory_s2_publish(result, writers,
     c("signal_table", "dynamics_table", "top_signals", "fit_summary"))

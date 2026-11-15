@@ -85,7 +85,7 @@ test_trajectory_s2_explicit_runners_oracle_and_seed_contract <- function() {
       stopifnot(identical(first$boundary$state$calls$feature_sets, 1L),
         identical(first$boundary$state$calls$matrix_chunks, x$features))
     } else {
-      stopifnot(identical(first$boundary$state$calls$signal, 1L))
+      stopifnot(identical(first$boundary$state$calls$signal, 4L))
     }
   }
   baseline <- .trajectory_s2_run_direct(x, "geneset")$outputs

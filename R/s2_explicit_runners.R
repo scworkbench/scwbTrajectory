@@ -78,13 +78,15 @@
 
 .run_trajectory_signal_dynamics_explicit <- function(readers, writers,
                                                      params, context) {
-  signal <- readers$signal()
   pseudotime <- readers$pseudotime()
   membership <- if (is.function(readers$membership)) readers$membership() else
     NULL
   result <- .trajectory_s2_call(.trajectory_s2_signal_dynamics,
     list(effective_cells = as.character(context$effective_cells),
-      signal = signal, pseudotime = pseudotime, membership = membership,
+      signal_reader = readers$signal,
+      signal_key_axis = context$inputs$signal$keys,
+      signal_cell_axis = unique(as.character(context$inputs$signal$cells)),
+      pseudotime = pseudotime, membership = membership,
       pseudotime_artifact_id = .trajectory_s2_source_artifact_id(readers,
         "pseudotime_ancestry"),
       membership_artifact_id = .trajectory_s2_source_artifact_id(readers,

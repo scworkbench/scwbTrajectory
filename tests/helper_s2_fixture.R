@@ -100,7 +100,14 @@ trajectory_s2_mock_boundary <- function(x, fault_terminal = NULL) {
   }
   readers <- list(pseudotime = read_once("pseudotime", x$explicit),
     membership = read_once("membership", x$membership),
-    signal = read_once("signal", x$signal),
+    signal = function(keys, cells) {
+      stopifnot(length(keys) == 1L, all(keys %in% x$signal$key),
+        all(cells %in% x$cells))
+      state$calls$signal <- as.integer(state$calls$signal %||% 0L) + 1L
+      keep <- x$signal$key %in% keys & x$signal$cell_id %in% cells
+      wb_prim_cell_vector_family(x$signal$key[keep], x$signal$cell_id[keep],
+        x$signal$value[keep], x$signal$value_type, x$signal$meta)
+    },
     feature_sets = read_once("feature_sets", snapshot),
     matrix_chunks = read_matrix)
   writers <- list(write_terminal_primitive = function(name, value) {
@@ -109,7 +116,8 @@ trajectory_s2_mock_boundary <- function(x, fault_terminal = NULL) {
     invisible(TRUE)
   })
   context <- list(effective_cells = x$cells,
-    inputs = list(matrix = list(features = x$features)))
+    inputs = list(matrix = list(features = x$features),
+      signal = list(keys = unique(x$signal$key), cells = x$cells)))
   list(readers = readers, writers = writers, context = context,
     state = state, snapshot = snapshot)
 }

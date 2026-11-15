@@ -318,37 +318,23 @@
       entity_kind = "lineage")))
 }
 
-.trajectory_s2_vector_model <- function(signal, source, effective_cells,
+.trajectory_s2_vector_model <- function(signal = NULL, source, effective_cells,
                                         lineage = NULL, signal_keys = NULL,
                                         n_bins = 50L,
                                         summary_fun = "mean",
-                                        min_cells_per_bin = 5L) {
-  .trajectory_kind(signal, "cell_vector_family")
+                                        min_cells_per_bin = 5L,
+                                        signal_reader = NULL,
+                                        signal_key_axis = NULL,
+                                        signal_cell_axis = NULL) {
+  if (is.null(signal_reader)) .trajectory_kind(signal, "cell_vector_family")
   summary_fun <- .trajectory_s2_summary_fun(summary_fun)
   min_cells_per_bin <- suppressWarnings(as.integer(min_cells_per_bin))
   .trajectory_assert(is.finite(min_cells_per_bin) &&
       min_cells_per_bin >= 1L,
     "trajectory_vector_smooth: min_cells_per_bin must be >= 1.")
-  tbl <- scworkbench::wb_primitive_to_table(signal,
-    include_context = FALSE)
-  tbl$key <- as.character(tbl$key)
-  tbl$cell_id <- as.character(tbl$cell_id)
-  tbl$value <- suppressWarnings(as.numeric(tbl$value))
-  tbl <- tbl[nzchar(tbl$key) & nzchar(tbl$cell_id) &
-    is.finite(tbl$value), , drop = FALSE]
-  .trajectory_assert(nrow(tbl) > 0L,
-    "trajectory_vector_smooth: signal has no finite rows.")
-  available <- unique(as.character(tbl$key))
-  if (!is.null(signal_keys)) {
-    requested <- unique(as.character(unlist(signal_keys,
-      use.names = FALSE)))
-    requested <- requested[!is.na(requested) & nzchar(requested)]
-    .trajectory_assert(length(requested) > 0L &&
-        !length(setdiff(requested, available)),
-      "trajectory_vector_smooth: signal_keys is empty or unknown.")
-    tbl <- tbl[tbl$key %in% requested, , drop = FALSE]
-  }
-  keys <- unique(as.character(tbl$key))
+  signals <- .trajectory_s2_signal_blocks(signal, signal_reader,
+    signal_key_axis, signal_cell_axis, signal_keys, "trajectory_vector_smooth")
+  keys <- signals$keys
   lineages <- .trajectory_s2_model_lineages(source, lineage,
     effective_cells)
   rows <- list(); fits <- list(); ri <- si <- 0L
@@ -356,14 +342,12 @@
     pt <- .trajectory_s2_model_pt(lineages[[lin]], lin,
       "trajectory_vector_smooth")
     bb <- .trajectory_s2_bins(pt, n_bins)
-    line_signal <- tbl[tbl$cell_id %in% names(pt),
-      c("key", "cell_id", "value"), drop = FALSE]
-    .trajectory_assert(nrow(line_signal) > 0L,
+    .trajectory_assert(any(signals$cells %in% names(pt)),
       paste0("trajectory_vector_smooth: no signal rows overlap lineage '",
         lin, "'."))
     n_rows <- n_signals <- 0L
     for (key in keys) {
-      item <- line_signal[line_signal$key == key, , drop = FALSE]
+      item <- signals$read(key, names(pt))
       if (!nrow(item)) next
       values <- item$value[match(names(pt), item$cell_id)]
       keep <- is.finite(values) & is.finite(pt)
@@ -401,7 +385,7 @@
     signal_table = scworkbench::wb_prim_obs_table(signal_table,
       table_type = "trajectory_vector_smooth",
       entity_kind = "trajectory_bin", meta = list(
-        signal_kind = as.character(signal$kind),
+        signal_kind = "cell_vector_family",
         n_signal_keys = as.integer(length(keys)),
         summary_fun = summary_fun,
         min_cells_per_bin = as.integer(min_cells_per_bin),

@@ -1,6 +1,6 @@
 # Pack-side S2 method, with source selection supplied by authenticated readers.
 .trajectory_s2_signal_dynamics <- function(effective_cells,
-                                             signal,
+                                             signal = NULL,
                                              pseudotime = NULL,
                                              model_source = NULL,
                                              pseudotime_key = NULL,
@@ -25,24 +25,29 @@
                                              bootstrap_n = 0L,
                                              bootstrap_seed = 1L,
                                              ci_level = 0.95,
-                                             class_min_amplitude = 0) {
+                                             class_min_amplitude = 0,
+                                             signal_reader = NULL,
+                                             signal_key_axis = NULL,
+                                             signal_cell_axis = NULL) {
   .trajectory_assert(xor(is.null(pseudotime), is.null(model_source)),
     "trajectory_signal_dynamics requires exactly one pseudotime source.")
   if (is.null(model_source)) .trajectory_kind(pseudotime,
     "cell_vector_family")
-  .trajectory_assert(inherits(signal, "wb_primitive"), "trajectory_signal_dynamics: signal must be a primitive.")
+  if (is.null(signal_reader)) {
+    .trajectory_assert(inherits(signal, "wb_primitive"), "trajectory_signal_dynamics: signal must be a primitive.")
 
-  if (identical(as.character(signal$kind %||% "")[1], "cell_vector")) {
-    label <- as.character(signal$label %||% "signal")[1]
-    if (!nzchar(label)) label <- "signal"
-    signal <- scworkbench::wb_prim_cell_vector_family(
-      key = rep(label, length(signal$cell_id)),
-      cell_id = as.character(signal$cell_id),
-      value = as.numeric(signal$value),
-      value_type = as.character(signal$value_type %||% "continuous")[1]
-    )
+    if (identical(as.character(signal$kind %||% "")[1], "cell_vector")) {
+      label <- as.character(signal$label %||% "signal")[1]
+      if (!nzchar(label)) label <- "signal"
+      signal <- scworkbench::wb_prim_cell_vector_family(
+        key = rep(label, length(signal$cell_id)),
+        cell_id = as.character(signal$cell_id),
+        value = as.numeric(signal$value),
+        value_type = as.character(signal$value_type %||% "continuous")[1]
+      )
+    }
+    .trajectory_kind(signal, "cell_vector_family")
   }
-  .trajectory_kind(signal, "cell_vector_family")
 
   summary_fun <- .trajectory_s2_summary_fun(summary_fun)
   min_cells_per_bin <- suppressWarnings(as.integer(min_cells_per_bin))
@@ -76,25 +81,9 @@
   if (!is.finite(ci_level) || ci_level <= 0 || ci_level >= 1) ci_level <- 0.95
   if (!is.finite(class_min_amplitude) || class_min_amplitude < 0) class_min_amplitude <- 0
 
-  sig_tbl <- scworkbench::wb_primitive_to_table(signal, include_context = FALSE)
-  .trajectory_assert(all(c("key", "cell_id", "value") %in% colnames(sig_tbl)),
-             "trajectory_signal_dynamics: signal family table missing key/cell_id/value.")
-  sig_tbl$key <- as.character(sig_tbl$key)
-  sig_tbl$cell_id <- as.character(sig_tbl$cell_id)
-  sig_tbl$value <- suppressWarnings(as.numeric(sig_tbl$value))
-  sig_tbl <- sig_tbl[nzchar(sig_tbl$key) & nzchar(sig_tbl$cell_id) & is.finite(sig_tbl$value), , drop = FALSE]
-  .trajectory_assert(nrow(sig_tbl) > 0L, "trajectory_signal_dynamics: signal has no finite rows.")
-
-  if (!is.null(signal_keys)) {
-    signal_keys <- unique(as.character(signal_keys))
-    signal_keys <- signal_keys[!is.na(signal_keys) & nzchar(signal_keys)]
-    .trajectory_assert(length(signal_keys) > 0L, "trajectory_signal_dynamics: signal_keys is empty after cleaning.")
-    .trajectory_assert(!length(setdiff(signal_keys, unique(sig_tbl$key))),
-      "trajectory_signal_dynamics: requested signal_key not found.")
-    sig_tbl <- sig_tbl[sig_tbl$key %in% signal_keys, , drop = FALSE]
-    .trajectory_assert(nrow(sig_tbl) > 0L, "trajectory_signal_dynamics: no signal rows remain after signal_keys filtering.")
-  }
-  signal_keys <- unique(as.character(sig_tbl$key))
+  signals <- .trajectory_s2_signal_blocks(signal, signal_reader,
+    signal_key_axis, signal_cell_axis, signal_keys, "trajectory_signal_dynamics")
+  signal_keys <- signals$keys
 
   pt_res <- if (is.null(model_source)) .trajectory_s2_explicit_source(
     pseudotime = pseudotime, pseudotime_key = pseudotime_key,
@@ -133,12 +122,11 @@
     n_bins_used <- bb$n_bins
     n_rows_lineage <- 0L
     n_signals_with_rows <- 0L
-    sig_lin <- sig_tbl[sig_tbl$cell_id %in% cells_lin, c("key", "cell_id", "value"), drop = FALSE]
-    .trajectory_assert(nrow(sig_lin) > 0L,
+    .trajectory_assert(any(signals$cells %in% cells_lin),
                paste0("trajectory_signal_dynamics: no signal rows overlap lineage '", lin, "'."))
 
     for (sig_key in signal_keys) {
-      sub <- sig_lin[sig_lin$key == sig_key, , drop = FALSE]
+      sub <- signals$read(sig_key, cells_lin)
       if (!nrow(sub)) next
       vals <- sub$value[match(cells_lin, sub$cell_id)]
       keep2 <- is.finite(vals) & is.finite(pt) & is.finite(bins)
@@ -290,7 +278,7 @@
         table_type = "trajectory_signal_dynamics_curve",
         entity_kind = "trajectory_bin",
         meta = list(
-          signal_kind = as.character(signal$kind),
+          signal_kind = "cell_vector_family",
           pseudotime_source_kind = as.character(pt_meta$pseudotime_source_kind),
           pseudotime_key = as.character(pt_meta$pseudotime_key),
           n_signal_keys = as.integer(length(signal_keys)),
@@ -335,7 +323,7 @@
       )
     ),
     params = list(
-      signal_kind = as.character(signal$kind),
+      signal_kind = "cell_vector_family",
       pseudotime_source_kind = as.character(pt_meta$pseudotime_source_kind),
       pseudotime_artifact_id = as.character(pt_meta$pseudotime_artifact_id),
       pseudotime_key = as.character(pt_meta$pseudotime_key),
