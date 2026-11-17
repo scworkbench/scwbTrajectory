@@ -6,6 +6,6 @@ stopifnot(nzchar(path))
 wb_operation_pack_manifest_validate(path)
 wb_operation_pack_load("scwbTrajectory")
 pack <- wb_operation_pack_inspect("scwbtrajectory")
-stopifnot(length(pack$operations) == 26L,
+stopifnot(length(pack$operations) == 27L,
   identical(pack$manifest$schema_version, "scworkbench.operation_pack.current"))
-cat("PASS all 26 installed current declarations and explicit activation\n")
+cat("PASS all 27 installed current declarations and explicit activation\n")

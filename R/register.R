@@ -15,6 +15,7 @@ register_operation_pack <- function() {
       `scwbtrajectory::trajectory_route_smooth` =
         .run_trajectory_route_smooth,
       `scwbtrajectory::space_path_score` = .run_space_path_score,
+      `scwbtrajectory::space_path_apply` = .run_space_path_apply,
       `scwbtrajectory::space_path_project_2d` = .run_space_path_project_2d,
       `scwbtrajectory::space_path_define` = .run_space_path_define,
       `scwbtrajectory::trajectory_segment_from_artifacts` =

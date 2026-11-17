@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.5"
+    "version": "0.1.6"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -5534,6 +5534,186 @@
           "kind": "obs_table",
           "table_type": "trajectory_single_changepoint_summary",
           "entity_kind": "analysis_run"
+        }
+      ]
+    },
+    {
+      "name": "space_path_apply",
+      "qualified_name": "scwbtrajectory::space_path_apply",
+      "title": "Apply an unchanged analytical path to a model-linked query",
+      "description": "Score a genuine fixed-frame PeakVI query against an unchanged reference path using authenticated artifact-producer and model/projection witnesses.",
+      "runner": ".run_space_path_apply",
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.12,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "promotion_closure": {
+        "path_scores": [
+          "fit_summary",
+          "path_scores"
+        ],
+        "fit_summary": [
+          "fit_summary",
+          "path_scores"
+        ]
+      },
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "score_mode": {
+            "type": "string",
+            "default": "orthogonal_projection",
+            "enum": [
+              "orthogonal_projection"
+            ]
+          },
+          "distance_metric": {
+            "type": "string",
+            "default": "euclidean",
+            "enum": [
+              "euclidean"
+            ]
+          },
+          "score_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096,
+            "default": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "inputs": [
+        {
+          "name": "path",
+          "kind": "space_path_family",
+          "participation": "reference",
+          "required": true
+        },
+        {
+          "name": "reference_space",
+          "kind": "space",
+          "participation": "reference",
+          "required": true
+        },
+        {
+          "name": "query_space",
+          "kind": "space",
+          "participation": "selected",
+          "required": true
+        },
+        {
+          "name": "model",
+          "kind": "model_ref",
+          "participation": "reference",
+          "required": true
+        },
+        {
+          "name": "projection_summary",
+          "kind": "obs_table",
+          "participation": "reference",
+          "reference_policy": "completed_producer_bound_v1",
+          "required": true
+        }
+      ],
+      "dimension_policies": [
+        {
+          "output": "path_scores",
+          "policy": "authenticated_output_axes_v1",
+          "shape": "cell_key_cartesian",
+          "cell_axis": {
+            "source": "effective_cells_v1",
+            "input": "query_space"
+          },
+          "key_axis": {
+            "source": "declared_keys_with_optional_prefix_v1",
+            "keys": [
+              "progress",
+              "distance",
+              "nearest_segment",
+              "nearest_anchor"
+            ],
+            "prefix_parameter": "score_prefix"
+          },
+          "row_order": "key_major_then_cell_v1",
+          "missing_values": "forbidden"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path_scores",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        },
+        {
+          "name": "fit_summary",
+          "kind": "obs_table",
+          "table_type": "space_path_apply_summary",
+          "entity_kind": "path"
+        }
+      ],
+      "space_reads": [
+        {
+          "name": "query_chunks",
+          "input": "query_space",
+          "role": "query",
+          "selection": {
+            "policy": "full_input_axis_v1"
+          },
+          "chunk_size_parameter": "chunk_size"
+        }
+      ],
+      "producer_lineage_reads": [
+        {
+          "name": "projection_lineage",
+          "reader": "read_producer_transition_lineage",
+          "query_space_input": "query_space",
+          "summary_input": "projection_summary",
+          "model_input": "model",
+          "fitted_space_input": "reference_space",
+          "source_policy": "accepted_staged_or_retained_v1",
+          "call_discipline": "exactly_once"
+        },
+        {
+          "name": "path_source",
+          "reader": "read_artifact_producer_input_binding",
+          "artifact_input": "path",
+          "space_input": "reference_space",
+          "producer_input": "space",
+          "source_policy": "accepted_staged_or_retained_v1",
+          "call_discipline": "exactly_once"
+        }
+      ],
+      "self_linked_contained_model_reads": [
+        {
+          "name": "fitted_model",
+          "input": "model",
+          "reader": "read_self_linked_contained_model_payload",
+          "allowed_models": [
+            {
+              "engine": "peakvi",
+              "model_type": "peakvi"
+            }
+          ],
+          "linkage_policy": "authenticated_existing_source_and_cell_linkage_v1",
+          "maximum_file_count": 32,
+          "maximum_total_bytes": 1073741824,
+          "call_discipline": "exactly_once"
         }
       ]
     }

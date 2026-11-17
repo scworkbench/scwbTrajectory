@@ -1,7 +1,7 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares all 26 methods at version
-0.1.4 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+This explicitly activated R operation pack declares 27 methods at version
+0.1.6 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The standard profile source lock and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
@@ -10,7 +10,7 @@ replay or numerical equivalence.
 The methods are:
 
 - `trajectory_branch_compare`, `trajectory_route_smooth`, `space_path_score`,
-  `space_path_project_2d`, and `space_path_define`;
+  `space_path_apply`, `space_path_project_2d`, and `space_path_define`;
 - `trajectory_segment_from_artifacts`, `trajectory_space_path_segment`,
   `trajectory_segment_join`, and `trajectory_segment_path_join`;
 - `trajectory_de`, `trajectory_smooth`, `trajectory_signature_smooth`,
@@ -88,6 +88,31 @@ The original historical numerical fixtures remain evidence with their original
 tolerances. A different runtime or selected axis can fail those comparisons;
 current-source qualification must report that failure separately from any
 same-input comparison with the unchanged original scientific callback.
+
+`space_path_apply` scores selected projected cells against an unchanged stored
+linear path. Supply `path`, its original `reference_space`, `query_space`, the
+exact fitted PeakVI `model`, and the genuine completed `projection_summary`.
+Core authenticates the path producer's original consumed-space content, the
+current complete reference content and ordered dimensions, and the completed
+PeakVI model/projection association. The historical native input fact records
+full content identity; the current descriptor and dimension-order identities
+are reported as current facts, rather than invented historical certificates.
+
+The query and reference must expose the same ordered `latent_1` through
+`latent_n` coordinates. Display embeddings, renamed dimensions, and the special
+two-dimensional `dim1`/`dim2` getter aliases are not accepted. Selection controls
+the ordered query cohort; `chunk_size` bounds coordinate reads. The shared
+orthogonal linear-segment scorer supplies progress, distance, nearest segment,
+and nearest anchor, with optional `score_prefix`. It clamps endpoint projections
+and resolves equal distances to the first stored segment or anchor.
+
+The operation emits `path_scores` and `fit_summary` (table type
+`space_path_apply_summary`). The summary describes scoring, with actual source
+run/output and retained artifact IDs where available. A staged path has no
+retained artifact ID yet. Witness metadata accompanies both outputs. The
+operation does not alter the path ID, curve, model, or spaces, and performs no
+model inference, fitting, or query reprojection. `space_path_score` retains its
+existing requirement that the scoring space ID equal the stored path space ID.
 
 Run `Rscript tests/run_contract_tests.R` for the finite current declaration,
 projection, segment/atomic-retry, native checkpoint dependencies and original

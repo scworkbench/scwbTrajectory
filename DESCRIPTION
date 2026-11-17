@@ -1,7 +1,7 @@
 Package: scwbTrajectory
 Type: Package
 Title: Trajectory Operations for scworkbench
-Version: 0.1.5
+Version: 0.1.6
 Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Explicitly activated current-contract operation pack containing
     branch comparison, route smoothing, analytical path construction and
@@ -13,6 +13,6 @@ Description: Explicitly activated current-contract operation pack containing
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: digest, jsonlite, methods, scworkbench (>= 0.1.10), RANN, stats, utils
+Imports: digest, jsonlite, methods, scworkbench (>= 0.1.12), RANN, stats, utils
 Suggests: DBI, fs, igraph, Matrix, monocle3, rhdf5, S4Vectors, SingleCellExperiment, slingshot
 RoxygenNote: 7.3.3
