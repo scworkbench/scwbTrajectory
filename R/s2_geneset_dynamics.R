@@ -1,6 +1,8 @@
 # Pack-side S2 method, with source selection supplied by authenticated readers.
 .trajectory_s2_geneset_dynamics <- function(matrix, registry, effective_cells,
                                               matrix_id,
+                                              depth = NULL,
+                                              depth_artifact_id = "",
                                               pseudotime = NULL,
                                               model_source = NULL,
                                               pseudotime_key = NULL,
@@ -11,6 +13,9 @@
                                               lineage = NULL,
                                               feature_sets = NULL,
                                               score_method = "mean",
+                                              adjust_depth = FALSE,
+                                              depth_field = "nCount_RNA",
+                                              adjustment_spline_df = 4L,
                                               n_bins = 50L,
                                               summary_fun = "mean",
                                               min_cells_per_bin = 5L,
@@ -51,10 +56,29 @@
   .trajectory_assert(is.character(matrix_id) && length(matrix_id) == 1 && nzchar(matrix_id), "matrix_id invalid")
   .trajectory_assert(is.character(namespace) && length(namespace) == 1 && nzchar(namespace), "namespace invalid")
 
+  adjust_depth <- isTRUE(adjust_depth)
+  depth_field <- trimws(as.character(depth_field %||% "nCount_RNA")[1L])
+  .trajectory_assert(!is.na(depth_field) && nzchar(depth_field),
+    "trajectory_geneset_dynamics: depth_field is required.")
+  adjustment_spline_df <- .trajectory_adjustment_spline_df(
+    adjustment_spline_df, "trajectory_geneset_dynamics")
+  if (adjust_depth) {
+    depth <- as.numeric(depth[match(as.character(effective_cells),
+      names(depth))])
+    names(depth) <- as.character(effective_cells)
+    .trajectory_assert(length(depth) == length(effective_cells) &&
+        all(is.finite(depth)) && all(depth >= 0),
+      "trajectory_geneset_dynamics: depth must be complete, finite, non-negative, and cell-aligned.")
+  } else depth <- stats::setNames(rep(0, length(effective_cells)),
+    as.character(effective_cells))
+
   score_method <- as.character(score_method %||% "mean")[1]
   if (!nzchar(score_method)) score_method <- "mean"
   .trajectory_assert(score_method %in% c("mean", "sum", "rank_mean"),
              "trajectory_geneset_dynamics: score_method must be 'mean', 'sum', or 'rank_mean'.")
+  .trajectory_assert(!adjust_depth || identical(score_method, "mean"),
+    paste0("trajectory_geneset_dynamics: adjust_depth=TRUE requires ",
+      "score_method='mean'; use adjust_depth=FALSE for sum or rank_mean."))
   summary_fun <- .trajectory_s2_summary_fun(summary_fun)
   min_cells_per_bin <- suppressWarnings(as.integer(min_cells_per_bin))
   min_set_size <- suppressWarnings(as.integer(min_set_size))
@@ -138,11 +162,15 @@
   dyn_rows <- list()
   driver_rows <- list()
   driver_curve_rows <- list()
+  score_rows <- list()
+  adjustment_rows <- list()
   fit_rows <- list()
   ci <- 0L
   di <- 0L
   gi <- 0L
   dci <- 0L
+  sci <- 0L
+  ai <- 0L
   si <- 0L
   if (n_permutations > 0L) {
     had_seed <- exists(".Random.seed", envir = .GlobalEnv,
@@ -176,20 +204,25 @@
     n_bins_used <- bb$n_bins
     n_sets_with_rows <- 0L
     n_curve_rows <- 0L
-    rank_bg <- NULL
-    if (identical(score_method, "rank_mean")) {
-      bg_feats <- unique(unlist(set_members, use.names = FALSE))
-      bg_feats <- bg_feats[nzchar(bg_feats)]
-      rank_bg <- matrix[bg_feats, cells_lin, drop = FALSE]
+    scored <- .trajectory_geneset_score_lineage(matrix, set_members,
+      cells_lin, pt, depth, adjust_depth, depth_field,
+      adjustment_spline_df, score_method, lin,
+      output_cells = effective_cells,
+      label = "trajectory_geneset_dynamics")
+    adjusted_matrix <- scored$matrix
+    sci <- sci + 1L
+    score_rows[[sci]] <- scored$score_table
+    if (nrow(scored$diagnostics)) {
+      ai <- ai + 1L
+      adjustment_rows[[ai]] <- scored$diagnostics
     }
 
     for (sn in names(set_members)) {
       feats <- set_members[[sn]]
-      x <- matrix[feats, cells_lin, drop = FALSE]
-      m <- as.matrix(x)
-      n_features_detected <- as.integer(sum(rowSums(m > 0, na.rm = TRUE) > 0))
-      detected_fraction <- if (nrow(m) > 0L) n_features_detected / nrow(m) else 0
-      sig <- .trajectory_s2_score_values(m, score_method = score_method, rank_bg = rank_bg)
+      m <- adjusted_matrix[feats, , drop = FALSE]
+      n_features_detected <- scored$n_features_detected[[sn]]
+      detected_fraction <- scored$detected_fraction[[sn]]
+      sig <- scored$scores[[sn]]
 
       agg <- .trajectory_s2_curve(
         entity_id = sn,
@@ -493,6 +526,12 @@
   top_tbl <- utils::head(eligible_dyn[order(as.character(eligible_dyn$lineage_id), eligible_dyn$rank), , drop = FALSE], top_n)
   fit_summary <- do.call(rbind, fit_rows[seq_len(si)])
   rownames(fit_summary) <- NULL
+  score_table <- do.call(rbind, score_rows[seq_len(sci)])
+  rownames(score_table) <- NULL
+  adjustment_table <- if (ai == 0L)
+    .trajectory_geneset_empty_adjustment_table() else
+      do.call(rbind, adjustment_rows[seq_len(ai)])
+  rownames(adjustment_table) <- NULL
 
   list(
     outputs = list(
@@ -581,6 +620,27 @@
           bootstrap_n = as.integer(bootstrap_n)
         )
       ),
+      adjusted_scores = scworkbench::wb_prim_cell_vector_family(
+        key = score_table$key, cell_id = score_table$cell_id,
+        value = score_table$value, value_type = "continuous",
+        meta = list(
+          depth_adjusted = adjust_depth,
+          depth_field = depth_field,
+          depth_artifact_id = as.character(depth_artifact_id),
+          adjustment_spline_df = if (adjust_depth)
+            adjustment_spline_df else NA_integer_,
+          score_key_format = "lineage_id::feature_set",
+          effective_score_method = if (adjust_depth) "adjusted_z_mean" else
+            as.character(score_method))),
+      adjustment_diagnostics = scworkbench::wb_prim_obs_table(
+        table = adjustment_table,
+        table_type = "trajectory_geneset_depth_adjustment",
+        entity_kind = "feature",
+        meta = list(matrix_id = as.character(matrix_id),
+          depth_adjusted = adjust_depth, depth_field = depth_field,
+          depth_artifact_id = as.character(depth_artifact_id),
+          adjustment_spline_df = if (adjust_depth)
+            adjustment_spline_df else NA_integer_)),
       fit_summary = scworkbench::wb_prim_obs_table(
         table = fit_summary,
         table_type = "trajectory_geneset_dynamics_summary",
@@ -599,6 +659,13 @@
       n_lineages = as.integer(length(lineages)),
       n_bins = as.integer(unique(fit_summary$n_bins %||% n_bins)[1] %||% n_bins),
       score_method = as.character(score_method),
+      effective_score_method = if (adjust_depth) "adjusted_z_mean" else
+        as.character(score_method),
+      adjust_depth = adjust_depth,
+      depth_field = depth_field,
+      depth_artifact_id = as.character(depth_artifact_id),
+      adjustment_spline_df = if (adjust_depth)
+        adjustment_spline_df else NA_integer_,
       summary_fun = as.character(summary_fun),
       min_cells_per_bin = as.integer(min_cells_per_bin),
       min_set_size = as.integer(min_set_size),

@@ -1,18 +1,20 @@
 Package: scwbTrajectory
 Type: Package
 Title: Trajectory Operations for scworkbench
-Version: 0.1.6
+Version: 0.1.9
 Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Explicitly activated current-contract operation pack containing
     branch comparison, route smoothing, analytical path construction and
     scoring, trajectory-segment composition, and grouped S2 trajectory
     operations, Slingshot fitting/projection, Monocle3 fitting/projection,
     Palantir fitting/projection, and single change-point detection along
-    pseudotime for scworkbench.
+    pseudotime for scworkbench. Includes gene-set scoring, partial depth
+    adjustment, signal intervals, preranked gene-set enrichment, scalar
+    pseudotime adaptation, and descriptive occupancy.
     It is not a standard-profile dependency.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: digest, jsonlite, methods, scworkbench (>= 0.1.12), RANN, stats, utils
-Suggests: DBI, fs, igraph, Matrix, monocle3, rhdf5, S4Vectors, SingleCellExperiment, slingshot
+Imports: digest, jsonlite, methods, scworkbench (>= 0.1.14), RANN, splines, stats, utils
+Suggests: BiocParallel (>= 1.42.0), fgsea (== 1.34.2), DBI, fs, igraph, Matrix, monocle3, rhdf5, S4Vectors, SingleCellExperiment, slingshot
 RoxygenNote: 7.3.3

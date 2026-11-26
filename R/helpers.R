@@ -125,3 +125,11 @@
   utils::getFromNamespace(".wb_prov_payload_identity", "scworkbench")(bundle,
     value)
 }
+
+.trajectory_summary_metadata <- function(value, fields) {
+  .trajectory_assert(nrow(value$table) > 0L &&
+      all(fields %in% names(value$table)),
+    "Trajectory summary is missing its declared provenance fields.")
+  value$meta[fields] <- as.list(value$table[1L, fields, drop = FALSE])
+  value
+}

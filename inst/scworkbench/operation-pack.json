@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.6"
+    "version": "0.1.9"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -2866,6 +2866,14 @@
           "fit_summary",
           "signature_table",
           "top_sets"
+        ],
+        "adjusted_scores": [
+          "adjusted_scores",
+          "adjustment_diagnostics"
+        ],
+        "adjustment_diagnostics": [
+          "adjusted_scores",
+          "adjustment_diagnostics"
         ]
       },
       "params_schema": {
@@ -2996,6 +3004,24 @@
           },
           "top_n": {
             "type": "integer"
+          },
+          "adjust_depth": {
+            "type": "boolean",
+            "default": false
+          },
+          "depth_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "nCount_RNA",
+            "minLength": 1
+          },
+          "adjustment_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 10
           }
         },
         "additionalProperties": false,
@@ -3024,6 +3050,12 @@
           "kind": "cell_vector",
           "participation": "selected",
           "required": false
+        },
+        {
+          "name": "depth",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
         }
       ],
       "registry_reads": [
@@ -3033,6 +3065,11 @@
           "matrix_input": "matrix",
           "no_selector_policy": "all_namespaces",
           "empty_match_policy": "allow"
+        },
+        {
+          "name": "depth_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "depth"
         }
       ],
       "self_linked_contained_model_reads": [
@@ -3088,10 +3125,27 @@
           "entity_kind": "trajectory_bin"
         },
         {
+          "name": "adjusted_scores",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        },
+        {
+          "name": "adjustment_diagnostics",
+          "kind": "obs_table",
+          "table_type": "trajectory_geneset_depth_adjustment",
+          "entity_kind": "feature"
+        },
+        {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_summary",
           "entity_kind": "lineage"
+        }
+      ],
+      "dimension_policies": [
+        {
+          "output": "adjusted_scores",
+          "policy": "data_dependent_family_v1"
         }
       ]
     },
@@ -3472,6 +3526,14 @@
           "fit_summary",
           "signature_table",
           "top_sets"
+        ],
+        "adjusted_scores": [
+          "adjusted_scores",
+          "adjustment_diagnostics"
+        ],
+        "adjustment_diagnostics": [
+          "adjusted_scores",
+          "adjustment_diagnostics"
         ]
       },
       "params_schema": {
@@ -3596,6 +3658,24 @@
           },
           "top_n": {
             "type": "integer"
+          },
+          "adjust_depth": {
+            "type": "boolean",
+            "default": false
+          },
+          "depth_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "nCount_RNA",
+            "minLength": 1
+          },
+          "adjustment_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 10
           }
         },
         "additionalProperties": false,
@@ -3625,6 +3705,12 @@
           "kind": "cell_vector",
           "participation": "selected",
           "required": false
+        },
+        {
+          "name": "depth",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
         }
       ],
       "registry_reads": [
@@ -3644,6 +3730,11 @@
           "name": "membership_ancestry",
           "kind": "artifact_ancestry",
           "input": "membership"
+        },
+        {
+          "name": "depth_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "depth"
         }
       ],
       "outputs": [
@@ -3678,10 +3769,27 @@
           "entity_kind": "trajectory_bin"
         },
         {
+          "name": "adjusted_scores",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        },
+        {
+          "name": "adjustment_diagnostics",
+          "kind": "obs_table",
+          "table_type": "trajectory_geneset_depth_adjustment",
+          "entity_kind": "feature"
+        },
+        {
           "name": "fit_summary",
           "kind": "obs_table",
           "table_type": "trajectory_geneset_dynamics_summary",
           "entity_kind": "lineage"
+        }
+      ],
+      "dimension_policies": [
+        {
+          "output": "adjusted_scores",
+          "policy": "data_dependent_family_v1"
         }
       ]
     },
@@ -3960,6 +4068,20 @@
           "reweight": {
             "type": "boolean",
             "default": true
+          },
+          "omega": {
+            "type": "boolean",
+            "description": "Enable Slingshot's outgroup distance rule."
+          },
+          "omega_distance": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Set an explicit Slingshot outgroup distance. Supply either omega or omega_distance."
+          },
+          "omega_scale": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Scale the automatic Slingshot outgroup distance."
           }
         },
         "additionalProperties": false
@@ -4151,6 +4273,20 @@
             "type": "string",
             "minLength": 1,
             "description": "Unique operational identifier for this fitted model. Preserve it for replay; use a different identifier for each independent fit."
+          },
+          "omega": {
+            "type": "boolean",
+            "description": "Enable Slingshot's outgroup distance rule."
+          },
+          "omega_distance": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Set an explicit Slingshot outgroup distance. Supply either omega or omega_distance."
+          },
+          "omega_scale": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Scale the automatic Slingshot outgroup distance."
           }
         },
         "additionalProperties": false,
@@ -5714,6 +5850,2450 @@
           "maximum_file_count": 32,
           "maximum_total_bytes": 1073741824,
           "call_discipline": "exactly_once"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_pseudotime_from_cell_vector",
+      "qualified_name": "scwbtrajectory::trajectory_pseudotime_from_cell_vector",
+      "title": "Adapt scalar trajectory pseudotime",
+      "description": "Wrap one authenticated continuous scalar pseudotime artifact as a one-key lineage family without transforming finite values.",
+      "runner": ".run_trajectory_pseudotime_from_cell_vector",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "pseudotime",
+          "adaptation"
+        ],
+        "inputs": [
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lineage_key",
+            "type": "string",
+            "help": "Required explicit lineage key for the adapted family."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pseudotime",
+            "description": "Declared pseudotime terminal."
+          },
+          {
+            "name": "adaptation_summary",
+            "description": "Declared adaptation_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "lineage_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "lineage_key"
+        ],
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "pseudotime": [
+          "adaptation_summary",
+          "pseudotime"
+        ],
+        "adaptation_summary": [
+          "adaptation_summary",
+          "pseudotime"
+        ]
+      },
+      "retained_parameters": [
+        {
+          "name": "source_artifact_id",
+          "source": "output_meta",
+          "output": "adaptation_summary",
+          "field": "source_artifact_id"
+        },
+        {
+          "name": "input_cell_count",
+          "source": "output_meta",
+          "output": "adaptation_summary",
+          "field": "input_cell_count"
+        },
+        {
+          "name": "finite_cell_count",
+          "source": "output_meta",
+          "output": "adaptation_summary",
+          "field": "finite_cell_count"
+        },
+        {
+          "name": "missing_cell_count",
+          "source": "output_meta",
+          "output": "adaptation_summary",
+          "field": "missing_cell_count"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector",
+          "required": true,
+          "participation": "selected"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        },
+        {
+          "name": "adaptation_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_pseudotime_cell_vector_adaptation_summary",
+          "entity_kind": "generic"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "source_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "pseudotime"
+        }
+      ],
+      "derived_cell_output_axes": [
+        {
+          "name": "finite_pseudotime_cells",
+          "derivation_mode": "ordered_unique_subset_v1",
+          "source": {
+            "mode": "static_input_axis",
+            "input": "pseudotime",
+            "projection": "cell_vector_axis_v1",
+            "family_key_selector": null
+          },
+          "linked_outputs": [
+            {
+              "name": "pseudotime",
+              "shape": "cell_key_cartesian",
+              "row_order": "key_major_then_sealed_cell_v1",
+              "missing_values": "forbidden",
+              "key_axis": {
+                "source": "resolved_effective_parameter_key_v1",
+                "parameter_candidates": [
+                  "lineage_key"
+                ],
+                "null_policy": "first_non_null_v1",
+                "invalid_value_policy": "error"
+              }
+            }
+          ],
+          "limits": {
+            "minimum_cells": 1,
+            "maximum_cells": 10000000,
+            "maximum_source_axes": 1,
+            "maximum_source_memberships": 10000000,
+            "maximum_linked_outputs": 1
+          },
+          "call_discipline": "declare_once_seal_before_linked_output_v1",
+          "closure_policy": "all_linked_outputs_and_axis_observation_required_v1"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_signal_regions",
+      "qualified_name": "scwbtrajectory::trajectory_signal_regions",
+      "title": "Trajectory Signal Regions",
+      "description": "Deprecated 0.1.4 compatibility alias for trajectory_signal_intervals; it retains the historical terminal names for accepted and promoted artifacts and is not a separate scientific method.",
+      "runner": ".run_trajectory_signal_regions",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "signal",
+          "regions",
+          "permutation"
+        ],
+        "inputs": [
+          {
+            "name": "signal",
+            "label": "signal",
+            "help": "Typed signal input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "covariates",
+            "label": "covariates",
+            "help": "Typed covariates input."
+          },
+          {
+            "name": "depth",
+            "label": "depth",
+            "help": "Typed depth input."
+          },
+          {
+            "name": "sample_id",
+            "label": "sample_id",
+            "help": "Typed sample_id input."
+          },
+          {
+            "name": "membership",
+            "label": "membership",
+            "help": "Typed membership input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Required explicit lineage key."
+          },
+          {
+            "name": "signal_keys",
+            "type": "string_vec",
+            "help": "Optional signal keys."
+          },
+          {
+            "name": "covariate_keys",
+            "type": "string_vec",
+            "help": "Optional covariate keys."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "choice",
+            "help": "As-is or inverted orientation."
+          },
+          {
+            "name": "window_width_fraction",
+            "type": "dbl",
+            "help": "Window width as pseudotime range fraction."
+          },
+          {
+            "name": "window_step_fraction",
+            "type": "dbl",
+            "help": "Window step as pseudotime range fraction."
+          },
+          {
+            "name": "min_cells_per_window",
+            "type": "int",
+            "help": "Minimum cell support per window."
+          },
+          {
+            "name": "min_samples_per_window",
+            "type": "int",
+            "help": "Minimum sample support per window."
+          },
+          {
+            "name": "summary_fun",
+            "type": "choice",
+            "help": "Window mean or median."
+          },
+          {
+            "name": "n_permutations",
+            "type": "int",
+            "help": "Permutation count."
+          },
+          {
+            "name": "seed",
+            "type": "int",
+            "help": "Deterministic base seed."
+          },
+          {
+            "name": "covariate_adjustment",
+            "type": "choice",
+            "help": "None, linear, or natural spline."
+          },
+          {
+            "name": "covariate_spline_df",
+            "type": "int",
+            "help": "Natural-spline degrees of freedom."
+          },
+          {
+            "name": "adjust_depth",
+            "type": "bool",
+            "help": "Remove only the fitted depth component."
+          },
+          {
+            "name": "depth_field",
+            "type": "string",
+            "help": "Depth identity; defaults to nCount_RNA."
+          },
+          {
+            "name": "adjustment_spline_df",
+            "type": "int",
+            "help": "Pseudotime spline flexibility; defaults to 4."
+          },
+          {
+            "name": "permutation_mode",
+            "type": "choice",
+            "help": "Automatic, blocked, or unblocked."
+          },
+          {
+            "name": "include_endpoint_extrema",
+            "type": "bool",
+            "help": "Allow endpoint extrema."
+          },
+          {
+            "name": "dynamic_q_cutoff",
+            "type": "dbl",
+            "help": "Whole-trajectory BH cutoff."
+          },
+          {
+            "name": "region_q_cutoff",
+            "type": "dbl",
+            "help": "Local-region BH cutoff."
+          },
+          {
+            "name": "merge_gap_fraction",
+            "type": "dbl",
+            "help": "Maximum merge gap fraction."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signal_table",
+            "description": "Declared signal_table terminal."
+          },
+          {
+            "name": "dynamic_tests",
+            "description": "Declared dynamic_tests terminal."
+          },
+          {
+            "name": "candidate_regions",
+            "description": "Declared candidate_regions terminal."
+          },
+          {
+            "name": "regions",
+            "description": "Declared regions terminal."
+          },
+          {
+            "name": "adjustment_summary",
+            "description": "Declared adjustment_summary terminal."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Declared fit_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "pseudotime_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "signal_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "covariate_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "pseudotime_direction": {
+            "type": "string",
+            "default": "as_is",
+            "enum": [
+              "as_is",
+              "invert"
+            ]
+          },
+          "window_width_fraction": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-06,
+            "maximum": 1
+          },
+          "window_step_fraction": {
+            "type": "number",
+            "default": 0.01,
+            "minimum": 1e-06,
+            "maximum": 1
+          },
+          "min_cells_per_window": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 2,
+            "maximum": 10000000
+          },
+          "min_samples_per_window": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "summary_fun": {
+            "type": "string",
+            "default": "median",
+            "enum": [
+              "mean",
+              "median"
+            ]
+          },
+          "n_permutations": {
+            "type": "integer",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "seed": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "covariate_adjustment": {
+            "type": "string",
+            "default": "none",
+            "enum": [
+              "none",
+              "linear",
+              "natural_spline"
+            ]
+          },
+          "covariate_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 20
+          },
+          "adjust_depth": {
+            "type": "boolean",
+            "default": true
+          },
+          "depth_field": {
+            "type": "string",
+            "default": "nCount_RNA"
+          },
+          "adjustment_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 10
+          },
+          "permutation_mode": {
+            "type": "string",
+            "default": "auto",
+            "enum": [
+              "auto",
+              "blocked",
+              "unblocked"
+            ]
+          },
+          "include_endpoint_extrema": {
+            "type": "boolean",
+            "default": true
+          },
+          "dynamic_q_cutoff": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "region_q_cutoff": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "merge_gap_fraction": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "pseudotime_key"
+        ],
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "signal_table": [
+          "adjustment_summary",
+          "candidate_regions",
+          "dynamic_tests",
+          "fit_summary",
+          "regions",
+          "signal_table"
+        ],
+        "dynamic_tests": [
+          "adjustment_summary",
+          "candidate_regions",
+          "dynamic_tests",
+          "fit_summary",
+          "regions",
+          "signal_table"
+        ],
+        "candidate_regions": [
+          "adjustment_summary",
+          "candidate_regions",
+          "dynamic_tests",
+          "fit_summary",
+          "regions",
+          "signal_table"
+        ],
+        "regions": [
+          "adjustment_summary",
+          "candidate_regions",
+          "dynamic_tests",
+          "fit_summary",
+          "regions",
+          "signal_table"
+        ],
+        "adjustment_summary": [
+          "adjustment_summary",
+          "candidate_regions",
+          "dynamic_tests",
+          "fit_summary",
+          "regions",
+          "signal_table"
+        ],
+        "fit_summary": [
+          "adjustment_summary",
+          "candidate_regions",
+          "dynamic_tests",
+          "fit_summary",
+          "regions",
+          "signal_table"
+        ]
+      },
+      "retained_parameters": [
+        {
+          "name": "n_pseudotime_finite",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_pseudotime_finite"
+        },
+        {
+          "name": "n_signal_keys_analyzed",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_signal_keys_analyzed"
+        },
+        {
+          "name": "n_supported_regions",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_supported_regions"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "signal",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "covariates",
+          "kind": "cell_vector_family",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "depth",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "sample_id",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "membership",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signal_table",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_dynamics_curve",
+          "entity_kind": "trajectory_window"
+        },
+        {
+          "name": "dynamic_tests",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_regions_dynamic",
+          "entity_kind": "signal"
+        },
+        {
+          "name": "candidate_regions",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_regions_candidate",
+          "entity_kind": "signal_region_candidate"
+        },
+        {
+          "name": "regions",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_regions",
+          "entity_kind": "signal_region"
+        },
+        {
+          "name": "adjustment_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_regions_adjustment",
+          "entity_kind": "signal"
+        },
+        {
+          "name": "fit_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_regions_summary",
+          "entity_kind": "lineage"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "signal_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "signal"
+        },
+        {
+          "name": "pseudotime_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "pseudotime"
+        },
+        {
+          "name": "covariates_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "covariates"
+        },
+        {
+          "name": "depth_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "depth"
+        },
+        {
+          "name": "sample_id_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "sample_id"
+        },
+        {
+          "name": "membership_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "membership"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_signal_intervals",
+      "qualified_name": "scwbtrajectory::trajectory_signal_intervals",
+      "title": "Trajectory Signal Intervals",
+      "description": "Test whole-trajectory dynamics of authenticated cell-level signals and report permutation-supported elevated or reduced pseudotime intervals.",
+      "runner": ".run_trajectory_signal_intervals",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "signal",
+          "intervals",
+          "permutation"
+        ],
+        "inputs": [
+          {
+            "name": "signal",
+            "label": "signal",
+            "help": "Typed signal input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "covariates",
+            "label": "covariates",
+            "help": "Typed covariates input."
+          },
+          {
+            "name": "depth",
+            "label": "depth",
+            "help": "Typed depth input."
+          },
+          {
+            "name": "sample_id",
+            "label": "sample_id",
+            "help": "Typed sample_id input."
+          },
+          {
+            "name": "membership",
+            "label": "membership",
+            "help": "Typed membership input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Required explicit lineage key."
+          },
+          {
+            "name": "signal_keys",
+            "type": "string_vec",
+            "help": "Optional signal keys."
+          },
+          {
+            "name": "covariate_keys",
+            "type": "string_vec",
+            "help": "Optional covariate keys."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "choice",
+            "help": "As-is or inverted orientation."
+          },
+          {
+            "name": "window_width_fraction",
+            "type": "dbl",
+            "help": "Signal window width fraction."
+          },
+          {
+            "name": "window_step_fraction",
+            "type": "dbl",
+            "help": "Signal window step fraction."
+          },
+          {
+            "name": "min_cells_per_window",
+            "type": "int",
+            "help": "Minimum cells per window."
+          },
+          {
+            "name": "min_samples_per_window",
+            "type": "int",
+            "help": "Minimum samples per window."
+          },
+          {
+            "name": "summary_fun",
+            "type": "choice",
+            "help": "Window mean or median."
+          },
+          {
+            "name": "n_permutations",
+            "type": "int",
+            "help": "Permutation count."
+          },
+          {
+            "name": "seed",
+            "type": "int",
+            "help": "Deterministic base seed."
+          },
+          {
+            "name": "covariate_adjustment",
+            "type": "choice",
+            "help": "None, linear, or spline."
+          },
+          {
+            "name": "covariate_spline_df",
+            "type": "int",
+            "help": "Spline degrees of freedom."
+          },
+          {
+            "name": "adjust_depth",
+            "type": "bool",
+            "help": "Remove only the fitted depth component."
+          },
+          {
+            "name": "depth_field",
+            "type": "string",
+            "help": "Depth identity; defaults to nCount_RNA."
+          },
+          {
+            "name": "adjustment_spline_df",
+            "type": "int",
+            "help": "Pseudotime spline flexibility; defaults to 4."
+          },
+          {
+            "name": "permutation_mode",
+            "type": "choice",
+            "help": "Automatic, blocked, or unblocked."
+          },
+          {
+            "name": "include_endpoint_extrema",
+            "type": "bool",
+            "help": "Allow endpoint extrema."
+          },
+          {
+            "name": "global_q_cutoff",
+            "type": "dbl",
+            "help": "Global signal-test q cutoff."
+          },
+          {
+            "name": "local_q_cutoff",
+            "type": "dbl",
+            "help": "Local signal-test q cutoff."
+          },
+          {
+            "name": "merge_gap_fraction",
+            "type": "dbl",
+            "help": "Maximum interval merge gap."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signal_curve",
+            "description": "Declared signal_curve terminal."
+          },
+          {
+            "name": "global_test",
+            "description": "Declared global_test terminal."
+          },
+          {
+            "name": "local_tests",
+            "description": "Declared local_tests terminal."
+          },
+          {
+            "name": "signal_intervals",
+            "description": "Declared signal_intervals terminal."
+          },
+          {
+            "name": "adjustment_summary",
+            "description": "Declared adjustment_summary terminal."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Declared fit_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "pseudotime_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "signal_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "covariate_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "pseudotime_direction": {
+            "type": "string",
+            "default": "as_is",
+            "enum": [
+              "as_is",
+              "invert"
+            ]
+          },
+          "window_width_fraction": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-06,
+            "maximum": 1
+          },
+          "window_step_fraction": {
+            "type": "number",
+            "default": 0.01,
+            "minimum": 1e-06,
+            "maximum": 1
+          },
+          "min_cells_per_window": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 2,
+            "maximum": 10000000
+          },
+          "min_samples_per_window": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "summary_fun": {
+            "type": "string",
+            "default": "median",
+            "enum": [
+              "mean",
+              "median"
+            ]
+          },
+          "n_permutations": {
+            "type": "integer",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "seed": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "covariate_adjustment": {
+            "type": "string",
+            "default": "none",
+            "enum": [
+              "none",
+              "linear",
+              "natural_spline"
+            ]
+          },
+          "covariate_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 20
+          },
+          "adjust_depth": {
+            "type": "boolean",
+            "default": true
+          },
+          "depth_field": {
+            "type": "string",
+            "default": "nCount_RNA"
+          },
+          "adjustment_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 10
+          },
+          "permutation_mode": {
+            "type": "string",
+            "default": "auto",
+            "enum": [
+              "auto",
+              "blocked",
+              "unblocked"
+            ]
+          },
+          "include_endpoint_extrema": {
+            "type": "boolean",
+            "default": true
+          },
+          "merge_gap_fraction": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "global_q_cutoff": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "local_q_cutoff": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-12,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "pseudotime_key"
+        ],
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "signal_curve": [
+          "adjustment_summary",
+          "fit_summary",
+          "global_test",
+          "local_tests",
+          "signal_curve",
+          "signal_intervals"
+        ],
+        "global_test": [
+          "adjustment_summary",
+          "fit_summary",
+          "global_test",
+          "local_tests",
+          "signal_curve",
+          "signal_intervals"
+        ],
+        "local_tests": [
+          "adjustment_summary",
+          "fit_summary",
+          "global_test",
+          "local_tests",
+          "signal_curve",
+          "signal_intervals"
+        ],
+        "signal_intervals": [
+          "adjustment_summary",
+          "fit_summary",
+          "global_test",
+          "local_tests",
+          "signal_curve",
+          "signal_intervals"
+        ],
+        "adjustment_summary": [
+          "adjustment_summary",
+          "fit_summary",
+          "global_test",
+          "local_tests",
+          "signal_curve",
+          "signal_intervals"
+        ],
+        "fit_summary": [
+          "adjustment_summary",
+          "fit_summary",
+          "global_test",
+          "local_tests",
+          "signal_curve",
+          "signal_intervals"
+        ]
+      },
+      "retained_parameters": [
+        {
+          "name": "n_pseudotime_finite",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_pseudotime_finite"
+        },
+        {
+          "name": "n_signal_keys_analyzed",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_signal_keys_analyzed"
+        },
+        {
+          "name": "n_signal_intervals",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_signal_intervals"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "signal",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "covariates",
+          "kind": "cell_vector_family",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "depth",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "sample_id",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "membership",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signal_curve",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_intervals_curve",
+          "entity_kind": "trajectory_window"
+        },
+        {
+          "name": "global_test",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_intervals_global_test",
+          "entity_kind": "signal"
+        },
+        {
+          "name": "local_tests",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_intervals_local_tests",
+          "entity_kind": "signal_local_test"
+        },
+        {
+          "name": "signal_intervals",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_intervals",
+          "entity_kind": "signal_interval"
+        },
+        {
+          "name": "adjustment_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_intervals_adjustment",
+          "entity_kind": "signal"
+        },
+        {
+          "name": "fit_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_signal_intervals_summary",
+          "entity_kind": "lineage"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "signal_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "signal"
+        },
+        {
+          "name": "pseudotime_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "pseudotime"
+        },
+        {
+          "name": "covariates_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "covariates"
+        },
+        {
+          "name": "depth_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "depth"
+        },
+        {
+          "name": "sample_id_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "sample_id"
+        },
+        {
+          "name": "membership_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "membership"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_preranked_gsea",
+      "qualified_name": "scwbtrajectory::trajectory_preranked_gsea",
+      "title": "Trajectory Preranked GSEA",
+      "description": "Run full-trajectory and fixed-window preranked GSEA using an authenticated matrix feature universe and feature-set registry snapshot.",
+      "runner": ".run_trajectory_preranked_gsea",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "enrichment",
+          "gsea",
+          "permutation"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "matrix",
+            "help": "Typed matrix input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "membership",
+            "label": "membership",
+            "help": "Typed membership input."
+          },
+          {
+            "name": "sample_id",
+            "label": "sample_id",
+            "help": "Typed sample_id input."
+          },
+          {
+            "name": "covariates",
+            "label": "covariates",
+            "help": "Typed covariates input."
+          },
+          {
+            "name": "depth",
+            "label": "depth",
+            "help": "Typed depth input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "namespace",
+            "type": "string",
+            "help": "Trajectory GSEA parameter namespace"
+          },
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Trajectory GSEA parameter pseudotime_key"
+          },
+          {
+            "name": "analysis_scope",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter analysis_scope"
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter pseudotime_direction"
+          },
+          {
+            "name": "global_rank_method",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter global_rank_method"
+          },
+          {
+            "name": "early_fraction",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter early_fraction"
+          },
+          {
+            "name": "late_fraction",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter late_fraction"
+          },
+          {
+            "name": "window_width_fraction",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter window_width_fraction"
+          },
+          {
+            "name": "window_step_fraction",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter window_step_fraction"
+          },
+          {
+            "name": "min_cells_per_window",
+            "type": "int",
+            "help": "Trajectory GSEA parameter min_cells_per_window"
+          },
+          {
+            "name": "min_samples_per_window",
+            "type": "int",
+            "help": "Trajectory GSEA parameter min_samples_per_window"
+          },
+          {
+            "name": "permutation_mode",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter permutation_mode"
+          },
+          {
+            "name": "n_permutations",
+            "type": "int",
+            "help": "Trajectory GSEA parameter n_permutations"
+          },
+          {
+            "name": "seed",
+            "type": "int",
+            "help": "Trajectory GSEA parameter seed"
+          },
+          {
+            "name": "covariate_adjustment",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter covariate_adjustment"
+          },
+          {
+            "name": "covariate_spline_df",
+            "type": "int",
+            "help": "Trajectory GSEA parameter covariate_spline_df"
+          },
+          {
+            "name": "adjust_depth",
+            "type": "bool",
+            "help": "Trajectory GSEA parameter adjust_depth"
+          },
+          {
+            "name": "depth_field",
+            "type": "string",
+            "help": "Trajectory GSEA parameter depth_field"
+          },
+          {
+            "name": "adjustment_spline_df",
+            "type": "int",
+            "help": "Trajectory GSEA parameter adjustment_spline_df"
+          },
+          {
+            "name": "min_set_size",
+            "type": "int",
+            "help": "Trajectory GSEA parameter min_set_size"
+          },
+          {
+            "name": "max_set_size",
+            "type": "int",
+            "help": "Trajectory GSEA parameter max_set_size"
+          },
+          {
+            "name": "score_type",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter score_type"
+          },
+          {
+            "name": "gsea_param",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter gsea_param"
+          },
+          {
+            "name": "sample_size",
+            "type": "int",
+            "help": "Trajectory GSEA parameter sample_size"
+          },
+          {
+            "name": "n_perm_simple",
+            "type": "int",
+            "help": "Trajectory GSEA parameter n_perm_simple"
+          },
+          {
+            "name": "eps",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter eps"
+          },
+          {
+            "name": "p_adjust_method",
+            "type": "choice",
+            "help": "Trajectory GSEA parameter p_adjust_method"
+          },
+          {
+            "name": "global_q_cutoff",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter global_q_cutoff"
+          },
+          {
+            "name": "local_q_cutoff",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter local_q_cutoff"
+          },
+          {
+            "name": "merge_gap_fraction",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter merge_gap_fraction"
+          },
+          {
+            "name": "consensus_leading_edge_fraction",
+            "type": "dbl",
+            "help": "Trajectory GSEA parameter consensus_leading_edge_fraction"
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Trajectory GSEA parameter chunk_size"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "global_enrichment",
+            "description": "Declared global_enrichment terminal."
+          },
+          {
+            "name": "window_enrichment",
+            "description": "Declared window_enrichment terminal."
+          },
+          {
+            "name": "enrichment_intervals",
+            "description": "Declared enrichment_intervals terminal."
+          },
+          {
+            "name": "leading_edge",
+            "description": "Declared leading_edge terminal."
+          },
+          {
+            "name": "ranked_features",
+            "description": "Declared ranked_features terminal."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Declared fit_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        },
+        {
+          "requirement_id": "fgsea_runtime",
+          "kind": "r_package",
+          "name": "fgsea",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": "==1.34.2"
+          },
+          "disposition": "required",
+          "import_probe": "fgseaMultilevel"
+        },
+        {
+          "requirement_id": "biocparallel_runtime",
+          "kind": "r_package",
+          "name": "BiocParallel",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.42.0"
+          },
+          "disposition": "required",
+          "import_probe": "SerialParam"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pseudotime_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "analysis_scope": {
+            "type": "string",
+            "default": "both",
+            "enum": [
+              "global",
+              "local",
+              "both"
+            ]
+          },
+          "pseudotime_direction": {
+            "type": "string",
+            "default": "as_is",
+            "enum": [
+              "as_is",
+              "invert"
+            ]
+          },
+          "global_rank_method": {
+            "type": "string",
+            "default": "monotonic_association",
+            "enum": [
+              "monotonic_association",
+              "early_late_contrast"
+            ]
+          },
+          "early_fraction": {
+            "type": "number",
+            "default": 0.2,
+            "minimum": 1e-06,
+            "maximum": 0.499999
+          },
+          "late_fraction": {
+            "type": "number",
+            "default": 0.2,
+            "minimum": 1e-06,
+            "maximum": 0.499999
+          },
+          "window_width_fraction": {
+            "type": "number",
+            "default": 0.15,
+            "minimum": 1e-06,
+            "maximum": 0.999999
+          },
+          "window_step_fraction": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-06,
+            "maximum": 1
+          },
+          "min_cells_per_window": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 2,
+            "maximum": 10000000
+          },
+          "min_samples_per_window": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "permutation_mode": {
+            "type": "string",
+            "default": "auto",
+            "enum": [
+              "auto",
+              "blocked",
+              "unblocked"
+            ]
+          },
+          "n_permutations": {
+            "type": "integer",
+            "default": 1000,
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "seed": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "covariate_adjustment": {
+            "type": "string",
+            "default": "none",
+            "enum": [
+              "none",
+              "linear",
+              "natural_spline"
+            ]
+          },
+          "covariate_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 20
+          },
+          "adjust_depth": {
+            "type": "boolean",
+            "default": false
+          },
+          "depth_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "nCount_RNA",
+            "minLength": 1
+          },
+          "adjustment_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 10
+          },
+          "min_set_size": {
+            "type": "integer",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "max_set_size": {
+            "type": "integer",
+            "default": 5000,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "score_type": {
+            "type": "string",
+            "default": "std",
+            "enum": [
+              "std",
+              "pos",
+              "neg"
+            ]
+          },
+          "gsea_param": {
+            "type": "number",
+            "default": 1,
+            "minimum": 1e-12
+          },
+          "sample_size": {
+            "type": "integer",
+            "default": 101,
+            "minimum": 3,
+            "maximum": 1000000
+          },
+          "n_perm_simple": {
+            "type": "integer",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "eps": {
+            "type": "number",
+            "default": 1e-10,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "p_adjust_method": {
+            "type": "string",
+            "default": "BH",
+            "enum": [
+              "holm",
+              "hochberg",
+              "hommel",
+              "bonferroni",
+              "BH",
+              "BY",
+              "fdr",
+              "none"
+            ]
+          },
+          "global_q_cutoff": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "local_q_cutoff": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "merge_gap_fraction": {
+            "type": "number",
+            "default": 0.05,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "consensus_leading_edge_fraction": {
+            "type": "number",
+            "default": 0.5,
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "namespace",
+          "pseudotime_key"
+        ],
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "global_enrichment": [
+          "enrichment_intervals",
+          "fit_summary",
+          "global_enrichment",
+          "leading_edge",
+          "ranked_features",
+          "window_enrichment"
+        ],
+        "window_enrichment": [
+          "enrichment_intervals",
+          "fit_summary",
+          "global_enrichment",
+          "leading_edge",
+          "ranked_features",
+          "window_enrichment"
+        ],
+        "enrichment_intervals": [
+          "enrichment_intervals",
+          "fit_summary",
+          "global_enrichment",
+          "leading_edge",
+          "ranked_features",
+          "window_enrichment"
+        ],
+        "leading_edge": [
+          "enrichment_intervals",
+          "fit_summary",
+          "global_enrichment",
+          "leading_edge",
+          "ranked_features",
+          "window_enrichment"
+        ],
+        "ranked_features": [
+          "enrichment_intervals",
+          "fit_summary",
+          "global_enrichment",
+          "leading_edge",
+          "ranked_features",
+          "window_enrichment"
+        ],
+        "fit_summary": [
+          "enrichment_intervals",
+          "fit_summary",
+          "global_enrichment",
+          "leading_edge",
+          "ranked_features",
+          "window_enrichment"
+        ]
+      },
+      "retained_parameters": [
+        {
+          "name": "matrix_id",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "matrix_id"
+        },
+        {
+          "name": "fgsea_version",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "fgsea_version"
+        },
+        {
+          "name": "feature_universe_size",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "feature_universe_size"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "required": true,
+          "participation": "selected",
+          "read_mode": "ordered_features",
+          "reader_name": "matrix_chunks",
+          "block_size_parameter": "chunk_size"
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "membership",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "sample_id",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "covariates",
+          "kind": "cell_vector_family",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "depth",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "global_enrichment",
+          "kind": "obs_table",
+          "table_type": "trajectory_preranked_gsea_global_enrichment",
+          "entity_kind": "feature_set"
+        },
+        {
+          "name": "window_enrichment",
+          "kind": "obs_table",
+          "table_type": "trajectory_preranked_gsea_window_enrichment",
+          "entity_kind": "feature_set_window"
+        },
+        {
+          "name": "enrichment_intervals",
+          "kind": "obs_table",
+          "table_type": "trajectory_preranked_gsea_enrichment_intervals",
+          "entity_kind": "feature_set_interval"
+        },
+        {
+          "name": "leading_edge",
+          "kind": "obs_table",
+          "table_type": "trajectory_preranked_gsea_leading_edge",
+          "entity_kind": "feature_set_feature"
+        },
+        {
+          "name": "ranked_features",
+          "kind": "obs_table",
+          "table_type": "trajectory_preranked_gsea_ranked_features",
+          "entity_kind": "ranking_feature"
+        },
+        {
+          "name": "fit_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_preranked_gsea_summary",
+          "entity_kind": "ranking"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "feature_sets",
+          "kind": "feature_set_registry",
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
+        },
+        {
+          "name": "pseudotime_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "pseudotime"
+        },
+        {
+          "name": "membership_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "membership"
+        },
+        {
+          "name": "sample_id_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "sample_id"
+        },
+        {
+          "name": "covariates_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "covariates"
+        },
+        {
+          "name": "depth_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "depth"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_geneset_scores",
+      "qualified_name": "scwbtrajectory::trajectory_geneset_scores",
+      "title": "Trajectory Gene-set Scores",
+      "description": "Construct reusable cell-level gene-set scores after optional per-gene partial depth adjustment that preserves fitted pseudotime structure.",
+      "runner": ".run_trajectory_geneset_scores",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "gene_set",
+          "scoring"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "matrix",
+            "help": "Typed matrix input."
+          },
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "membership",
+            "label": "membership",
+            "help": "Typed membership input."
+          },
+          {
+            "name": "depth",
+            "label": "depth",
+            "help": "Typed depth input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "namespace",
+            "type": "string",
+            "help": "Feature-set registry namespace."
+          },
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Selected pseudotime lineage key."
+          },
+          {
+            "name": "feature_sets",
+            "type": "string_vec",
+            "help": "Ordered feature-set names."
+          },
+          {
+            "name": "score_method",
+            "type": "choice",
+            "help": "Mean, sum, or rank-mean scoring."
+          },
+          {
+            "name": "adjust_depth",
+            "type": "bool",
+            "help": "Apply per-gene partial depth adjustment."
+          },
+          {
+            "name": "depth_field",
+            "type": "string",
+            "help": "Depth identity; defaults to nCount_RNA."
+          },
+          {
+            "name": "adjustment_spline_df",
+            "type": "int",
+            "help": "Pseudotime spline flexibility; defaults to 4."
+          },
+          {
+            "name": "min_set_size",
+            "type": "int",
+            "help": "Minimum retained feature-set size."
+          },
+          {
+            "name": "max_set_size",
+            "type": "int",
+            "help": "Maximum retained feature-set size."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "choice",
+            "help": "As-is or inverted pseudotime."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Authenticated feature chunk size."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "adjusted_scores",
+            "description": "Declared adjusted_scores terminal."
+          },
+          {
+            "name": "adjustment_diagnostics",
+            "description": "Declared adjustment_diagnostics terminal."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Declared fit_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pseudotime_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feature_sets": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "score_method": {
+            "type": "string",
+            "default": "mean",
+            "enum": [
+              "mean",
+              "sum",
+              "rank_mean"
+            ]
+          },
+          "adjust_depth": {
+            "type": "boolean",
+            "default": true
+          },
+          "depth_field": {
+            "type": "string",
+            "default": "nCount_RNA"
+          },
+          "adjustment_spline_df": {
+            "type": "integer",
+            "default": 4,
+            "minimum": 2,
+            "maximum": 10
+          },
+          "min_set_size": {
+            "type": "integer",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "max_set_size": {
+            "type": "integer",
+            "default": 5000,
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "pseudotime_direction": {
+            "type": "string",
+            "default": "as_is",
+            "enum": [
+              "as_is",
+              "invert"
+            ]
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 128,
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "namespace",
+          "pseudotime_key",
+          "feature_sets"
+        ],
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "adjusted_scores": [
+          "adjusted_scores",
+          "adjustment_diagnostics",
+          "fit_summary"
+        ],
+        "adjustment_diagnostics": [
+          "adjusted_scores",
+          "adjustment_diagnostics",
+          "fit_summary"
+        ],
+        "fit_summary": [
+          "adjusted_scores",
+          "adjustment_diagnostics",
+          "fit_summary"
+        ]
+      },
+      "retained_parameters": [
+        {
+          "name": "matrix_id",
+          "source": "output_meta",
+          "output": "adjusted_scores",
+          "field": "matrix_id"
+        },
+        {
+          "name": "pseudotime_artifact_id",
+          "source": "output_meta",
+          "output": "adjusted_scores",
+          "field": "pseudotime_artifact_id"
+        },
+        {
+          "name": "depth_artifact_id",
+          "source": "output_meta",
+          "output": "adjusted_scores",
+          "field": "depth_artifact_id"
+        },
+        {
+          "name": "n_cells_used",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_cells_used"
+        },
+        {
+          "name": "n_feature_sets_scored",
+          "source": "output_meta",
+          "output": "fit_summary",
+          "field": "n_feature_sets_scored"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "required": true,
+          "participation": "selected",
+          "read_mode": "ordered_features",
+          "reader_name": "matrix_chunks",
+          "block_size_parameter": "chunk_size"
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "membership",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "depth",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "adjusted_scores",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        },
+        {
+          "name": "adjustment_diagnostics",
+          "kind": "obs_table",
+          "table_type": "trajectory_geneset_depth_adjustment",
+          "entity_kind": "feature"
+        },
+        {
+          "name": "fit_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_geneset_scores_summary",
+          "entity_kind": "lineage"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "feature_sets",
+          "kind": "feature_set_registry",
+          "matrix_input": "matrix",
+          "no_selector_policy": "all_namespaces",
+          "empty_match_policy": "allow"
+        },
+        {
+          "name": "pseudotime_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "pseudotime"
+        },
+        {
+          "name": "membership_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "membership"
+        },
+        {
+          "name": "depth_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "depth"
+        }
+      ],
+      "dimension_policies": [
+        {
+          "output": "adjusted_scores",
+          "policy": "data_dependent_family_v1"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_occupancy",
+      "qualified_name": "scwbtrajectory::trajectory_occupancy",
+      "title": "Support-aware Trajectory Occupancy",
+      "description": "Describe accepted cell occupancy over deterministic global pseudotime bins while retaining complete accepted and withheld accounting.",
+      "runner": ".run_trajectory_occupancy",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "occupancy",
+          "descriptive",
+          "support_aware"
+        ],
+        "inputs": [
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Typed pseudotime input."
+          },
+          {
+            "name": "group_id",
+            "label": "group_id",
+            "help": "Typed group_id input."
+          },
+          {
+            "name": "sample_id",
+            "label": "sample_id",
+            "help": "Typed sample_id input."
+          },
+          {
+            "name": "mapping_acceptance",
+            "label": "mapping_acceptance",
+            "help": "Typed mapping_acceptance input."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Selected raw pseudotime key."
+          },
+          {
+            "name": "acceptance_output_key",
+            "type": "string",
+            "help": "Selected mapping-acceptance output key."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of global equal-width pseudotime bins."
+          },
+          {
+            "name": "analysis_mode",
+            "type": "choice",
+            "help": "Descriptive-only analysis; inference is not admitted."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "bin_occupancy",
+            "description": "Declared bin_occupancy terminal."
+          },
+          {
+            "name": "acceptance_accounting",
+            "description": "Declared acceptance_accounting terminal."
+          },
+          {
+            "name": "run_summary",
+            "description": "Declared run_summary terminal."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "pseudotime_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptance_output_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "n_bins": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 2,
+            "maximum": 1000
+          },
+          "analysis_mode": {
+            "type": "string",
+            "default": "descriptive",
+            "enum": [
+              "descriptive"
+            ]
+          }
+        },
+        "required": [
+          "pseudotime_key",
+          "acceptance_output_key"
+        ],
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "bin_occupancy": [
+          "acceptance_accounting",
+          "bin_occupancy",
+          "run_summary"
+        ],
+        "acceptance_accounting": [
+          "acceptance_accounting",
+          "bin_occupancy",
+          "run_summary"
+        ],
+        "run_summary": [
+          "acceptance_accounting",
+          "bin_occupancy",
+          "run_summary"
+        ]
+      },
+      "retained_parameters": [
+        {
+          "name": "n_cells_input",
+          "source": "output_meta",
+          "output": "run_summary",
+          "field": "n_cells_input"
+        },
+        {
+          "name": "n_cells_accepted",
+          "source": "output_meta",
+          "output": "run_summary",
+          "field": "n_cells_accepted"
+        },
+        {
+          "name": "n_cells_withheld",
+          "source": "output_meta",
+          "output": "run_summary",
+          "field": "n_cells_withheld"
+        },
+        {
+          "name": "n_groups",
+          "source": "output_meta",
+          "output": "run_summary",
+          "field": "n_groups"
+        },
+        {
+          "name": "n_samples",
+          "source": "output_meta",
+          "output": "run_summary",
+          "field": "n_samples"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "group_id",
+          "kind": "cell_vector",
+          "required": true,
+          "participation": "selected"
+        },
+        {
+          "name": "sample_id",
+          "kind": "cell_vector",
+          "required": false,
+          "participation": "selected"
+        },
+        {
+          "name": "mapping_acceptance",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bin_occupancy",
+          "kind": "obs_table",
+          "table_type": "trajectory_occupancy_bins",
+          "entity_kind": "trajectory_occupancy_bin"
+        },
+        {
+          "name": "acceptance_accounting",
+          "kind": "obs_table",
+          "table_type": "trajectory_occupancy_acceptance_accounting",
+          "entity_kind": "trajectory_occupancy_status"
+        },
+        {
+          "name": "run_summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_occupancy_summary",
+          "entity_kind": "trajectory_occupancy_run"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "pseudotime_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "pseudotime"
+        },
+        {
+          "name": "group_id_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "group_id"
+        },
+        {
+          "name": "sample_id_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "sample_id"
+        },
+        {
+          "name": "mapping_acceptance_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "mapping_acceptance"
         }
       ]
     }

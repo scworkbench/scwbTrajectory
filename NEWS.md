@@ -1,3 +1,14 @@
+# scwbTrajectory 0.1.9
+
+- Port gene-set scores, depth diagnostics, signal intervals and their
+  signal-regions alias, preranked GSEA, scalar pseudotime adaptation,
+  and support-aware descriptive occupancy to the current SDK.
+- Enable optional gene-level depth adjustment in both gene-set dynamics
+  operations. Existing calls continue to use raw scores by default.
+- Expose Slingshot's automatic outgroup control as `omega` and its fixed
+  distance as `omega_distance`. Both fit routes also accept `omega_scale`.
+- Require fgsea 1.34.2 for the preranked GSEA operation.
+
 # scwbTrajectory 0.1.6
 
 - Add `space_path_apply` for selected query cells projected by the exact retained

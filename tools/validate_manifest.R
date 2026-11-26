@@ -3,9 +3,9 @@
 library(scworkbench)
 path <- system.file("scworkbench", "operation-pack.json", package = "scwbTrajectory")
 stopifnot(nzchar(path))
-wb_operation_pack_manifest_validate(path)
-wb_operation_pack_load("scwbTrajectory")
+invisible(wb_operation_pack_manifest_validate(path))
+invisible(wb_operation_pack_load("scwbTrajectory"))
 pack <- wb_operation_pack_inspect("scwbtrajectory")
-stopifnot(length(pack$operations) == 27L,
+stopifnot(length(pack$operations) == 33L,
   identical(pack$manifest$schema_version, "scworkbench.operation_pack.current"))
-cat("PASS all 27 installed current declarations and explicit activation\n")
+cat("PASS all 33 installed current declarations and explicit activation\n")

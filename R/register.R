@@ -36,21 +36,32 @@ register_operation_pack <- function() {
         .run_trajectory_vector_smooth_model,
       `scwbtrajectory::trajectory_signal_dynamics` =
         .run_trajectory_signal_dynamics_model,
+      `scwbtrajectory::trajectory_geneset_scores` =
+        .run_trajectory_geneset_scores,
       `scwbtrajectory::trajectory_geneset_dynamics_explicit` =
         .run_trajectory_geneset_dynamics_explicit,
       `scwbtrajectory::trajectory_signal_dynamics_explicit` =
         .run_trajectory_signal_dynamics_explicit,
+      `scwbtrajectory::trajectory_signal_regions` =
+        .run_trajectory_signal_regions,
+      `scwbtrajectory::trajectory_signal_intervals` =
+        .run_trajectory_signal_intervals,
+      `scwbtrajectory::trajectory_preranked_gsea` =
+        .run_trajectory_preranked_gsea,
       `scwbtrajectory::slingshot` = .run_slingshot,
       `scwbtrajectory::slingshot_fit` = .run_slingshot_fit,
       `scwbtrajectory::slingshot_lineage_weights` =
         .run_slingshot_lineage_weights,
       `scwbtrajectory::slingshot_project` = .run_slingshot_project,
+      `scwbtrajectory::trajectory_pseudotime_from_cell_vector` =
+        .run_trajectory_pseudotime_from_cell_vector,
       `scwbtrajectory::monocle3_fit` = .run_monocle3_fit,
       `scwbtrajectory::monocle3_project` = .run_monocle3_project,
       `scwbtrajectory::palantir_fit` = .run_palantir_fit,
       `scwbtrajectory::palantir_project` = .run_palantir_project,
       `scwbtrajectory::trajectory_single_changepoint_regions` =
-        .run_trajectory_single_changepoint_regions
+        .run_trajectory_single_changepoint_regions,
+      `scwbtrajectory::trajectory_occupancy` = .run_trajectory_occupancy
     )
   )
 }

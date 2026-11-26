@@ -1,7 +1,7 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 27 methods at version
-0.1.6 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+This explicitly activated R operation pack declares 33 methods at version
+0.1.9 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The standard profile source lock and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
@@ -21,8 +21,9 @@ The methods are:
   `slingshot_project`, `monocle3_fit`, `monocle3_project`, `palantir_fit`,
   `palantir_project`, and `trajectory_single_changepoint_regions`.
 
-Scientific parameters, defaults, numerical methods, and the R-to-Python science
-remain those of the original 26-method source. Core supplies scoped readers,
+The new signal and enrichment operations are described in
+[Trajectory signal and enrichment](inst/scworkbench/TRAJECTORY_SIGNAL_AND_ENRICHMENT.md).
+Core supplies scoped readers,
 logical input axes, and writers. Callbacks receive no bundle/database handle or
 committed model path. Matrix methods scan the complete ordered feature axis in
 bounded partitions and apply their original scientific feature selection.
@@ -68,6 +69,20 @@ cluster-vector references (for example from `metadata_cell_vector`) when the
 fit must support public provenance replay. Existing
 retained models remain readable, but old invocations without `model_id_out`
 require their original pinned pack for exact replay.
+
+Both Slingshot fit routes accept optional `omega` (logical), `omega_distance`
+(numeric), and `omega_scale`. To reproduce Bdev's automatic outgroup rule,
+use `omega = TRUE, omega_scale = 5`. For a fixed outgroup distance, supply
+`omega_distance`. Omitted controls use Slingshot's native defaults.
+
+`trajectory_pseudotime_from_cell_vector` copies the finite values of a
+promoted continuous scalar pseudotime artifact into an explicitly named lineage.
+It retains the scalar producer and publishes input, finite, and missing counts.
+
+`trajectory_occupancy` computes descriptive equal-width pseudotime bin
+counts and within-group or within-sample fractions from a full query
+pseudotime axis and the selected mapping-acceptance ledger. It separately
+counts withheld and accepted-but-missing cells.
 
 Palantir uses the existing private R-to-Python route. `palantir_project` requires
 `pickle_execution_trust = "operator_verified_source_v1"`; a matching digest
