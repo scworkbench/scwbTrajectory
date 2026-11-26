@@ -8233,7 +8233,7 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "selected"
+          "participation": "reference"
         },
         {
           "name": "group_id",

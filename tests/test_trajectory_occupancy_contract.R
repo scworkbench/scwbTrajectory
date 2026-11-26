@@ -102,6 +102,28 @@ test_trajectory_occupancy_contract <- function() {
   incomplete_run <- try(run(list(mapping_acceptance = incomplete)), silent = TRUE)
   stopifnot(inherits(inferential, "try-error"),
     inherits(incomplete_run, "try-error"))
+
+  keep <- values$mapping_acceptance$table$accepted
+  sparse <- scworkbench::wb_prim_cell_vector_family(
+    values$pseudotime$key[keep], values$pseudotime$cell_id[keep],
+    values$pseudotime$value[keep], value_type = "continuous")
+  sparse_run <- run(list(pseudotime = sparse))
+  stopifnot(identical(sparse_run$run$outputs, first$run$outputs))
+  omitted <- sparse
+  for (field in c("key", "cell_id", "value")) omitted[[field]] <- omitted[[field]][-1L]
+  wrong <- sparse
+  wrong$value[1L] <- wrong$value[1L] + 0.01
+  extra <- sparse
+  extra$cell_id[1L] <- x$cells[9L]
+  for (test in list(
+      list(omitted, "must include every accepted query"),
+      list(wrong, "disagrees with the mapping acceptance values"),
+      list(extra, "cells absent from mapping acceptance"))) {
+    rejected <- tryCatch(run(list(pseudotime = test[[1L]])), error = identity)
+    stopifnot(inherits(rejected, "error"),
+      grepl(test[[2L]], conditionMessage(rejected), fixed = TRUE))
+  }
+
   promoted <- scworkbench::wb_session_promote_current(x$bundle,
     first$session, outputs = names(first$run$outputs))
   stopifnot(all(promoted$promoted$status == "ok"))

@@ -7,7 +7,7 @@
   .trajectory_assert(length(ids) == length(value$value) &&
       !anyNA(ids) && all(nzchar(ids)) && !anyDuplicated(ids) &&
       setequal(ids, cells),
-    paste0(name, " must cover the complete pseudotime cell axis exactly."))
+    paste0(name, " must cover the complete mapping acceptance cell axis exactly."))
   value$value[match(cells, ids)]
 }
 
@@ -49,25 +49,15 @@
   selected <- which(keys == pseudotime_key)
   .trajectory_assert(length(selected) > 0L,
     "pseudotime_key is absent from the pseudotime family.")
-  cells <- as.character(pseudotime$cell_id[selected])
-  .trajectory_assert(!anyNA(cells) && all(nzchar(cells)) &&
-      !anyDuplicated(cells),
+  time_cells <- as.character(pseudotime$cell_id[selected])
+  .trajectory_assert(!anyNA(time_cells) && all(nzchar(time_cells)) &&
+      !anyDuplicated(time_cells),
     "Selected pseudotime must contain one unique row per cell.")
   raw_pseudotime <- pseudotime$value[selected]
-  values <- suppressWarnings(as.numeric(raw_pseudotime))
-  .trajectory_assert(!any(is.na(values) & !is.na(raw_pseudotime)) &&
-      all(is.na(values) | is.finite(values)),
+  time_values <- suppressWarnings(as.numeric(raw_pseudotime))
+  .trajectory_assert(!any(is.na(time_values) & !is.na(raw_pseudotime)) &&
+      all(is.na(time_values) | is.finite(time_values)),
     "Pseudotime values must be finite numeric values or missing.")
-
-  group <- as.character(.trajectory_occupancy_vector(group_id, cells,
-    "group_id"))
-  group[is.na(group) | !nzchar(group)] <- "<missing>"
-  sample <- NULL
-  if (!is.null(sample_id)) {
-    sample <- as.character(.trajectory_occupancy_vector(sample_id, cells,
-      "sample_id"))
-    sample[is.na(sample) | !nzchar(sample)] <- "<missing>"
-  }
 
   .trajectory_kind(mapping_acceptance, "obs_table",
     " for mapping_acceptance")
@@ -78,15 +68,12 @@
       all(required %in% names(acceptance)),
     paste("mapping_acceptance must contain query_cell_id, output_key,",
       "accepted, and acceptance_reason."))
-  acceptance <- acceptance[as.character(acceptance$output_key) ==
-    acceptance_key, , drop = FALSE]
-  acceptance_cells <- as.character(acceptance$query_cell_id)
-  .trajectory_assert(nrow(acceptance) == length(cells) &&
-      !anyNA(acceptance_cells) && all(nzchar(acceptance_cells)) &&
-      !anyDuplicated(acceptance_cells) && setequal(acceptance_cells, cells),
-    paste("Selected mapping acceptance must contain exactly one row for every",
-      "pseudotime cell."))
-  acceptance <- acceptance[match(cells, acceptance_cells), , drop = FALSE]
+  acceptance <- acceptance[which(as.character(acceptance$output_key) ==
+    acceptance_key), , drop = FALSE]
+  cells <- as.character(acceptance$query_cell_id)
+  .trajectory_assert(length(cells) > 0L && !anyNA(cells) &&
+      all(nzchar(cells)) && !anyDuplicated(cells),
+    "Selected mapping acceptance must contain exactly one row per query cell.")
   accepted <- acceptance$accepted
   .trajectory_assert(is.logical(accepted) && !anyNA(accepted),
     "mapping_acceptance accepted values must be non-missing logical values.")
@@ -95,6 +82,29 @@
       all((accepted & reason == "accepted") |
         (!accepted & reason != "accepted")),
     "mapping_acceptance accepted flags and reasons are inconsistent.")
+
+  .trajectory_assert(all(time_cells %in% cells),
+    "Selected pseudotime contains cells absent from mapping acceptance.")
+  order_in_time <- match(cells, time_cells)
+  .trajectory_assert(!any(accepted & is.na(order_in_time)),
+    "Selected pseudotime must include every accepted query cell.")
+  values <- time_values[order_in_time]
+  if ("accepted_value" %in% names(acceptance)) {
+    issued <- acceptance$accepted_value
+    .trajectory_assert(is.numeric(issued) &&
+        all(is.na(issued[!accepted])) &&
+        all(is.na(issued[accepted]) == is.na(values[accepted])) &&
+        all(issued[accepted & !is.na(values)] == values[accepted & !is.na(values)]),
+      "Selected pseudotime disagrees with the mapping acceptance values.")
+  }
+  group <- as.character(.trajectory_occupancy_vector(group_id, cells, "group_id"))
+  group[is.na(group) | !nzchar(group)] <- "<missing>"
+  sample <- NULL
+  if (!is.null(sample_id)) {
+    sample <- as.character(.trajectory_occupancy_vector(sample_id, cells,
+      "sample_id"))
+    sample[is.na(sample) | !nzchar(sample)] <- "<missing>"
+  }
 
   finite <- is.finite(values)
   binned <- accepted & finite
@@ -184,6 +194,11 @@
 }
 
 .run_trajectory_occupancy <- function(readers, writers, params, context) {
+  for (name in c("pseudotime_ancestry", "group_id_ancestry",
+      "sample_id_ancestry", "mapping_acceptance_ancestry")) {
+    reader <- readers[[name]]
+    if (is.function(reader)) reader()
+  }
   sample <- if (is.function(readers$sample_id)) readers$sample_id() else NULL
   outputs <- .trajectory_occupancy_compute(readers$pseudotime(),
     readers$group_id(), sample, readers$mapping_acceptance(), params)

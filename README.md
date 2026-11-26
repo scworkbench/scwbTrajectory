@@ -79,10 +79,13 @@ use `omega = TRUE, omega_scale = 5`. For a fixed outgroup distance, supply
 promoted continuous scalar pseudotime artifact into an explicitly named lineage.
 It retains the scalar producer and publishes input, finite, and missing counts.
 
-`trajectory_occupancy` computes descriptive equal-width pseudotime bin
-counts and within-group or within-sample fractions from a full query
-pseudotime axis and the selected mapping-acceptance ledger. It separately
-counts withheld and accepted-but-missing cells.
+`trajectory_occupancy` computes descriptive equal-width pseudotime bin counts
+and within-group or within-sample fractions. The selected acceptance ledger
+defines the complete query axis, including withheld queries. Pass the retained
+`continuous_acceptance` table and `numeric_outputs` family from ReferenceMap,
+selecting the corresponding output key. The pseudotime family can omit
+withheld cells, but must include every accepted cell (explicit missing values
+are allowed). Group and sample labels must cover the entire query axis.
 
 Palantir uses the existing private R-to-Python route. `palantir_project` requires
 `pickle_execution_trust = "operator_verified_source_v1"`; a matching digest
