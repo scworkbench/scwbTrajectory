@@ -5,12 +5,18 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
-    identical(actual$package$version, "0.1.2"), length(actual$operations) == 26L,
-    identical(vapply(actual$operations, `[[`, "", "name"),
-      vapply(expected$operations, `[[`, "", "name")))
-  for (i in seq_along(actual$operations)) for (field in c("params_schema",
-    "public_interface", "dependencies", "promotion_closure"))
-    stopifnot(identical(actual$operations[[i]][[field]], expected$operations[[i]][[field]]))
+    identical(actual$package$version, "0.1.9"),
+    identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
+      package = "scwbTrajectory"), algo = "sha256"),
+      "464e79a416f28bba786d416f1c82b8962acf00de38d1fdce0a71212184ace42b"))
+  # Keep the original operation identities and require the seven later additions.
+  original <- vapply(expected$operations, `[[`, "", "name")
+  current <- vapply(actual$operations, `[[`, "", "name")
+  added <- c("space_path_apply", "trajectory_geneset_scores",
+    "trajectory_occupancy", "trajectory_preranked_gsea",
+    "trajectory_pseudotime_from_cell_vector", "trajectory_signal_intervals",
+    "trajectory_signal_regions")
+  stopifnot(!anyDuplicated(current), setequal(current, c(original, added)))
   TRUE
 }
 
