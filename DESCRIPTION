@@ -11,7 +11,6 @@ Description: Explicitly activated current-contract operation pack containing
     pseudotime for scworkbench. Includes gene-set scoring, partial depth
     adjustment, signal intervals, preranked gene-set enrichment, scalar
     pseudotime adaptation, and descriptive occupancy.
-    It is not a standard-profile dependency.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
