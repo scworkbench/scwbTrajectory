@@ -473,11 +473,23 @@
       meta = meta
     )
   )
-  if (!is.null(display_path)) {
-    display_prim <- .wb_segment_resolve_primitive(bundle, display_path, runs = runs, expected_kind = "path_2d_family",
-                                                  label = paste0(segment_id, " display_path"))
-    display_lineage <- as.character(display_lineage %||% "")[1]
-    display_xy <- .wb_segment_path_values(display_prim, display_lineage, label = paste0(segment_id, " display_path"))
+  # Both arguments are lazy reader calls. Resolve every supplied curve before
+  # selecting geometry so no authenticated primitive is silently ignored.
+  curve <- function(value, slot) {
+    if (is.null(value)) return(NULL)
+    label <- paste(segment_id, slot)
+    prim <- .wb_segment_resolve_primitive(bundle, value, runs = runs,
+      expected_kind = "path_2d_family", label = label)
+    .wb_segment_path_values(prim, display_lineage, label = label)
+  }
+  path_xy <- curve(path, "path")
+  display_xy <- curve(display_path, "display_path")
+  if (!is.null(path_xy) && !is.null(display_xy)) {
+    .trajectory_assert(identical(as.list(path_xy), as.list(display_xy)),
+      "Conflicting path and display_path curves. Supply one curve for endpoint checks.")
+  }
+  display_xy <- display_xy %||% path_xy
+  if (!is.null(display_xy)) {
     endpoint_qc <- .wb_display_endpoint_qc(
       segment_id = segment_id,
       path_xy = display_xy,

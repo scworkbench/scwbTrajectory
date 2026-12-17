@@ -472,18 +472,25 @@ test_trajectory_s4_assembled_composite_contract <- function() {
     grepl("not a merged fitted model",
       path_joined$run$outputs$curves$meta$caveat, fixed = TRUE))
 
-  transition_root <- function(result) file.path(
-    getFromNamespace(".wb_operation_pack_v2_store", "scworkbench")(
-      result$session$staging_bundle),
-    result$run$operation_pack_transition$transition_id, "receipt.json")
-  join_receipt <- jsonlite::read_json(transition_root(joined),
-    simplifyVector = FALSE)
-  path_receipt <- jsonlite::read_json(transition_root(path_joined),
-    simplifyVector = FALSE)
-  stopifnot(length(join_receipt$derived_cell_output_axis_observations) == 1L,
-    identical(join_receipt$derived_cell_output_axis_observations[[1L]]$
-      derivation_mode, "declared_ordered_unique_union_v1"),
-    length(path_receipt$derived_cell_output_axis_observations) == 0L)
+  # Current core validates the derived axis at dispatch and persists the
+  # invocation and output seals, without the historical transition receipt.
+  operations <- jsonlite::read_json(system.file("scworkbench", "operation-pack.json",
+    package = "scwbTrajectory", mustWork = TRUE))$operations
+  inspect_join <- function(result, name) {
+    path <- getFromNamespace(".wb_pack_call_path", "scworkbench")(
+      result$session$staging_bundle, result$run$run_id)
+    ledger <- jsonlite::read_json(file.path(path, "invocation.json"))
+    stopifnot(identical(ledger$operation, paste0("scwbtrajectory::", name)),
+      setequal(vapply(ledger$outputs, `[[`, "", "name"), names(result$run$outputs)))
+    op <- Filter(function(x) identical(x$name, name), operations)[[1]]
+    op$derived_cell_output_axes
+  }
+  axes <- inspect_join(joined, "trajectory_segment_join")
+  stopifnot(length(axes) == 1L,
+    identical(axes[[1]]$derivation_mode, "declared_ordered_unique_union_v1"),
+    length(inspect_join(path_joined, "trajectory_segment_path_join")) == 0L,
+    identical(joined$run$outputs$composite_pseudotime_unit_segment$cell_id,
+      joined$run$outputs$composite_membership$cell_id))
 
   before <- wb_art_list(b)
   before_state <- getFromNamespace(".wb_session_source_identity",

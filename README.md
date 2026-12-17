@@ -1,7 +1,7 @@
 # scwbTrajectory
 
 This explicitly activated R operation pack declares 33 methods at version
-0.1.9 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+0.1.10 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
@@ -178,3 +178,37 @@ receipts are not rewritten and require their original contract for comparison.
 Run `Rscript tests/run_slingshot_focused_repairs.R` for the focused 0.1.4
 Slingshot fit/smoothing, distinct-fit lifecycle, strict replay, scientific
 reference, and authentication checks. This bounded gate requires Slingshot.
+
+## Executable operation examples
+
+* [branches.R](inst/examples/branches.R) — Compare branches and calculate a probability-weighted trend along one route.
+* [paths.R](inst/examples/paths.R) — Join separately ordered segments across a bridge and assemble display geometry separately. The tiny checkpoints intentionally exercise the small-set warning.
+* [lineages.R](inst/examples/lineages.R) — Fit Slingshot, retain its model, display curves and summarize feature, gene-set and signal changes.
+* [signals.R](inst/examples/signals.R) — Retain a continuous vector, analyze occupancy, estimate dynamic signals, test intervals, find breakpoints and run preranked enrichment. Requires fgsea and the changepoint Python backend.
+* [models.R](inst/examples/models.R) — Fit and project Monocle3 and Palantir models. Requires the corresponding R and Python backends.
+* [transfer.R](inst/examples/transfer.R) — Train a small PeakVI model and score projected cells against a retained reference path. Also requires scwbLatent and its Python environment.
+
+Each script creates a temporary bundle. The small datasets and computation
+budgets demonstrate the interfaces. Choose settings appropriate to the
+scientific question before analyzing real data.
+
+After installing the pack and its dependencies, run an example from the
+repository root in a fresh process.
+
+```sh
+Rscript --vanilla inst/examples/branches.R
+```
+
+The [operation index](inst/scworkbench/examples.tsv) links every operation
+to its installed example. With this pack active, use
+`wb$guide("scwbtrajectory::trajectory_branch_compare")` in scwbClient to see the call template,
+argument guidance and installed script path.
+
+### Display geometry on a bridge
+
+`trajectory_space_path_segment` obtains progression and distance from
+`path_scores`. For endpoint checks, pass the projected curve as `display_path`
+or `path`. If both are present the selected ordered curves must agree. Supply
+`display_lineage` for curves with multiple keys. Geometry affects endpoint checks
+only. The [path example](inst/examples/paths.R) also shows how to join display
+curves independently from the cell ordering.

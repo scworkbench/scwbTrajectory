@@ -5,6 +5,7 @@ source(file.path(test_dir, "helper_trajectory_fixture.R"), local = .GlobalEnv)
 for (file in c("test_current_trajectory_contract.R", "test_s2_preparation_contract.R"))
   source(file.path(test_dir, file), local = .GlobalEnv)
 cases <- c("test_current_trajectory_complete_scientific_surface_contract",
+  "test_current_bridge_optional_paths",
   "test_current_trajectory_two_space_projection_and_retained_source_contract",
   "test_current_trajectory_segment_axis_and_atomic_retry_contract",
   "test_current_trajectory_checkpoint_native_dependencies_contract",

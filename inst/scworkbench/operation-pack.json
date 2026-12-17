@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.9"
+    "version": "0.1.10"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -24,29 +24,29 @@
           {
             "name": "matrix",
             "label": "matrix",
-            "help": "Typed matrix input."
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Pseudotime family containing both selected branch keys with values aligned to their member cells."
           },
           {
             "name": "branch_membership",
             "label": "branch_membership",
-            "help": "Typed branch_membership input."
+            "help": "Cell-to-branch relations keyed by branch name. Match route or branch keys to this relation."
           }
         ],
         "parameters": [
           {
             "name": "branch_a",
             "type": "string",
-            "help": "Branch/lineage key A."
+            "help": "First branch for the feature-level comparison. Use a key present in both membership and pseudotime."
           },
           {
             "name": "branch_b",
             "type": "string",
-            "help": "Branch/lineage key B."
+            "help": "Second branch for comparison. Choose a different key from branch_a."
           },
           {
             "name": "feature_set",
@@ -61,7 +61,7 @@
           {
             "name": "min_pct",
             "type": "dbl",
-            "help": "Minimum detection fraction."
+            "help": "Minimum detected fraction in the compared groups for retaining a feature."
           },
           {
             "name": "p_adjust_method",
@@ -71,17 +71,17 @@
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Authenticated feature chunk size."
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           }
         ],
         "outputs": [
           {
             "name": "branch_de_table",
-            "description": "Declared branch_de_table terminal."
+            "description": "Feature-level comparisons of the two branches with detection and significance statistics."
           },
           {
             "name": "branch_summary",
-            "description": "Declared branch_summary terminal."
+            "description": "Branch-level cell counts and diagnostics for evaluating branch support."
           }
         ]
       },
@@ -225,24 +225,24 @@
           {
             "name": "matrix",
             "label": "matrix",
-            "help": "Typed matrix input."
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Numeric progression values keyed by cell. Preserve the direction of the biological ordering."
           },
           {
             "name": "branch_membership",
             "label": "branch_membership",
-            "help": "Typed branch_membership input."
+            "help": "Cell-to-branch relations keyed by branch name. Match route or branch keys to this relation."
           }
         ],
         "parameters": [
           {
             "name": "route_key",
             "type": "string",
-            "help": "Route key in branch membership."
+            "help": "Select the named route from the branch membership relation before summarizing expression."
           },
           {
             "name": "feature_set",
@@ -272,7 +272,7 @@
           {
             "name": "weight_mode",
             "type": "choice",
-            "help": "Probability or binary weights."
+            "help": "Use branch probabilities as weights or give qualifying members equal weight."
           },
           {
             "name": "prob_min",
@@ -282,17 +282,17 @@
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Authenticated feature chunk size."
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           }
         ],
         "outputs": [
           {
             "name": "trend_table",
-            "description": "Declared trend_table terminal."
+            "description": "Feature values summarized along the ordered trajectory, indexed by bin and feature."
           },
           {
             "name": "fit_summary",
-            "description": "Declared fit_summary terminal."
+            "description": "Route selection, weighting and binning details for interpreting the summarized curve."
           }
         ]
       },
@@ -451,12 +451,12 @@
           {
             "name": "space",
             "label": "space",
-            "help": "Typed space input."
+            "help": "Embedding with one coordinate row per eligible cell, indexed by cell ID."
           },
           {
             "name": "path",
             "label": "path",
-            "help": "Typed path input."
+            "help": "Ordered points defining the reference path in the same coordinate system as the embedding."
           }
         ],
         "parameters": [
@@ -479,11 +479,11 @@
         "outputs": [
           {
             "name": "path_scores",
-            "description": "Declared path_scores terminal."
+            "description": "Per-cell progress along the path and distance from it. Check distance before interpreting progress."
           },
           {
             "name": "fit_summary",
-            "description": "Declared fit_summary terminal."
+            "description": "Path geometry and cell-distance diagnostics for assessing projection quality."
           }
         ]
       },
@@ -604,17 +604,17 @@
           {
             "name": "path",
             "label": "path",
-            "help": "Typed path input."
+            "help": "Ordered points defining the reference path in the same coordinate system as the embedding."
           },
           {
             "name": "source_space",
             "label": "source_space",
-            "help": "Typed source_space input."
+            "help": "Embedding used to define the path, with cells corresponding to plot_space."
           },
           {
             "name": "plot_space",
             "label": "plot_space",
-            "help": "Typed plot_space input."
+            "help": "Two-dimensional display coordinates aligned to the fitted cells. Projection preserves the original fit."
           }
         ],
         "parameters": [
@@ -632,7 +632,7 @@
         "outputs": [
           {
             "name": "curves",
-            "description": "Declared curves terminal."
+            "description": "Ordered two-dimensional points for drawing each lineage on the selected display space."
           }
         ]
       },
@@ -735,14 +735,14 @@
           {
             "name": "space",
             "label": "space",
-            "help": "Typed space input."
+            "help": "Embedding with one coordinate row per eligible cell, indexed by cell ID."
           }
         ],
         "parameters": [
           {
             "name": "checkpoint_sets",
             "type": "string_vec",
-            "help": "Ordered named checkpoints."
+            "help": "Ordered cell sets specifying the path from the starting population to the final checkpoint."
           },
           {
             "name": "fit_mode",
@@ -752,38 +752,38 @@
           {
             "name": "checkpoint_summary",
             "type": "choice",
-            "help": "Checkpoint summary rule."
+            "help": "How to represent each checkpoint by one point in the source space."
           },
           {
             "name": "n_path_points",
             "type": "int",
-            "help": "Optional path point count."
+            "help": "Number of interpolated points representing the path. Increase for finer spatial sampling."
           },
           {
             "name": "smooth_k",
             "type": "int",
-            "help": "Smoothing neighbourhood size."
+            "help": "Number of neighboring cells used to update each path point during smoothing."
           },
           {
             "name": "smooth_n_iter",
             "type": "int",
-            "help": "Smoothing iterations."
+            "help": "Number of passes that adjust path points toward the local cell distribution."
           },
           {
             "name": "smooth_weight",
             "type": "choice",
-            "help": "Smoothing weight rule."
+            "help": "How nearby cell coordinates contribute to updates of a smoothed path point."
           },
           {
             "name": "path_id_out",
             "type": "string",
-            "help": "Output path key."
+            "help": "Name identifying the derived geometry among the stored paths in the source space."
           }
         ],
         "outputs": [
           {
             "name": "path",
-            "description": "Declared path terminal."
+            "description": "Ordered coordinates interpolated between the requested checkpoints for scoring cells in the original space."
           }
         ]
       },
@@ -909,7 +909,7 @@
       "name": "trajectory_segment_from_artifacts",
       "qualified_name": "scwbtrajectory::trajectory_segment_from_artifacts",
       "title": "Trajectory fitted-artifact segment",
-      "description": "Materialize one fitted-model segment from authenticated trajectory primitives. Output metadata contract canonical_value_semantics_v2.",
+      "description": "Extract one lineage from a fitted trajectory as a segment with membership and confidence for later joining.",
       "runner": ".run_trajectory_segment_from_artifacts",
       "public_interface": {
         "intent": [
@@ -921,49 +921,49 @@
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Lineage family carrying trajectory fit identity. Choose a lineage present on the selected cell axis."
           },
           {
             "name": "model",
             "label": "model",
-            "help": "Typed model input."
+            "help": "Optional parent trajectory model with the same fit identity as the pseudotime family."
           },
           {
             "name": "lineage_weights",
             "label": "lineage_weights",
-            "help": "Typed lineage_weights input."
+            "help": "Fitted cell weights from the same model and lineage as the supplied pseudotime."
           },
           {
             "name": "membership",
             "label": "membership",
-            "help": "Typed membership input."
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
           },
           {
             "name": "confidence",
             "label": "confidence",
-            "help": "Typed confidence input."
+            "help": "Family of cell-level support scores. Select the corresponding key with confidence_key."
           },
           {
             "name": "path",
             "label": "path",
-            "help": "Typed path input."
+            "help": "Optional display curve linked to the fitted lineage used for this segment."
           }
         ],
         "parameters": [
           {
             "name": "segment_id",
             "type": "string",
-            "help": "Segment identifier."
+            "help": "Unique segment label shared by the membership, confidence and manifest outputs."
           },
           {
             "name": "segment_order",
             "type": "dbl",
-            "help": "Composite order."
+            "help": "Position of this segment in the assembled trajectory. Assign distinct orders to adjacent segments."
           },
           {
             "name": "lineage",
             "type": "string",
-            "help": "Selected lineage key."
+            "help": "Single lineage key present in the supplied pseudotime family."
           },
           {
             "name": "confidence_key",
@@ -973,17 +973,17 @@
           {
             "name": "source_engine",
             "type": "string",
-            "help": "Fitted trajectory engine."
+            "help": "Name of the trajectory method responsible for the original fit, for example slingshot."
           },
           {
             "name": "start_label",
             "type": "string",
-            "help": "Start label."
+            "help": "Biological label for the low end of the oriented segment or trajectory."
           },
           {
             "name": "end_label",
             "type": "string",
-            "help": "End label."
+            "help": "Biological label for the high end of the oriented segment or trajectory."
           },
           {
             "name": "composite_id",
@@ -993,25 +993,25 @@
           {
             "name": "allow_legacy",
             "type": "bool",
-            "help": "Allow absent fit identity."
+            "help": "Permit older inputs without a fit identity. Leave FALSE when shared ancestry must be checked."
           }
         ],
         "outputs": [
           {
             "name": "pseudotime",
-            "description": "Declared pseudotime terminal."
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
           },
           {
             "name": "membership",
-            "description": "Declared membership terminal."
+            "description": "Cell labels identifying the cells retained for this segment."
           },
           {
             "name": "confidence",
-            "description": "Declared confidence terminal."
+            "description": "Cell-level membership weight or confidence for the selected segment."
           },
           {
             "name": "segment_manifest",
-            "description": "Declared segment_manifest terminal."
+            "description": "Parent identity, orientation and ordering information required when assembling the composite."
           }
         ]
       },
@@ -1243,7 +1243,7 @@
       "name": "trajectory_space_path_segment",
       "qualified_name": "scwbtrajectory::trajectory_space_path_segment",
       "title": "Trajectory space-path segment",
-      "description": "Convert analytical path scores into a segment and optionally authenticate display endpoint QC. Output metadata contract canonical_value_semantics_v2.",
+      "description": "Select a bridge segment by progress and distance from a defined path. Inspect distances before choosing a cutoff.",
       "runner": ".run_trajectory_space_path_segment",
       "public_interface": {
         "intent": [
@@ -1255,29 +1255,29 @@
           {
             "name": "path_scores",
             "label": "path_scores",
-            "help": "Typed path_scores input."
+            "help": "Cell-level progress and distance from space_path_score. Match any prefix used during scoring."
           },
           {
             "name": "path",
             "label": "path",
-            "help": "Typed path input."
+            "help": "Alternative to display_path for endpoint checks. If both are supplied their selected curves must agree."
           },
           {
             "name": "display_path",
             "label": "display_path",
-            "help": "Typed display_path input."
+            "help": "Projected curve for endpoint checks. Supply either path or display_path. The curve does not determine cell progress."
           }
         ],
         "parameters": [
           {
             "name": "segment_id",
             "type": "string",
-            "help": "Segment identifier."
+            "help": "Unique segment label shared by the membership, confidence and manifest outputs."
           },
           {
             "name": "segment_order",
             "type": "dbl",
-            "help": "Composite order."
+            "help": "Position of this segment in the assembled trajectory. Assign distinct orders to adjacent segments."
           },
           {
             "name": "score_prefix",
@@ -1287,59 +1287,109 @@
           {
             "name": "candidate_cells",
             "type": "string_vec",
-            "help": "Candidate cells."
+            "help": "Cell IDs eligible for the bridge before applying a distance cutoff."
           },
           {
             "name": "distance_threshold",
             "type": "dbl",
-            "help": "Distance threshold."
+            "help": "Maximum allowed distance from the path in embedding units. Use instead of a distance quantile."
           },
           {
             "name": "distance_quantile",
             "type": "dbl",
-            "help": "Distance quantile."
+            "help": "Fractional quantile of candidate distances defining the retention cutoff. One includes all finite distances."
+          },
+          {
+            "name": "start_label",
+            "type": "string",
+            "help": "Biological label for the low end of the oriented segment or trajectory."
+          },
+          {
+            "name": "end_label",
+            "type": "string",
+            "help": "Biological label for the high end of the oriented segment or trajectory."
+          },
+          {
+            "name": "display_lineage",
+            "type": "string",
+            "help": "Curve key to use for display when several projected lineages are present."
           },
           {
             "name": "display_space_id",
             "type": "string",
-            "help": "Authenticated 2D display space."
+            "help": "ID of the two-dimensional embedding used for endpoint distances and visual checks."
           },
           {
             "name": "start_endpoint",
             "type": "string",
-            "help": "Start endpoint selector."
+            "help": "Cell population used as the expected starting position on the display embedding."
           },
           {
             "name": "end_endpoint",
             "type": "string",
-            "help": "End endpoint selector."
+            "help": "Cell population used as the expected final position on the display embedding."
+          },
+          {
+            "name": "start_cell_set",
+            "type": "string",
+            "help": "Named cell set defining the expected position of the first endpoint."
+          },
+          {
+            "name": "end_cell_set",
+            "type": "string",
+            "help": "Named cell set defining the expected position of the final endpoint."
+          },
+          {
+            "name": "endpoint_summary_method",
+            "type": "choice",
+            "help": "Represent endpoint cells by their average coordinates or the most central observed cell."
+          },
+          {
+            "name": "endpoint_max_distance",
+            "type": "dbl",
+            "help": "Largest permitted discrepancy in display-coordinate units between a path endpoint and its expected location."
           },
           {
             "name": "endpoint_qc_action",
             "type": "choice",
-            "help": "Endpoint QC action."
+            "help": "Stop, warn or continue without enforcement if the displayed path misses an endpoint."
+          },
+          {
+            "name": "composite_id",
+            "type": "string",
+            "help": "Persistent logical label connecting the ordered segments in a composite trajectory."
+          },
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Exact family key selecting the lineage to analyze. Use the same key as the upstream trajectory output."
+          },
+          {
+            "name": "confidence_key",
+            "type": "string",
+            "help": "Key identifying the confidence values for the chosen lineage."
           }
         ],
         "outputs": [
           {
             "name": "pseudotime",
-            "description": "Declared pseudotime terminal."
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
           },
           {
             "name": "membership",
-            "description": "Declared membership terminal."
+            "description": "Cell labels identifying the cells retained for this segment."
           },
           {
             "name": "confidence",
-            "description": "Declared confidence terminal."
+            "description": "Cell-level membership weight or confidence for the selected segment."
           },
           {
             "name": "segment_manifest",
-            "description": "Declared segment_manifest terminal."
+            "description": "Parent identity, orientation and ordering information required when assembling the composite."
           },
           {
             "name": "display_endpoint_qc",
-            "description": "Declared display_endpoint_qc terminal."
+            "description": "Distances and checks comparing projected endpoints with expected display positions."
           }
         ]
       },
@@ -1680,7 +1730,7 @@
       "name": "trajectory_segment_join",
       "qualified_name": "scwbtrajectory::trajectory_segment_join",
       "title": "Trajectory segment join",
-      "description": "Join ordered authenticated segments without merging parent fitted models. Output metadata contract canonical_value_semantics_v2.",
+      "description": "Assemble a composite order from retained segments. Shared boundary cells are collapsed without merging the parent models.",
       "runner": ".run_trajectory_segment_join",
       "public_interface": {
         "intent": [
@@ -1693,7 +1743,7 @@
           {
             "name": "segments",
             "type": "list",
-            "help": "Ordered retained segments."
+            "help": "Ordered list of at least two segment records with IDs, order, lineage and retained parent references. See paths.R."
           },
           {
             "name": "composite_id",
@@ -1703,44 +1753,44 @@
           {
             "name": "composite_key",
             "type": "string",
-            "help": "Composite key."
+            "help": "Key assigned to the combined lineage for selecting it in later analyses."
           },
           {
             "name": "join_policy",
             "type": "choice",
-            "help": "Boundary policy."
+            "help": "Collapse shared boundary cells when assembling adjacent segments in the supplied order."
           },
           {
             "name": "min_weight",
             "type": "dbl",
-            "help": "Lineage-weight floor."
+            "help": "Minimum lineage membership weight needed for a cell to contribute to the composite."
           },
           {
             "name": "allow_legacy",
             "type": "bool",
-            "help": "Allow absent fit identity."
+            "help": "Permit older inputs without a fit identity. Leave FALSE when shared ancestry must be checked."
           }
         ],
         "outputs": [
           {
             "name": "composite_pseudotime_unit_segment",
-            "description": "Declared composite_pseudotime_unit_segment terminal."
+            "description": "Combined cell order assigning one unit of progression to each segment."
           },
           {
             "name": "composite_pseudotime_cell_weighted_0_1",
-            "description": "Declared composite_pseudotime_cell_weighted_0_1 terminal."
+            "description": "Composite progression scaled to zero through one with segment lengths weighted by cell representation."
           },
           {
             "name": "segment_local_table",
-            "description": "Declared segment_local_table terminal."
+            "description": "Cell-level contributions and local positions before resolving shared boundaries."
           },
           {
             "name": "composite_manifest",
-            "description": "Declared composite_manifest terminal."
+            "description": "Ordered parent segments and boundary decisions for reconstructing the joined axis."
           },
           {
             "name": "composite_membership",
-            "description": "Declared composite_membership terminal."
+            "description": "Segment assignment for each retained cell after handling adjacent overlaps."
           }
         ]
       },
@@ -2049,7 +2099,7 @@
           {
             "name": "paths",
             "type": "list",
-            "help": "Ordered retained paths."
+            "help": "Ordered list of at least two projected curve records with segment IDs, order, lineage and retained path references. See paths.R."
           },
           {
             "name": "composite_id",
@@ -2064,7 +2114,7 @@
           {
             "name": "display_space_id",
             "type": "string",
-            "help": "Fallback 2D space."
+            "help": "ID of the two-dimensional embedding used for endpoint distances and visual checks."
           },
           {
             "name": "endpoint_summary_method",
@@ -2079,26 +2129,26 @@
           {
             "name": "endpoint_qc_action",
             "type": "choice",
-            "help": "Endpoint QC action."
+            "help": "Stop, warn or continue without enforcement if the displayed path misses an endpoint."
           },
           {
             "name": "allow_legacy",
             "type": "bool",
-            "help": "Allow absent fit identity."
+            "help": "Permit older inputs without a fit identity. Leave FALSE when shared ancestry must be checked."
           }
         ],
         "outputs": [
           {
             "name": "curves",
-            "description": "Declared curves terminal."
+            "description": "Ordered two-dimensional points for drawing each lineage on the selected display space."
           },
           {
             "name": "path_manifest",
-            "description": "Declared path_manifest terminal."
+            "description": "Source curves, order and point ranges used to construct the display path."
           },
           {
             "name": "endpoint_qc",
-            "description": "Declared endpoint_qc terminal."
+            "description": "Endpoint comparisons used to evaluate continuity between the projected curves."
           }
         ]
       },
@@ -2377,7 +2427,7 @@
       "name": "trajectory_de",
       "qualified_name": "scwbtrajectory::trajectory_de",
       "title": "Trajectory De",
-      "description": "Grouped S2 model trajectory consumer with authenticated typed inputs.",
+      "description": "Test each feature for monotonic association with fitted lineage pseudotime using Spearman correlation.",
       "runner": ".run_trajectory_de_model",
       "dependencies": [
         {
@@ -2515,13 +2565,83 @@
           "table_type": "trajectory_de_summary",
           "entity_kind": "lineage"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "de"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
+          },
+          {
+            "name": "feature_set",
+            "type": "string",
+            "help": "Name of a uniquely resolvable set in the matrix registry. Supply the set name without its namespace prefix."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
+          },
+          {
+            "name": "lineage",
+            "type": "string_vec",
+            "help": "Select fitted lineage keys from the model. Omit to use the available lineages where supported."
+          },
+          {
+            "name": "min_pct_nonzero",
+            "type": "dbl",
+            "help": "Minimum fraction of cells with nonzero values required to test the feature."
+          },
+          {
+            "name": "min_sd",
+            "type": "dbl",
+            "help": "Exclude features with less than this standard deviation on the input scale."
+          },
+          {
+            "name": "p_adjust_method",
+            "type": "string",
+            "help": "Multiple-testing correction passed to R p.adjust. BH controls false discovery rate under its usual assumptions."
+          },
+          {
+            "name": "test",
+            "type": "string",
+            "help": "Use spearman to test for a monotonic relationship between expression and pseudotime."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "de_table",
+            "description": "Per-feature rank associations with pseudotime and adjusted significance by lineage."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Numbers of tested features and lineages and the correction method used for inference."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_smooth",
       "qualified_name": "scwbtrajectory::trajectory_smooth",
       "title": "Trajectory Smooth",
-      "description": "Grouped S2 model trajectory consumer with authenticated typed inputs.",
+      "description": "Summarize selected features along a fitted trajectory in pseudotime bins.",
       "runner": ".run_trajectory_smooth_model",
       "dependencies": [
         {
@@ -2653,13 +2773,78 @@
           "table_type": "trajectory_smooth_summary",
           "entity_kind": "lineage"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "smooth"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
+          },
+          {
+            "name": "feature_set",
+            "type": "string",
+            "help": "Name of a uniquely resolvable set in the matrix registry. Supply the set name without its namespace prefix."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
+          },
+          {
+            "name": "lineage",
+            "type": "string_vec",
+            "help": "Select fitted lineage keys from the model. Omit to use the available lineages where supported."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "trend_table",
+            "description": "Feature values summarized along the ordered trajectory, indexed by bin and feature."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Lineage, feature and binning settings for checking coverage of the expression trends."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_signature_smooth",
       "qualified_name": "scwbtrajectory::trajectory_signature_smooth",
       "title": "Trajectory Signature Smooth",
-      "description": "Grouped S2 model trajectory consumer with authenticated typed inputs.",
+      "description": "Summarize one registered feature set over bins of a fitted trajectory.",
       "runner": ".run_trajectory_signature_smooth_model",
       "dependencies": [
         {
@@ -2797,13 +2982,84 @@
           "table_type": "trajectory_signature_smooth_summary",
           "entity_kind": "lineage"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "signature",
+          "smooth"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
+          },
+          {
+            "name": "feature_set",
+            "type": "string",
+            "help": "Name of a uniquely resolvable set in the matrix registry. Supply the set name without its namespace prefix."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
+          },
+          {
+            "name": "lineage",
+            "type": "string_vec",
+            "help": "Select fitted lineage keys from the model. Omit to use the available lineages where supported."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "score_method",
+            "type": "string",
+            "help": "Rule for aggregating matched genes within a set. Depth adjustment requires mean scores."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signature_table",
+            "description": "Feature-set scores summarized across ordered bins of each lineage."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Feature-set membership and binning settings for interpreting the trajectory scores."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_geneset_dynamics",
       "qualified_name": "scwbtrajectory::trajectory_geneset_dynamics",
       "title": "Trajectory Geneset Dynamics",
-      "description": "Grouped S2 model trajectory consumer with authenticated typed inputs.",
+      "description": "Score registered gene sets along fitted lineages and rank their temporal patterns and driver genes.",
       "runner": ".run_trajectory_geneset_dynamics_model",
       "dependencies": [
         {
@@ -3147,13 +3403,263 @@
           "output": "adjusted_scores",
           "policy": "data_dependent_family_v1"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "geneset",
+          "dynamics"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          },
+          {
+            "name": "membership",
+            "label": "Membership",
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
+          },
+          {
+            "name": "depth",
+            "label": "Depth",
+            "help": "Numeric sequencing depth per cell for adjustment. Align to the input cell IDs."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bootstrap_n",
+            "type": "int",
+            "help": "Number of bootstrap resamples for uncertainty estimates. Zero disables resampling."
+          },
+          {
+            "name": "bootstrap_seed",
+            "type": "int",
+            "help": "Random seed used to reproduce the bootstrap samples."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
+          },
+          {
+            "name": "ci_level",
+            "type": "dbl",
+            "help": "Fractional coverage requested for bootstrap intervals, for example 0.95."
+          },
+          {
+            "name": "class_min_amplitude",
+            "type": "dbl",
+            "help": "Minimum change in the fitted curve required to classify a temporal pattern."
+          },
+          {
+            "name": "end_label",
+            "type": "string",
+            "help": "Biological label for the high end of the oriented segment or trajectory."
+          },
+          {
+            "name": "feature_sets",
+            "type": "string_vec",
+            "help": "Names of sets to analyze within the selected registry namespace."
+          },
+          {
+            "name": "lineage",
+            "type": "string_vec",
+            "help": "Select fitted lineage keys from the model. Omit to use the available lineages where supported."
+          },
+          {
+            "name": "loess_span",
+            "type": "dbl",
+            "help": "Fraction of neighboring observations used in each local regression. Larger values give smoother trends."
+          },
+          {
+            "name": "low_abundance_max_score",
+            "type": "dbl",
+            "help": "Maximum score used to classify a feature set as low abundance."
+          },
+          {
+            "name": "max_set_size",
+            "type": "int",
+            "help": "Exclude sets exceeding this number of matched features."
+          },
+          {
+            "name": "min_amplitude",
+            "type": "dbl",
+            "help": "Minimum peak-to-trough difference on the score scale for retaining a dynamic trend."
+          },
+          {
+            "name": "min_bins_observed",
+            "type": "int",
+            "help": "Minimum number of bins with usable summaries for a trend to qualify."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "min_detected_fraction",
+            "type": "dbl",
+            "help": "Minimum fraction of detected features required for set eligibility."
+          },
+          {
+            "name": "min_features_detected",
+            "type": "int",
+            "help": "Minimum number of detected genes needed for a usable score."
+          },
+          {
+            "name": "min_max_score",
+            "type": "dbl",
+            "help": "Require the highest observed score to reach this threshold."
+          },
+          {
+            "name": "min_mean_score",
+            "type": "dbl",
+            "help": "Require the average score to reach this threshold."
+          },
+          {
+            "name": "min_set_size",
+            "type": "int",
+            "help": "Exclude sets with fewer than this number of matched features."
+          },
+          {
+            "name": "min_signal_to_noise",
+            "type": "dbl",
+            "help": "Minimum ratio of trend strength to noise for accepting a dynamic pattern."
+          },
+          {
+            "name": "monotonic_min_abs_rho",
+            "type": "dbl",
+            "help": "Minimum absolute Spearman correlation with progression to classify an increasing or decreasing trend."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "n_permutations",
+            "type": "int",
+            "help": "Number of randomized comparisons for estimating significance. More replicates improve tail resolution."
+          },
+          {
+            "name": "namespace",
+            "type": "string",
+            "help": "Registry namespace containing the feature sets to score against this matrix."
+          },
+          {
+            "name": "on_off_min_delta",
+            "type": "dbl",
+            "help": "Minimum difference on the score scale for classifying a switch in activity."
+          },
+          {
+            "name": "p_adjust_method",
+            "type": "string",
+            "help": "Multiple-testing correction passed to R p.adjust. BH controls false discovery rate under its usual assumptions."
+          },
+          {
+            "name": "permutation_seed",
+            "type": "int",
+            "help": "Seed controlling the random orderings used to estimate null behavior."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "string",
+            "help": "Choose whether to retain or reverse the source ordering before interpreting early and late events."
+          },
+          {
+            "name": "score_method",
+            "type": "string",
+            "help": "Rule for aggregating matched genes within a set. Depth adjustment requires mean scores."
+          },
+          {
+            "name": "smooth_method",
+            "type": "string",
+            "help": "Choose whether to smooth the binned trajectory before evaluating its temporal pattern."
+          },
+          {
+            "name": "start_label",
+            "type": "string",
+            "help": "Biological label for the low end of the oriented segment or trajectory."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          },
+          {
+            "name": "top_driver_genes",
+            "type": "int",
+            "help": "Number of individual genes to report as contributors to each selected feature-set trend."
+          },
+          {
+            "name": "top_n",
+            "type": "int",
+            "help": "Number of highest-ranked results to report after filtering."
+          },
+          {
+            "name": "adjust_depth",
+            "type": "bool",
+            "help": "Account for cell-level sequencing depth before analyzing dynamics. Supply depth or the requested depth metadata."
+          },
+          {
+            "name": "depth_field",
+            "type": "string",
+            "help": "Metadata field containing numeric depth for each cell when using registry-backed depth adjustment."
+          },
+          {
+            "name": "adjustment_spline_df",
+            "type": "int",
+            "help": "Degrees of freedom for the smooth depth effect. Larger values permit a more flexible fit."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signature_table",
+            "description": "Feature-set scores summarized across ordered bins of each lineage."
+          },
+          {
+            "name": "dynamics_table",
+            "description": "Trend strength, pattern classification and eligibility diagnostics by lineage and score key."
+          },
+          {
+            "name": "top_sets",
+            "description": "Highest-ranked eligible feature sets for follow-up within each lineage."
+          },
+          {
+            "name": "driver_table",
+            "description": "Ranked genes contributing to each selected gene-set trend."
+          },
+          {
+            "name": "driver_curve_table",
+            "description": "Individual driver-gene trajectories for comparing gene and set-level behavior."
+          },
+          {
+            "name": "adjusted_scores",
+            "description": "Per-cell gene-set scores after the requested depth adjustment."
+          },
+          {
+            "name": "adjustment_diagnostics",
+            "description": "Fit and coverage checks for interpreting depth-adjusted scores."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Feature-set analysis settings and eligibility counts for interpreting the reported rankings."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_vector_smooth",
       "qualified_name": "scwbtrajectory::trajectory_vector_smooth",
       "title": "Trajectory Vector Smooth",
-      "description": "Grouped S2 model trajectory consumer with authenticated typed inputs.",
+      "description": "Summarize a family of numeric cell signals along fitted lineages.",
       "runner": ".run_trajectory_vector_smooth_model",
       "dependencies": [
         {
@@ -3261,13 +3767,69 @@
           "table_type": "trajectory_vector_smooth_summary",
           "entity_kind": "lineage"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "vector",
+          "smooth"
+        ],
+        "inputs": [
+          {
+            "name": "signal",
+            "label": "Signal",
+            "help": "Cell-aligned family of numeric scores. Each key identifies one signal to analyze."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lineage",
+            "type": "string_vec",
+            "help": "Select fitted lineage keys from the model. Omit to use the available lineages where supported."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "signal_keys",
+            "type": "string_vec",
+            "help": "Names of signals to analyze from the input family. Match keys exactly."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signal_table",
+            "description": "Signal values summarized over pseudotime for each selected signal and lineage."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Selected signals, lineage coverage and binning settings used to produce the curves."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_signal_dynamics",
       "qualified_name": "scwbtrajectory::trajectory_signal_dynamics",
       "title": "Trajectory Signal Dynamics",
-      "description": "Grouped S2 model trajectory consumer with authenticated typed inputs.",
+      "description": "Identify and rank changing cell signals along lineages from a fitted model.",
       "runner": ".run_trajectory_signal_dynamics_model",
       "dependencies": [
         {
@@ -3457,13 +4019,152 @@
           "table_type": "trajectory_signal_dynamics_summary",
           "entity_kind": "lineage"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "signal",
+          "dynamics"
+        ],
+        "inputs": [
+          {
+            "name": "signal",
+            "label": "Signal",
+            "help": "Cell-aligned family of numeric scores. Each key identifies one signal to analyze."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          },
+          {
+            "name": "membership",
+            "label": "Membership",
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bootstrap_n",
+            "type": "int",
+            "help": "Number of bootstrap resamples for uncertainty estimates. Zero disables resampling."
+          },
+          {
+            "name": "bootstrap_seed",
+            "type": "int",
+            "help": "Random seed used to reproduce the bootstrap samples."
+          },
+          {
+            "name": "ci_level",
+            "type": "dbl",
+            "help": "Fractional coverage requested for bootstrap intervals, for example 0.95."
+          },
+          {
+            "name": "class_min_amplitude",
+            "type": "dbl",
+            "help": "Minimum change in the fitted curve required to classify a temporal pattern."
+          },
+          {
+            "name": "end_label",
+            "type": "string",
+            "help": "Biological label for the high end of the oriented segment or trajectory."
+          },
+          {
+            "name": "lineage",
+            "type": "string_vec",
+            "help": "Select fitted lineage keys from the model. Omit to use the available lineages where supported."
+          },
+          {
+            "name": "loess_span",
+            "type": "dbl",
+            "help": "Fraction of neighboring observations used in each local regression. Larger values give smoother trends."
+          },
+          {
+            "name": "min_amplitude",
+            "type": "dbl",
+            "help": "Minimum peak-to-trough difference on the score scale for retaining a dynamic trend."
+          },
+          {
+            "name": "min_bins_observed",
+            "type": "int",
+            "help": "Minimum number of bins with usable summaries for a trend to qualify."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "monotonic_min_abs_rho",
+            "type": "dbl",
+            "help": "Minimum absolute Spearman correlation with progression to classify an increasing or decreasing trend."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "on_off_min_delta",
+            "type": "dbl",
+            "help": "Minimum difference on the score scale for classifying a switch in activity."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "string",
+            "help": "Choose whether to retain or reverse the source ordering before interpreting early and late events."
+          },
+          {
+            "name": "signal_keys",
+            "type": "string_vec",
+            "help": "Names of signals to analyze from the input family. Match keys exactly."
+          },
+          {
+            "name": "smooth_method",
+            "type": "string",
+            "help": "Choose whether to smooth the binned trajectory before evaluating its temporal pattern."
+          },
+          {
+            "name": "start_label",
+            "type": "string",
+            "help": "Biological label for the low end of the oriented segment or trajectory."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          },
+          {
+            "name": "top_n",
+            "type": "int",
+            "help": "Number of highest-ranked results to report after filtering."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signal_table",
+            "description": "Signal values summarized over pseudotime for each selected signal and lineage."
+          },
+          {
+            "name": "dynamics_table",
+            "description": "Trend strength, pattern classification and eligibility diagnostics by lineage and score key."
+          },
+          {
+            "name": "top_signals",
+            "description": "Highest-ranked dynamic signal keys for follow-up visualization."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Signal analysis settings and lineage coverage for interpreting the trend classification."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_geneset_dynamics_explicit",
       "qualified_name": "scwbtrajectory::trajectory_geneset_dynamics_explicit",
       "title": "Trajectory Geneset Dynamics Explicit",
-      "description": "Grouped S2 explicit trajectory consumer with authenticated typed inputs.",
+      "description": "Rank gene-set trends and contributing genes using a supplied pseudotime family and selected key.",
       "runner": ".run_trajectory_geneset_dynamics_explicit",
       "dependencies": [
         {
@@ -3791,13 +4492,264 @@
           "output": "adjusted_scores",
           "policy": "data_dependent_family_v1"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "geneset",
+          "dynamics",
+          "explicit"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "pseudotime",
+            "label": "Pseudotime",
+            "help": "Cell-by-lineage progression family. Select one key with pseudotime_key and align cell IDs with the measured data."
+          },
+          {
+            "name": "membership",
+            "label": "Membership",
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
+          },
+          {
+            "name": "depth",
+            "label": "Depth",
+            "help": "Numeric sequencing depth per cell for adjustment. Align to the input cell IDs."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bootstrap_n",
+            "type": "int",
+            "help": "Number of bootstrap resamples for uncertainty estimates. Zero disables resampling."
+          },
+          {
+            "name": "bootstrap_seed",
+            "type": "int",
+            "help": "Random seed used to reproduce the bootstrap samples."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
+          },
+          {
+            "name": "ci_level",
+            "type": "dbl",
+            "help": "Fractional coverage requested for bootstrap intervals, for example 0.95."
+          },
+          {
+            "name": "class_min_amplitude",
+            "type": "dbl",
+            "help": "Minimum change in the fitted curve required to classify a temporal pattern."
+          },
+          {
+            "name": "end_label",
+            "type": "string",
+            "help": "Biological label for the high end of the oriented segment or trajectory."
+          },
+          {
+            "name": "feature_sets",
+            "type": "string_vec",
+            "help": "Names of sets to analyze within the selected registry namespace."
+          },
+          {
+            "name": "loess_span",
+            "type": "dbl",
+            "help": "Fraction of neighboring observations used in each local regression. Larger values give smoother trends."
+          },
+          {
+            "name": "low_abundance_max_score",
+            "type": "dbl",
+            "help": "Maximum score used to classify a feature set as low abundance."
+          },
+          {
+            "name": "max_set_size",
+            "type": "int",
+            "help": "Exclude sets exceeding this number of matched features."
+          },
+          {
+            "name": "min_amplitude",
+            "type": "dbl",
+            "help": "Minimum peak-to-trough difference on the score scale for retaining a dynamic trend."
+          },
+          {
+            "name": "min_bins_observed",
+            "type": "int",
+            "help": "Minimum number of bins with usable summaries for a trend to qualify."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "min_detected_fraction",
+            "type": "dbl",
+            "help": "Minimum fraction of detected features required for set eligibility."
+          },
+          {
+            "name": "min_features_detected",
+            "type": "int",
+            "help": "Minimum number of detected genes needed for a usable score."
+          },
+          {
+            "name": "min_max_score",
+            "type": "dbl",
+            "help": "Require the highest observed score to reach this threshold."
+          },
+          {
+            "name": "min_mean_score",
+            "type": "dbl",
+            "help": "Require the average score to reach this threshold."
+          },
+          {
+            "name": "min_set_size",
+            "type": "int",
+            "help": "Exclude sets with fewer than this number of matched features."
+          },
+          {
+            "name": "min_signal_to_noise",
+            "type": "dbl",
+            "help": "Minimum ratio of trend strength to noise for accepting a dynamic pattern."
+          },
+          {
+            "name": "monotonic_min_abs_rho",
+            "type": "dbl",
+            "help": "Minimum absolute Spearman correlation with progression to classify an increasing or decreasing trend."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "n_permutations",
+            "type": "int",
+            "help": "Number of randomized comparisons for estimating significance. More replicates improve tail resolution."
+          },
+          {
+            "name": "namespace",
+            "type": "string",
+            "help": "Registry namespace containing the feature sets to score against this matrix."
+          },
+          {
+            "name": "on_off_min_delta",
+            "type": "dbl",
+            "help": "Minimum difference on the score scale for classifying a switch in activity."
+          },
+          {
+            "name": "p_adjust_method",
+            "type": "string",
+            "help": "Multiple-testing correction passed to R p.adjust. BH controls false discovery rate under its usual assumptions."
+          },
+          {
+            "name": "permutation_seed",
+            "type": "int",
+            "help": "Seed controlling the random orderings used to estimate null behavior."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "string",
+            "help": "Choose whether to retain or reverse the source ordering before interpreting early and late events."
+          },
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Exact family key selecting the lineage to analyze. Use the same key as the upstream trajectory output."
+          },
+          {
+            "name": "score_method",
+            "type": "string",
+            "help": "Rule for aggregating matched genes within a set. Depth adjustment requires mean scores."
+          },
+          {
+            "name": "smooth_method",
+            "type": "string",
+            "help": "Choose whether to smooth the binned trajectory before evaluating its temporal pattern."
+          },
+          {
+            "name": "start_label",
+            "type": "string",
+            "help": "Biological label for the low end of the oriented segment or trajectory."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          },
+          {
+            "name": "top_driver_genes",
+            "type": "int",
+            "help": "Number of individual genes to report as contributors to each selected feature-set trend."
+          },
+          {
+            "name": "top_n",
+            "type": "int",
+            "help": "Number of highest-ranked results to report after filtering."
+          },
+          {
+            "name": "adjust_depth",
+            "type": "bool",
+            "help": "Account for cell-level sequencing depth before analyzing dynamics. Supply depth or the requested depth metadata."
+          },
+          {
+            "name": "depth_field",
+            "type": "string",
+            "help": "Metadata field containing numeric depth for each cell when using registry-backed depth adjustment."
+          },
+          {
+            "name": "adjustment_spline_df",
+            "type": "int",
+            "help": "Degrees of freedom for the smooth depth effect. Larger values permit a more flexible fit."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signature_table",
+            "description": "Feature-set scores summarized across ordered bins of each lineage."
+          },
+          {
+            "name": "dynamics_table",
+            "description": "Trend strength, pattern classification and eligibility diagnostics by lineage and score key."
+          },
+          {
+            "name": "top_sets",
+            "description": "Highest-ranked eligible feature sets for follow-up within each lineage."
+          },
+          {
+            "name": "driver_table",
+            "description": "Ranked genes contributing to each selected gene-set trend."
+          },
+          {
+            "name": "driver_curve_table",
+            "description": "Individual driver-gene trajectories for comparing gene and set-level behavior."
+          },
+          {
+            "name": "adjusted_scores",
+            "description": "Per-cell gene-set scores after the requested depth adjustment."
+          },
+          {
+            "name": "adjustment_diagnostics",
+            "description": "Fit and coverage checks for interpreting depth-adjusted scores."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Feature-set analysis settings and eligibility counts for interpreting the reported rankings."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_signal_dynamics_explicit",
       "qualified_name": "scwbtrajectory::trajectory_signal_dynamics_explicit",
       "title": "Trajectory Signal Dynamics Explicit",
-      "description": "Grouped S2 explicit trajectory consumer with authenticated typed inputs.",
+      "description": "Identify changes in cell signals along a supplied pseudotime key, including a composite trajectory.",
       "runner": ".run_trajectory_signal_dynamics_explicit",
       "dependencies": [
         {
@@ -3975,7 +4927,147 @@
           "table_type": "trajectory_signal_dynamics_summary",
           "entity_kind": "lineage"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "signal",
+          "dynamics",
+          "explicit"
+        ],
+        "inputs": [
+          {
+            "name": "signal",
+            "label": "Signal",
+            "help": "Cell-aligned family of numeric scores. Each key identifies one signal to analyze."
+          },
+          {
+            "name": "pseudotime",
+            "label": "Pseudotime",
+            "help": "Cell-by-lineage progression family. Select one key with pseudotime_key and align cell IDs with the measured data."
+          },
+          {
+            "name": "membership",
+            "label": "Membership",
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bootstrap_n",
+            "type": "int",
+            "help": "Number of bootstrap resamples for uncertainty estimates. Zero disables resampling."
+          },
+          {
+            "name": "bootstrap_seed",
+            "type": "int",
+            "help": "Random seed used to reproduce the bootstrap samples."
+          },
+          {
+            "name": "ci_level",
+            "type": "dbl",
+            "help": "Fractional coverage requested for bootstrap intervals, for example 0.95."
+          },
+          {
+            "name": "class_min_amplitude",
+            "type": "dbl",
+            "help": "Minimum change in the fitted curve required to classify a temporal pattern."
+          },
+          {
+            "name": "end_label",
+            "type": "string",
+            "help": "Biological label for the high end of the oriented segment or trajectory."
+          },
+          {
+            "name": "loess_span",
+            "type": "dbl",
+            "help": "Fraction of neighboring observations used in each local regression. Larger values give smoother trends."
+          },
+          {
+            "name": "min_amplitude",
+            "type": "dbl",
+            "help": "Minimum peak-to-trough difference on the score scale for retaining a dynamic trend."
+          },
+          {
+            "name": "min_bins_observed",
+            "type": "int",
+            "help": "Minimum number of bins with usable summaries for a trend to qualify."
+          },
+          {
+            "name": "min_cells_per_bin",
+            "type": "int",
+            "help": "Minimum observations needed to report a bin. Reduce the number of bins for sparse lineages."
+          },
+          {
+            "name": "monotonic_min_abs_rho",
+            "type": "dbl",
+            "help": "Minimum absolute Spearman correlation with progression to classify an increasing or decreasing trend."
+          },
+          {
+            "name": "n_bins",
+            "type": "int",
+            "help": "Number of intervals used to summarize progression. Finer intervals contain fewer cells."
+          },
+          {
+            "name": "on_off_min_delta",
+            "type": "dbl",
+            "help": "Minimum difference on the score scale for classifying a switch in activity."
+          },
+          {
+            "name": "pseudotime_direction",
+            "type": "string",
+            "help": "Choose whether to retain or reverse the source ordering before interpreting early and late events."
+          },
+          {
+            "name": "pseudotime_key",
+            "type": "string",
+            "help": "Exact family key selecting the lineage to analyze. Use the same key as the upstream trajectory output."
+          },
+          {
+            "name": "signal_keys",
+            "type": "string_vec",
+            "help": "Names of signals to analyze from the input family. Match keys exactly."
+          },
+          {
+            "name": "smooth_method",
+            "type": "string",
+            "help": "Choose whether to smooth the binned trajectory before evaluating its temporal pattern."
+          },
+          {
+            "name": "start_label",
+            "type": "string",
+            "help": "Biological label for the low end of the oriented segment or trajectory."
+          },
+          {
+            "name": "summary_fun",
+            "type": "string",
+            "help": "Statistic used to combine observations within each bin or window."
+          },
+          {
+            "name": "top_n",
+            "type": "int",
+            "help": "Number of highest-ranked results to report after filtering."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "signal_table",
+            "description": "Signal values summarized over pseudotime for each selected signal and lineage."
+          },
+          {
+            "name": "dynamics_table",
+            "description": "Trend strength, pattern classification and eligibility diagnostics by lineage and score key."
+          },
+          {
+            "name": "top_signals",
+            "description": "Highest-ranked dynamic signal keys for follow-up visualization."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Signal analysis settings and lineage coverage for interpreting the trend classification."
+          }
+        ]
+      }
     },
     {
       "name": "slingshot",
@@ -4035,7 +5127,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Cluster label to anchor the root. Choose a biologically justified label present after filtering."
           },
           "end.clus": {
             "type": [
@@ -4046,7 +5139,8 @@
             "items": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "Cluster labels constrained to be terminal leaves. Use labels from the retained population."
           },
           "exclude_clusters": {
             "type": [
@@ -4134,7 +5228,66 @@
           "name": "curves",
           "kind": "path_2d_family"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "slingshot"
+        ],
+        "inputs": [
+          {
+            "name": "space_2d",
+            "label": "Space 2d",
+            "help": "Two-dimensional cell coordinates used directly for fitting. Use slingshot_fit for higher-dimensional inputs."
+          },
+          {
+            "name": "clusters",
+            "label": "Clusters",
+            "help": "Categorical cell labels aligned to the analysis population. Each distinct label defines a cluster."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exclude_clusters",
+            "type": "string_vec",
+            "help": "Remove cells with these cluster labels before estimating the trajectory."
+          },
+          {
+            "name": "stretch",
+            "type": "dbl",
+            "help": "Controls extension of fitted principal curves beyond the endpoint clusters."
+          },
+          {
+            "name": "reweight",
+            "type": "bool",
+            "help": "Recompute lineage weights for cells shared between curves during fitting."
+          },
+          {
+            "name": "omega",
+            "type": "bool",
+            "help": "Enable Slingshot's outgroup distance rule."
+          },
+          {
+            "name": "omega_distance",
+            "type": "dbl",
+            "help": "Set an explicit Slingshot outgroup distance. Supply either omega or omega_distance."
+          },
+          {
+            "name": "omega_scale",
+            "type": "dbl",
+            "help": "Scale the automatic Slingshot outgroup distance."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pseudotime",
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
+          },
+          {
+            "name": "curves",
+            "description": "Ordered two-dimensional points for drawing each lineage on the selected display space."
+          }
+        ]
+      }
     },
     {
       "name": "slingshot_fit",
@@ -4201,7 +5354,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Cluster label to anchor the root. Choose a biologically justified label present after filtering."
           },
           "end.clus": {
             "type": [
@@ -4212,7 +5366,8 @@
             "items": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "Cluster labels constrained to be terminal leaves. Use labels from the retained population."
           },
           "exclude_clusters": {
             "type": [
@@ -4360,7 +5515,96 @@
           "kind": "cell_vector_family",
           "value_kind": "continuous"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "slingshot",
+          "fit"
+        ],
+        "inputs": [
+          {
+            "name": "fit_space",
+            "label": "Fit space",
+            "help": "Cell embedding whose distances define the fitted trajectory. Use a separate plot space for display."
+          },
+          {
+            "name": "clusters",
+            "label": "Clusters",
+            "help": "Categorical cell labels aligned to the analysis population. Each distinct label defines a cluster."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exclude_clusters",
+            "type": "string_vec",
+            "help": "Remove cells with these cluster labels before estimating the trajectory."
+          },
+          {
+            "name": "stretch",
+            "type": "dbl",
+            "help": "Controls extension of fitted principal curves beyond the endpoint clusters."
+          },
+          {
+            "name": "reweight",
+            "type": "bool",
+            "help": "Recompute lineage weights for cells shared between curves during fitting."
+          },
+          {
+            "name": "include_clusters",
+            "type": "string_vec",
+            "help": "Restrict fitting to cells carrying these cluster labels before applying exclusions."
+          },
+          {
+            "name": "exclude_cells",
+            "type": "string_vec",
+            "help": "Explicit cell IDs to omit from the fit while keeping them in the bundle."
+          },
+          {
+            "name": "shrink",
+            "type": "dbl",
+            "help": "Amount of shrinkage toward a common curve before lineages diverge."
+          },
+          {
+            "name": "maxit",
+            "type": "int",
+            "help": "Maximum number of principal-curve fitting iterations."
+          },
+          {
+            "name": "model_id_out",
+            "type": "string",
+            "help": "Unique operational identifier for this fitted model. Preserve it for replay; use a different identifier for each independent fit."
+          },
+          {
+            "name": "omega",
+            "type": "bool",
+            "help": "Enable Slingshot's outgroup distance rule."
+          },
+          {
+            "name": "omega_distance",
+            "type": "dbl",
+            "help": "Set an explicit Slingshot outgroup distance. Supply either omega or omega_distance."
+          },
+          {
+            "name": "omega_scale",
+            "type": "dbl",
+            "help": "Scale the automatic Slingshot outgroup distance."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "model",
+            "description": "Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space."
+          },
+          {
+            "name": "pseudotime",
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
+          },
+          {
+            "name": "lineage_weights",
+            "description": "Cell-by-lineage weights quantifying support for each fitted curve."
+          }
+        ]
+      }
     },
     {
       "name": "slingshot_lineage_weights",
@@ -4464,7 +5708,28 @@
           "kind": "cell_vector_family",
           "value_kind": "continuous"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "slingshot",
+          "lineage",
+          "weights"
+        ],
+        "inputs": [
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          }
+        ],
+        "parameters": [],
+        "outputs": [
+          {
+            "name": "lineage_weights",
+            "description": "Cell-by-lineage weights quantifying support for each fitted curve."
+          }
+        ]
+      }
     },
     {
       "name": "slingshot_project",
@@ -4582,7 +5847,48 @@
           "name": "curves",
           "kind": "path_2d_family"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "slingshot",
+          "project"
+        ],
+        "inputs": [
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          },
+          {
+            "name": "plot_space",
+            "label": "Plot space",
+            "help": "Two-dimensional display coordinates aligned to the fitted cells. Projection preserves the original fit."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stretch",
+            "type": "dbl",
+            "help": "Controls extension of fitted principal curves beyond the endpoint clusters."
+          },
+          {
+            "name": "shrink",
+            "type": "dbl",
+            "help": "Amount of shrinkage toward a common curve before lineages diverge."
+          },
+          {
+            "name": "approx_points",
+            "type": "int",
+            "help": "Number of points used to approximate each displayed trajectory. Increase for smoother curves."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "curves",
+            "description": "Ordered two-dimensional points for drawing each lineage on the selected display space."
+          }
+        ]
+      }
     },
     {
       "name": "monocle3_fit",
@@ -4822,7 +6128,101 @@
             "source_space_input": "fit_space"
           }
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "monocle3",
+          "fit"
+        ],
+        "inputs": [
+          {
+            "name": "fit_space",
+            "label": "Fit space",
+            "help": "Cell embedding whose distances define the fitted trajectory. Use a separate plot space for display."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dims",
+            "type": "list",
+            "help": "One-based coordinate indices to use from the input space. Match the fitted dimension order when projecting."
+          },
+          {
+            "name": "root_cells",
+            "type": "string_vec",
+            "help": "Cell IDs marking the starting state for Monocle ordering. Use a single root specification."
+          },
+          {
+            "name": "root_pr_nodes",
+            "type": "string_vec",
+            "help": "Principal graph node IDs used as roots instead of root_cells."
+          },
+          {
+            "name": "k",
+            "type": "int",
+            "help": "Number of neighbors used for clustering cells before graph learning."
+          },
+          {
+            "name": "cluster_method",
+            "type": "choice",
+            "help": "Community detection algorithm for grouping cells before learning the principal graph."
+          },
+          {
+            "name": "num_iter",
+            "type": "int",
+            "help": "Number of clustering iterations requested from Monocle."
+          },
+          {
+            "name": "partition_qval",
+            "type": "dbl",
+            "help": "Significance threshold used to determine connected partitions among clusters."
+          },
+          {
+            "name": "weight",
+            "type": "bool",
+            "help": "Use weighted neighborhood connections in Monocle clustering."
+          },
+          {
+            "name": "resolution",
+            "type": "dbl",
+            "help": "Community detection resolution passed to Monocle. Higher values tend to split clusters."
+          },
+          {
+            "name": "random_seed",
+            "type": "int",
+            "help": "Random seed passed to the Monocle clustering procedure."
+          },
+          {
+            "name": "use_partition",
+            "type": "bool",
+            "help": "Learn separate principal graphs within Monocle partitions when enabled."
+          },
+          {
+            "name": "close_loop",
+            "type": "bool",
+            "help": "Allow graph learning to connect endpoints into loops."
+          },
+          {
+            "name": "verbose",
+            "type": "bool",
+            "help": "Print progress from the underlying trajectory fitting routines."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pseudotime",
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
+          },
+          {
+            "name": "branch_membership",
+            "description": "Cell-to-branch relations for evaluating branch-specific progression."
+          },
+          {
+            "name": "model",
+            "description": "Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space."
+          }
+        ]
+      }
     },
     {
       "name": "monocle3_project",
@@ -4935,7 +6335,38 @@
           "name": "curves",
           "kind": "path_2d_family"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "monocle3",
+          "project"
+        ],
+        "inputs": [
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          },
+          {
+            "name": "plot_space",
+            "label": "Plot space",
+            "help": "Two-dimensional display coordinates aligned to the fitted cells. Projection preserves the original fit."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "approx_points",
+            "type": "int",
+            "help": "Number of points used to approximate each displayed trajectory. Increase for smoother curves."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "curves",
+            "description": "Ordered two-dimensional points for drawing each lineage on the selected display space."
+          }
+        ]
+      }
     },
     {
       "name": "palantir_fit",
@@ -5167,7 +6598,84 @@
           "kind": "cell_vector",
           "value_kind": "continuous"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "palantir",
+          "fit"
+        ],
+        "inputs": [
+          {
+            "name": "fit_space",
+            "label": "Fit space",
+            "help": "Cell embedding whose distances define the fitted trajectory. Use a separate plot space for display."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "root_cell",
+            "type": "string",
+            "help": "Cell ID anchoring the early state of the Palantir diffusion trajectory."
+          },
+          {
+            "name": "terminal_cells",
+            "type": "string_vec",
+            "help": "Cell IDs representing the expected terminal states for estimating fate probabilities."
+          },
+          {
+            "name": "dims",
+            "type": "list",
+            "help": "One-based coordinate indices to use from the input space. Match the fitted dimension order when projecting."
+          },
+          {
+            "name": "knn",
+            "type": "int",
+            "help": "Neighborhood size for constructing the Palantir diffusion graph."
+          },
+          {
+            "name": "n_diffusion_components",
+            "type": "int",
+            "help": "Number of diffusion coordinates used to represent cell-state transitions."
+          },
+          {
+            "name": "n_waypoints",
+            "type": "int",
+            "help": "Number of landmark cells requested to approximate distances along the trajectory."
+          },
+          {
+            "name": "use_early_cell_as_start",
+            "type": "bool",
+            "help": "Force the specified early cell to be the starting point for ordering."
+          },
+          {
+            "name": "seed",
+            "type": "int",
+            "help": "Random seed for reproducible sampling or initialization under the same runtime."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "model",
+            "description": "Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space."
+          },
+          {
+            "name": "pseudotime",
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
+          },
+          {
+            "name": "branch_membership",
+            "description": "Cell-to-branch relations for evaluating branch-specific progression."
+          },
+          {
+            "name": "branch_summary",
+            "description": "Branch-level cell counts and diagnostics for evaluating branch support."
+          },
+          {
+            "name": "entropy",
+            "description": "Entropy of fate probabilities per cell. Higher values indicate less concentrated fate assignments."
+          }
+        ]
+      }
     },
     {
       "name": "palantir_project",
@@ -5274,7 +6782,58 @@
           "name": "curves",
           "kind": "path_2d_family"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "palantir",
+          "project"
+        ],
+        "inputs": [
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Fitted model reference from the corresponding training operation. The original model payload must be available."
+          },
+          {
+            "name": "plot_space",
+            "label": "Plot space",
+            "help": "Two-dimensional display coordinates aligned to the fitted cells. Projection preserves the original fit."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "prob_min",
+            "type": "dbl",
+            "help": "Minimum branch probability for including a cell in a branch-specific curve."
+          },
+          {
+            "name": "smoothness",
+            "type": "dbl",
+            "help": "Smoothing strength for fitted branch display curves."
+          },
+          {
+            "name": "min_cells_per_branch",
+            "type": "int",
+            "help": "Minimum number of sufficiently supported cells required to display a branch."
+          },
+          {
+            "name": "approx_points",
+            "type": "int",
+            "help": "Number of points used to approximate each displayed trajectory. Increase for smoother curves."
+          },
+          {
+            "name": "pickle_execution_trust",
+            "type": "choice",
+            "help": "Loading a serialized model can execute code. Supply operator_verified_source_v1 only after independently verifying the model origin."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "curves",
+            "description": "Ordered two-dimensional points for drawing each lineage on the selected display space."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_single_changepoint_regions",
@@ -5292,17 +6851,17 @@
           {
             "name": "matrix",
             "label": "matrix",
-            "help": "Typed matrix input."
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Single continuous cell ordering. Supply a vector rather than a multi-lineage family."
           },
           {
             "name": "membership",
             "label": "membership",
-            "help": "Typed membership input."
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
           }
         ],
         "parameters": [
@@ -5329,32 +6888,32 @@
           {
             "name": "smooth_window",
             "type": "int",
-            "help": "Centred pre-smoothing window."
+            "help": "Width in ordered cells of the centered smoother applied before breakpoint detection."
           },
           {
             "name": "window_width",
             "type": "int",
-            "help": "Sliding-window cost width."
+            "help": "Width in ordered cells of the sliding window used to evaluate a change in signal."
           },
           {
             "name": "window_jump",
             "type": "int",
-            "help": "Breakpoint quantisation step."
+            "help": "Step in cell ranks between successive candidate breakpoints."
           },
           {
             "name": "window_min_size",
             "type": "int",
-            "help": "Minimum segment length."
+            "help": "Minimum number of ordered cells required on each side of a candidate split."
           },
           {
             "name": "direction_window",
             "type": "int",
-            "help": "Samples averaged either side."
+            "help": "Number of cells averaged on each side of a breakpoint when assigning its direction."
           },
           {
             "name": "density_smooth_window",
             "type": "int",
-            "help": "Breakpoint histogram smoothing."
+            "help": "Width in cell ranks used to smooth directional breakpoint counts."
           },
           {
             "name": "density_scale",
@@ -5379,7 +6938,7 @@
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Authenticated feature chunk size."
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           },
           {
             "name": "region_windows",
@@ -5390,19 +6949,19 @@
         "outputs": [
           {
             "name": "feature_single_changepoints",
-            "description": "Declared feature_single_changepoints terminal."
+            "description": "Breakpoint position and direction estimated for each eligible feature."
           },
           {
             "name": "trend_regions",
-            "description": "Declared trend_regions terminal."
+            "description": "Features whose own-direction breakpoint density passes the threshold in a requested rank window."
           },
           {
             "name": "trend_density",
-            "description": "Declared trend_density terminal."
+            "description": "Smoothed breakpoint counts along the ordering by direction, with combined density for inspection."
           },
           {
             "name": "run_summary",
-            "description": "Declared run_summary terminal."
+            "description": "Axis and feature counts, breakpoint settings and eligibility checks for the run."
           }
         ]
       },
@@ -5851,7 +7410,73 @@
           "maximum_total_bytes": 1073741824,
           "call_discipline": "exactly_once"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "space",
+          "path",
+          "apply"
+        ],
+        "inputs": [
+          {
+            "name": "path",
+            "label": "Path",
+            "help": "Retained space_path_define result on the original reference embedding. Supply the artifact reference."
+          },
+          {
+            "name": "reference_space",
+            "label": "Reference space",
+            "help": "Coordinates from the retained model fit. Supply the original reference space ID."
+          },
+          {
+            "name": "query_space",
+            "label": "Query space",
+            "help": "Coordinates for disjoint query cells projected by the same model."
+          },
+          {
+            "name": "model",
+            "label": "Model",
+            "help": "Retained latent fit used to produce both the reference space and the query projection."
+          },
+          {
+            "name": "projection_summary",
+            "label": "Projection summary",
+            "help": "Retained projection report from the query producer. Pass its artifact reference to preserve lineage."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "score_mode",
+            "type": "choice",
+            "help": "Allow signed starting scores or require nonnegative inputs."
+          },
+          {
+            "name": "distance_metric",
+            "type": "choice",
+            "help": "Distance in the original embedding used to locate cells relative to the stored geometry."
+          },
+          {
+            "name": "score_prefix",
+            "type": "string",
+            "help": "Prefix for progress and distance keys. Reuse it when selecting scores for a later segment."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Number of cells processed per block. Reduce this to use less working memory."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "path_scores",
+            "description": "Per-cell progress along the path and distance from it. Check distance before interpreting progress."
+          },
+          {
+            "name": "fit_summary",
+            "description": "Linked source and projection identities, cell counts and distance summaries for the query."
+          }
+        ]
+      }
     },
     {
       "name": "trajectory_pseudotime_from_cell_vector",
@@ -5869,7 +7494,7 @@
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Promoted continuous cell vector. Supply wb_ref_artifact with the original output name so its ancestry can be verified."
           }
         ],
         "parameters": [
@@ -5882,11 +7507,11 @@
         "outputs": [
           {
             "name": "pseudotime",
-            "description": "Declared pseudotime terminal."
+            "description": "Cell ordering along each lineage. Values are relative progression coordinates without physical time units."
           },
           {
             "name": "adaptation_summary",
-            "description": "Declared adaptation_summary terminal."
+            "description": "Source artifact identity and lineage label for the converted pseudotime family."
           }
         ]
       },
@@ -6036,32 +7661,32 @@
           {
             "name": "signal",
             "label": "signal",
-            "help": "Typed signal input."
+            "help": "Cell-aligned family of numeric scores. Each key identifies one signal to analyze."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Cell-by-lineage progression family. Select one key with pseudotime_key and align cell IDs with the measured data."
           },
           {
             "name": "covariates",
             "label": "covariates",
-            "help": "Typed covariates input."
+            "help": "Cell-aligned numeric family containing the covariates selected for regression adjustment."
           },
           {
             "name": "depth",
             "label": "depth",
-            "help": "Typed depth input."
+            "help": "Numeric sequencing depth per cell for adjustment. Align to the input cell IDs."
           },
           {
             "name": "sample_id",
             "label": "sample_id",
-            "help": "Typed sample_id input."
+            "help": "Sample labels per cell used to check replication and constrain permutations."
           },
           {
             "name": "membership",
             "label": "membership",
-            "help": "Typed membership input."
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
           }
         ],
         "parameters": [
@@ -6078,7 +7703,7 @@
           {
             "name": "covariate_keys",
             "type": "string_vec",
-            "help": "Optional covariate keys."
+            "help": "Select named covariate vectors from the supplied family for adjustment."
           },
           {
             "name": "pseudotime_direction",
@@ -6153,7 +7778,7 @@
           {
             "name": "include_endpoint_extrema",
             "type": "bool",
-            "help": "Allow endpoint extrema."
+            "help": "Allow a peak or trough at the beginning or end of the ordered population."
           },
           {
             "name": "dynamic_q_cutoff",
@@ -6174,27 +7799,27 @@
         "outputs": [
           {
             "name": "signal_table",
-            "description": "Declared signal_table terminal."
+            "description": "Signal values summarized over pseudotime for each selected signal and lineage."
           },
           {
             "name": "dynamic_tests",
-            "description": "Declared dynamic_tests terminal."
+            "description": "Evidence for variation over the complete trajectory for each signal."
           },
           {
             "name": "candidate_regions",
-            "description": "Declared candidate_regions terminal."
+            "description": "Candidate windows identified before merging or filtering region calls."
           },
           {
             "name": "regions",
-            "description": "Declared regions terminal."
+            "description": "Regions passing the signal and region criteria with their pseudotime boundaries."
           },
           {
             "name": "adjustment_summary",
-            "description": "Declared adjustment_summary terminal."
+            "description": "Covariate and depth adjustment settings with diagnostics for each signal."
           },
           {
             "name": "fit_summary",
-            "description": "Declared fit_summary terminal."
+            "description": "Tested signal count, window settings and analysis coverage for interpreting called regions."
           }
         ]
       },
@@ -6557,32 +8182,32 @@
           {
             "name": "signal",
             "label": "signal",
-            "help": "Typed signal input."
+            "help": "Cell-aligned family of numeric scores. Each key identifies one signal to analyze."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Cell-by-lineage progression family. Select one key with pseudotime_key and align cell IDs with the measured data."
           },
           {
             "name": "covariates",
             "label": "covariates",
-            "help": "Typed covariates input."
+            "help": "Cell-aligned numeric family containing the covariates selected for regression adjustment."
           },
           {
             "name": "depth",
             "label": "depth",
-            "help": "Typed depth input."
+            "help": "Numeric sequencing depth per cell for adjustment. Align to the input cell IDs."
           },
           {
             "name": "sample_id",
             "label": "sample_id",
-            "help": "Typed sample_id input."
+            "help": "Sample labels per cell used to check replication and constrain permutations."
           },
           {
             "name": "membership",
             "label": "membership",
-            "help": "Typed membership input."
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
           }
         ],
         "parameters": [
@@ -6599,7 +8224,7 @@
           {
             "name": "covariate_keys",
             "type": "string_vec",
-            "help": "Optional covariate keys."
+            "help": "Select named covariate vectors from the supplied family for adjustment."
           },
           {
             "name": "pseudotime_direction",
@@ -6674,7 +8299,12 @@
           {
             "name": "include_endpoint_extrema",
             "type": "bool",
-            "help": "Allow endpoint extrema."
+            "help": "Allow a peak or trough at the beginning or end of the ordered population."
+          },
+          {
+            "name": "merge_gap_fraction",
+            "type": "dbl",
+            "help": "Maximum interval merge gap."
           },
           {
             "name": "global_q_cutoff",
@@ -6685,37 +8315,32 @@
             "name": "local_q_cutoff",
             "type": "dbl",
             "help": "Local signal-test q cutoff."
-          },
-          {
-            "name": "merge_gap_fraction",
-            "type": "dbl",
-            "help": "Maximum interval merge gap."
           }
         ],
         "outputs": [
           {
             "name": "signal_curve",
-            "description": "Declared signal_curve terminal."
+            "description": "Window-level signal estimates indexed by pseudotime position."
           },
           {
             "name": "global_test",
-            "description": "Declared global_test terminal."
+            "description": "Evidence for signal variation across the whole trajectory before local interpretation."
           },
           {
             "name": "local_tests",
-            "description": "Declared local_tests terminal."
+            "description": "Window-specific statistics and significance estimates for locating changes."
           },
           {
             "name": "signal_intervals",
-            "description": "Declared signal_intervals terminal."
+            "description": "Adjacent supported windows merged into intervals of signal change."
           },
           {
             "name": "adjustment_summary",
-            "description": "Declared adjustment_summary terminal."
+            "description": "Covariate and depth adjustment settings with diagnostics for each signal."
           },
           {
             "name": "fit_summary",
-            "description": "Declared fit_summary terminal."
+            "description": "Window settings and test coverage for interpreting intervals across the selected axis."
           }
         ]
       },
@@ -7078,220 +8703,220 @@
           {
             "name": "matrix",
             "label": "matrix",
-            "help": "Typed matrix input."
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Cell-by-lineage progression family. Select one key with pseudotime_key and align cell IDs with the measured data."
           },
           {
             "name": "membership",
             "label": "membership",
-            "help": "Typed membership input."
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
           },
           {
             "name": "sample_id",
             "label": "sample_id",
-            "help": "Typed sample_id input."
+            "help": "Sample labels per cell used to check replication and constrain permutations."
           },
           {
             "name": "covariates",
             "label": "covariates",
-            "help": "Typed covariates input."
+            "help": "Cell-aligned numeric family containing the covariates selected for regression adjustment."
           },
           {
             "name": "depth",
             "label": "depth",
-            "help": "Typed depth input."
+            "help": "Numeric sequencing depth per cell for adjustment. Align to the input cell IDs."
           }
         ],
         "parameters": [
           {
             "name": "namespace",
             "type": "string",
-            "help": "Trajectory GSEA parameter namespace"
+            "help": "Registry namespace containing the feature sets to score against this matrix."
           },
           {
             "name": "pseudotime_key",
             "type": "string",
-            "help": "Trajectory GSEA parameter pseudotime_key"
+            "help": "Exact family key selecting the lineage to analyze. Use the same key as the upstream trajectory output."
           },
           {
             "name": "analysis_scope",
             "type": "choice",
-            "help": "Trajectory GSEA parameter analysis_scope"
+            "help": "Choose enrichment for the entire trajectory, local windows or both families of comparisons."
           },
           {
             "name": "pseudotime_direction",
             "type": "choice",
-            "help": "Trajectory GSEA parameter pseudotime_direction"
+            "help": "Choose whether to retain or reverse the source ordering before interpreting early and late events."
           },
           {
             "name": "global_rank_method",
             "type": "choice",
-            "help": "Trajectory GSEA parameter global_rank_method"
+            "help": "Rule for assigning signed gene ranks across the complete trajectory."
           },
           {
             "name": "early_fraction",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter early_fraction"
+            "help": "Fraction of the ordered population used to represent the early state in endpoint contrasts."
           },
           {
             "name": "late_fraction",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter late_fraction"
+            "help": "Fraction of the ordered population used to represent the late state in endpoint contrasts."
           },
           {
             "name": "window_width_fraction",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter window_width_fraction"
+            "help": "Width of a local analysis window as a fraction of the progression range."
           },
           {
             "name": "window_step_fraction",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter window_step_fraction"
+            "help": "Fraction of the progression range between consecutive window centers."
           },
           {
             "name": "min_cells_per_window",
             "type": "int",
-            "help": "Trajectory GSEA parameter min_cells_per_window"
+            "help": "Minimum cell count required for a window to enter the analysis."
           },
           {
             "name": "min_samples_per_window",
             "type": "int",
-            "help": "Trajectory GSEA parameter min_samples_per_window"
+            "help": "Minimum number of distinct samples required to support a window."
           },
           {
             "name": "permutation_mode",
             "type": "choice",
-            "help": "Trajectory GSEA parameter permutation_mode"
+            "help": "Choose the exchangeability scheme for randomization. Provide sample labels for within-sample permutations."
           },
           {
             "name": "n_permutations",
             "type": "int",
-            "help": "Trajectory GSEA parameter n_permutations"
+            "help": "Number of randomized comparisons for estimating significance. More replicates improve tail resolution."
           },
           {
             "name": "seed",
             "type": "int",
-            "help": "Trajectory GSEA parameter seed"
+            "help": "Random seed for reproducible sampling or initialization under the same runtime."
           },
           {
             "name": "covariate_adjustment",
             "type": "choice",
-            "help": "Trajectory GSEA parameter covariate_adjustment"
+            "help": "Method for removing nuisance effects before ranking or testing signals."
           },
           {
             "name": "covariate_spline_df",
             "type": "int",
-            "help": "Trajectory GSEA parameter covariate_spline_df"
+            "help": "Degrees of freedom controlling the flexibility of spline adjustment for nuisance covariates."
           },
           {
             "name": "adjust_depth",
             "type": "bool",
-            "help": "Trajectory GSEA parameter adjust_depth"
+            "help": "Account for cell-level sequencing depth before analyzing dynamics. Supply depth or the requested depth metadata."
           },
           {
             "name": "depth_field",
             "type": "string",
-            "help": "Trajectory GSEA parameter depth_field"
+            "help": "Metadata field containing numeric depth for each cell when using registry-backed depth adjustment."
           },
           {
             "name": "adjustment_spline_df",
             "type": "int",
-            "help": "Trajectory GSEA parameter adjustment_spline_df"
+            "help": "Degrees of freedom for the smooth depth effect. Larger values permit a more flexible fit."
           },
           {
             "name": "min_set_size",
             "type": "int",
-            "help": "Trajectory GSEA parameter min_set_size"
+            "help": "Exclude sets with fewer than this number of matched features."
           },
           {
             "name": "max_set_size",
             "type": "int",
-            "help": "Trajectory GSEA parameter max_set_size"
+            "help": "Exclude sets exceeding this number of matched features."
           },
           {
             "name": "score_type",
             "type": "choice",
-            "help": "Trajectory GSEA parameter score_type"
+            "help": "Specify whether enrichment is evaluated in both directions or in one tail of the ranking."
           },
           {
             "name": "gsea_param",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter gsea_param"
+            "help": "Exponent applied to absolute ranking scores when weighting genes in the enrichment walk."
           },
           {
             "name": "sample_size",
             "type": "int",
-            "help": "Trajectory GSEA parameter sample_size"
+            "help": "Number of samples used at each stage of the adaptive multilevel enrichment estimate."
           },
           {
             "name": "n_perm_simple",
             "type": "int",
-            "help": "Trajectory GSEA parameter n_perm_simple"
+            "help": "Number of initial simple permutations used by fgsea before adaptive estimation."
           },
           {
             "name": "eps",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter eps"
+            "help": "Lower precision boundary for enrichment P values requested from fgsea."
           },
           {
             "name": "p_adjust_method",
             "type": "choice",
-            "help": "Trajectory GSEA parameter p_adjust_method"
+            "help": "Multiple-testing correction passed to R p.adjust. BH controls false discovery rate under its usual assumptions."
           },
           {
             "name": "global_q_cutoff",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter global_q_cutoff"
+            "help": "Maximum adjusted significance value for accepting a whole-trajectory result."
           },
           {
             "name": "local_q_cutoff",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter local_q_cutoff"
+            "help": "Maximum adjusted significance value for retaining a local window."
           },
           {
             "name": "merge_gap_fraction",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter merge_gap_fraction"
+            "help": "Largest gap between eligible windows to bridge as a fraction of trajectory length."
           },
           {
             "name": "consensus_leading_edge_fraction",
             "type": "dbl",
-            "help": "Trajectory GSEA parameter consensus_leading_edge_fraction"
+            "help": "Minimum fraction of contributing windows in which a gene must occur to enter the consensus leading edge."
           },
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Trajectory GSEA parameter chunk_size"
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           }
         ],
         "outputs": [
           {
             "name": "global_enrichment",
-            "description": "Declared global_enrichment terminal."
+            "description": "Gene-set enrichment scores and significance for the whole-trajectory ranking."
           },
           {
             "name": "window_enrichment",
-            "description": "Declared window_enrichment terminal."
+            "description": "Local gene-set enrichment estimates for each tested window."
           },
           {
             "name": "enrichment_intervals",
-            "description": "Declared enrichment_intervals terminal."
+            "description": "Merged ranges of supported enrichment along the ordered cells."
           },
           {
             "name": "leading_edge",
-            "description": "Declared leading_edge terminal."
+            "description": "Genes contributing to enrichment and their support across rankings."
           },
           {
             "name": "ranked_features",
-            "description": "Declared ranked_features terminal."
+            "description": "Signed feature rankings supplied to enrichment analysis, indexed by comparison."
           },
           {
             "name": "fit_summary",
-            "description": "Declared fit_summary terminal."
+            "description": "Gene ranking and enrichment settings and coverage of the selected feature sets."
           }
         ]
       },
@@ -7755,22 +9380,22 @@
           {
             "name": "matrix",
             "label": "matrix",
-            "help": "Typed matrix input."
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
           },
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Cell-by-lineage progression family. Select one key with pseudotime_key and align cell IDs with the measured data."
           },
           {
             "name": "membership",
             "label": "membership",
-            "help": "Typed membership input."
+            "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
           },
           {
             "name": "depth",
             "label": "depth",
-            "help": "Typed depth input."
+            "help": "Numeric sequencing depth per cell for adjustment. Align to the input cell IDs."
           }
         ],
         "parameters": [
@@ -7827,21 +9452,21 @@
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Authenticated feature chunk size."
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           }
         ],
         "outputs": [
           {
             "name": "adjusted_scores",
-            "description": "Declared adjusted_scores terminal."
+            "description": "Per-cell gene-set scores after the requested depth adjustment."
           },
           {
             "name": "adjustment_diagnostics",
-            "description": "Declared adjustment_diagnostics terminal."
+            "description": "Fit and coverage checks for interpreting depth-adjusted scores."
           },
           {
             "name": "fit_summary",
-            "description": "Declared fit_summary terminal."
+            "description": "Feature-set matching and scoring settings for checking gene-level depth adjustment."
           }
         ]
       },
@@ -8080,22 +9705,22 @@
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Typed pseudotime input."
+            "help": "Pseudotime family with one selected value per query cell. Retain the complete acceptance ledger."
           },
           {
             "name": "group_id",
             "label": "group_id",
-            "help": "Typed group_id input."
+            "help": "Categorical group assigned to each query cell for descriptive occupancy summaries."
           },
           {
             "name": "sample_id",
             "label": "sample_id",
-            "help": "Typed sample_id input."
+            "help": "Sample labels per cell used to check replication and constrain permutations."
           },
           {
             "name": "mapping_acceptance",
             "label": "mapping_acceptance",
-            "help": "Typed mapping_acceptance input."
+            "help": "Mapping ledger with query_cell_id, output_key, accepted and acceptance_reason for every query."
           }
         ],
         "parameters": [
@@ -8123,15 +9748,15 @@
         "outputs": [
           {
             "name": "bin_occupancy",
-            "description": "Declared bin_occupancy terminal."
+            "description": "Counts and fractions of accepted cells by group and global pseudotime bin. Interpret descriptively."
           },
           {
             "name": "acceptance_accounting",
-            "description": "Declared acceptance_accounting terminal."
+            "description": "Counts of accepted and withheld cells by reason, including queries absent from the occupancy bins."
           },
           {
             "name": "run_summary",
-            "description": "Declared run_summary terminal."
+            "description": "Population and bin definitions for assessing descriptive occupancy coverage."
           }
         ]
       },

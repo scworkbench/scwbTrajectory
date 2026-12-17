@@ -5,10 +5,10 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
-    identical(actual$package$version, "0.1.9"),
+    identical(actual$package$version, "0.1.10"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "464e79a416f28bba786d416f1c82b8962acf00de38d1fdce0a71212184ace42b"))
+      "f2b1e3c81603fb80f63406ecc4331d18b5c65f73ec8e3a189fa0f9b0813a0f5b"))
   # Keep the original operation identities and require the seven later additions.
   original <- vapply(expected$operations, `[[`, "", "name")
   current <- vapply(actual$operations, `[[`, "", "name")
@@ -108,5 +108,41 @@ test_current_trajectory_checkpoint_native_dependencies_contract <- function() {
   stopifnot(!rejected$ok, any(rejected$diagnostics$code ==
     "RUN_NAMED_CELL_SET_BINDING_FABRICATED"),
     identical(rejected$pre_validation_fingerprint, rejected$post_validation_fingerprint))
+  TRUE
+}
+
+test_current_bridge_optional_paths <- function() {
+  x <- trajectory_fixture()
+  on.exit(trajectory_close(x))
+  b <- x$bundle
+  wb_cell_set_replace(b, "set:left", x$cells[1:4], source = "bridge")
+  wb_cell_set_replace(b, "set:right", x$cells[21:24], source = "bridge")
+  scores <- wb_prim_cell_vector_family(rep(c("progress", "distance",
+    "nearest_segment", "nearest_anchor"), each = 24L), rep(x$cells, 4L),
+    c(seq(0, 1, length.out = 24), rep(.05, 24), rep(1, 48)), "continuous")
+  curve <- function(offset = 0) wb_prim_path_2d_family(rep("route", 3L), 1:3,
+    c(0, .5, 1) + offset, c(1, 0, -1))
+  run <- function(...) {
+    extra <- list(...)
+    args <- list(path_scores = scores, segment_id = "bridge",
+                 distance_threshold = .1, min_cells = 1L)
+    if (length(extra)) args <- c(args, extra, list(display_space_id = "plot",
+      start_endpoint = "set:left", end_endpoint = "set:right", endpoint_qc_action = "none"))
+    r <- wb_session_run_op(wb_session_new(), b,
+      "scwbtrajectory::trajectory_space_path_segment", inputs = args)
+    on.exit(wb_session_discard(r$session))
+    r$run$outputs
+  }
+  plain <- run()
+  original <- run(path = curve())
+  display <- run(display_path = curve())
+  both <- run(path = curve(), display_path = curve())
+  stopifnot(nrow(plain$display_endpoint_qc$table) == 0L,
+    nrow(both$display_endpoint_qc$table) == 2L,
+    identical(original$display_endpoint_qc$table, both$display_endpoint_qc$table),
+    identical(display$display_endpoint_qc$table, both$display_endpoint_qc$table),
+    identical(plain$pseudotime$value, both$pseudotime$value))
+  conflict <- tryCatch(run(path = curve(), display_path = curve(1)), error = identity)
+  stopifnot(inherits(conflict, "error"), grepl("Conflicting path", conditionMessage(conflict)))
   TRUE
 }
