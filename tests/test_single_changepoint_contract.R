@@ -397,12 +397,14 @@ test_trajectory_single_changepoint_manifest_contract <- function() {
   operation <- manifest$operations[[target]]
   policy <- Filter(function(entry) identical(entry$output, "trend_density"),
     operation$dimension_policies)[[1L]]
+  terminals <- c("feature_single_changepoints", "trend_regions",
+    "trend_density", "run_summary")
   stopifnot(
-    identical(vapply(operation$outputs, function(entry) entry$name,
-      character(1)), c("feature_single_changepoints", "trend_regions",
-      "trend_density", "run_summary")),
-    identical(vapply(operation$outputs, function(entry) entry$promotion_group,
-      character(1)), rep("single_changepoint", 4L)),
+    identical(vapply(operation$outputs, `[[`, "", "name"), terminals),
+    identical(sort(names(operation$promotion_closure)), sort(terminals)),
+    all(vapply(operation$promotion_closure, function(members)
+      identical(sort(unlist(members, use.names = FALSE)), sort(terminals)),
+      logical(1))),
     identical(vapply(operation$inputs, function(entry) entry$name,
       character(1)), c("matrix", "pseudotime", "membership")),
     identical(operation$inputs[[3L]]$required, FALSE),
