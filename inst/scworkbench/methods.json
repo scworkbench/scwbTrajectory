@@ -1,0 +1,590 @@
+{
+  "scwbtrajectory::trajectory_branch_compare": {
+    "purpose": "Compare two trajectory branches feature-by-feature using authenticated matrix, pseudotime, and branch-membership inputs.",
+    "assumptions": "Two distinct branches with at least two assigned cells each and comparable nonnegative expression.",
+    "algorithm": "For overlaps, assign the larger maximum membership weight and drop equal ties. Run an unpaired two-sided Wilcoxon rank sum test with exact = FALSE.",
+    "definition": "Effect = ln(1 + mean(A)) minus ln(1 + mean(B)) on supplied values. Filter on detection above zero in either group. Adjust retained features together with BH by default.",
+    "outputs": "branch_de_table — Feature-level comparisons of the two branches with detection and significance statistics. branch_summary — Branch-level cell counts and diagnostics for evaluating branch support.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "The effect and adjustment family differ from Seurat LogNormalize markers.",
+    "limitations": "Pseudotime summarizes the groups without matching stages. Cells can share sample-level effects. Test errors yield P = 1.",
+    "references": "R stats::wilcox.test and stats::p.adjust.",
+    "capabilities": {
+      "test": "wilcoxon",
+      "alternative": "two_sided",
+      "fold_change": "log1p_mean_difference",
+      "adjustment_scope": "filtered_features"
+    }
+  },
+  "scwbtrajectory::trajectory_route_smooth": {
+    "purpose": "Summarize feature expression along an authenticated pseudotime route.",
+    "assumptions": "Supply a route key with finite variable pseudotime and supported branch memberships.",
+    "algorithm": "Filter by route probability and aggregate expression over equal-width pseudotime bins.",
+    "definition": "Probability mode uses weighted means. Unweighted summaries can use mean or median. Inspect support per bin.",
+    "outputs": "trend_table — Feature values summarized along the ordered trajectory, indexed by bin and feature. fit_summary — Route selection, weighting and binning details for interpreting the summarized curve.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Accepts typed route probabilities and pseudotime on corresponding cells.",
+    "limitations": "A highly weighted minority can drive a trend. Probability mode excludes median summaries.",
+    "references": "R base::cut and stats::weighted.mean.",
+    "capabilities": {
+      "summary": "binned_expression"
+    }
+  },
+  "scwbtrajectory::space_path_score": {
+    "purpose": "Score authenticated space cells by projection onto an analytical path.",
+    "assumptions": "Path and cells must share a space and dimension order.",
+    "algorithm": "Project each cell onto the closest point of a polyline segment, clamping the segment parameter to [0,1].",
+    "definition": "Progress is cumulative arc length to the projection divided by total path length. Distance is Euclidean residual length.",
+    "outputs": "path_scores — Per-cell progress along the path and distance from it. Check distance before interpreting progress. fit_summary — Path geometry and cell-distance diagnostics for assessing projection quality.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Produces cell scores in the original path frame, distinct from display coordinates.",
+    "limitations": "Distances and progress depend on the coordinate system and selected dimensions.",
+    "references": "Euclidean projection onto a piecewise linear curve.",
+    "capabilities": {
+      "geometry": "polyline",
+      "distance": "euclidean"
+    }
+  },
+  "scwbtrajectory::space_path_project_2d": {
+    "purpose": "Project an analytical path from its authenticated source space into an authenticated 2D display space.",
+    "assumptions": "Source space must match the path. Supply a two-dimensional display with matching cells.",
+    "algorithm": "Interpolate display coordinates from up to 20 nearest source cells using RANN.",
+    "definition": "Use normalized inverse-distance weights with an offset of 1e-8 away from exact matches.",
+    "outputs": "curves — Ordered two-dimensional points for drawing each lineage on the selected display space.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Uses paired source and display coordinates. Outputs are plotting paths.",
+    "limitations": "Distortion in the display may alter apparent geometry. Use the source path for scoring.",
+    "references": "RANN::nn2.",
+    "capabilities": {
+      "geometry": "display_projection"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic scwbTrajectory fixture in tests/test_current_trajectory_contract.R",
+        "check": "test_current_trajectory_two_space_projection_and_retained_source_contract",
+        "scope": "Projection identity and promoted coordinates",
+        "result": "Matches the recorded fixture identity and preserves point order and coordinates on reload.",
+        "limitations": "This fixture checks software behavior only."
+      }
+    ]
+  },
+  "scwbtrajectory::space_path_define": {
+    "purpose": "Construct a checkpoint-anchored analytical path from an authenticated space and ordered named cell axes.",
+    "assumptions": "Order named checkpoint sets in the intended direction in one coordinate system.",
+    "algorithm": "Connect checkpoint centroids with linear segments or refine the path using local manifold smoothing.",
+    "definition": "The checkpoint centroids anchor the sampled path. The manifold option uses nearby cells around progress windows.",
+    "outputs": "path — Ordered coordinates interpolated between the requested checkpoints for scoring cells in the original space.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "The analytical path can be scored in its original space or projected for display.",
+    "limitations": "Small or heterogeneous checkpoints can shift the path. Distances and progress depend on the coordinate system and selected dimensions.",
+    "references": "Centroid interpolation and local path refinement in scwbTrajectory.",
+    "capabilities": {
+      "geometry": "checkpoint_path"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic scwbTrajectory fixture in tests/test_current_trajectory_contract.R",
+        "check": "test_current_trajectory_checkpoint_native_dependencies_contract",
+        "scope": "Checkpoint provenance and validation on reopening",
+        "result": "Both checkpoint dependencies retain hashes and effective counts. The recipient check rejects an extra fabricated binding.",
+        "limitations": "This fixture checks software behavior only."
+      }
+    ]
+  },
+  "scwbtrajectory::trajectory_segment_from_artifacts": {
+    "purpose": "Extract one lineage from a fitted trajectory as a segment with membership and confidence for later joining.",
+    "assumptions": "Select a supported lineage, its source engine and a unique segment ID.",
+    "algorithm": "Extract matching cells and optional lineage confidence from recorded trajectory artifacts.",
+    "definition": "Scale segment-local pseudotime by its observed minimum and range. Apply declared membership restrictions before composing segments.",
+    "outputs": "pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. membership — Cell labels identifying the cells retained for this segment. confidence — Cell-level membership weight or confidence for the selected segment. segment_manifest — Parent identity, orientation and ordering information required when assembling the composite.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Publishes segment inputs for trajectory_segment_join while preserving source identity.",
+    "limitations": "Confidence values from different engines can have different meanings.",
+    "references": "scwbTrajectory segment composition contract.",
+    "capabilities": {
+      "composition": "lineage_segment"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic scwbTrajectory fixture in tests/test_current_trajectory_contract.R",
+        "check": "test_current_trajectory_segment_axis_and_atomic_retry_contract",
+        "scope": "Failed request and successful segment retry",
+        "result": "A failed attempt leaves staging unchanged. The successful result preserves the requested cell order.",
+        "limitations": "This fixture checks software behavior only."
+      }
+    ]
+  },
+  "scwbtrajectory::trajectory_space_path_segment": {
+    "purpose": "Select a bridge segment by progress and distance from a defined path. Inspect distances before choosing a cutoff.",
+    "assumptions": "Provide candidate cells scored in the same coordinate system as the bridge path.",
+    "algorithm": "Select cells by distance to the path, using an absolute cutoff or candidate quantile.",
+    "definition": "Local time is path progress. Confidence is clipped 1 - distance/cutoff for finite positive cutoffs, otherwise 1/(1+distance).",
+    "outputs": "pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. membership — Cell labels identifying the cells retained for this segment. confidence — Cell-level membership weight or confidence for the selected segment. segment_manifest — Parent identity, orientation and ordering information required when assembling the composite. display_endpoint_qc — Distances and checks comparing projected endpoints with expected display positions.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Bridges can be joined to fitted segments without refitting their source models.",
+    "limitations": "Geometric proximity does not determine lineage or a calibrated probability.",
+    "references": "Euclidean path projection and stats::quantile.",
+    "capabilities": {
+      "composition": "bridge_segment"
+    },
+    "validation": [
+      {
+        "reference": "Synthetic scwbTrajectory fixture in tests/test_current_trajectory_contract.R",
+        "check": "test_current_bridge_optional_paths",
+        "scope": "Optional paths and conflicting bridge geometry",
+        "result": "Omitting paths yields empty endpoint diagnostics. Conflicting paths are rejected.",
+        "limitations": "This fixture checks software behavior only."
+      }
+    ]
+  },
+  "scwbtrajectory::trajectory_segment_join": {
+    "purpose": "Assemble a composite order from retained segments. Shared boundary cells are collapsed without merging the parent models.",
+    "assumptions": "Provide ordered, identified segments. Shared cells may link only one adjacent pair.",
+    "algorithm": "Combine normalized local times, collapsing each shared cell to its exact boundary.",
+    "definition": "Unit-segment time adds the zero-based segment offset. The second scale distributes [0,1] according to cell support.",
+    "outputs": "composite_pseudotime_unit_segment — Combined cell order assigning one unit of progression to each segment. composite_pseudotime_cell_weighted_0_1 — Composite progression scaled to zero through one with segment lengths weighted by cell representation. segment_local_table — Cell-level contributions and local positions before resolving shared boundaries. composite_manifest — Ordered parent segments and boundary decisions for reconstructing the joined axis. composite_membership — Segment assignment for each retained cell after handling adjacent overlaps.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Publishes explicit pseudotime keys for downstream dynamics. Parent models stay separate.",
+    "limitations": "Neither scale measures elapsed time. Changing sampling density can change the cell-weighted scale.",
+    "references": "scwbTrajectory exact_boundary_collapse policy.",
+    "capabilities": {
+      "composition": "pseudotime_join"
+    }
+  },
+  "scwbtrajectory::trajectory_segment_path_join": {
+    "purpose": "Join authenticated display paths while retaining display geometry as distinct from fitted model state.",
+    "assumptions": "Supply ordered compatible display paths in the same display frame.",
+    "algorithm": "Assemble segment geometry in the declared path order.",
+    "definition": "The resulting sequence follows the ordered 2D vertices rather than estimating a new trajectory from cell expression.",
+    "outputs": "curves — Ordered two-dimensional points for drawing each lineage on the selected display space. path_manifest — Source curves, order and point ranges used to construct the display path. endpoint_qc — Endpoint comparisons used to evaluate continuity between the projected curves.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Use the joined geometry for display. Obtain analytical ordering separately with trajectory_segment_join.",
+    "limitations": "A visible connection does not establish a biological transition.",
+    "references": "scwbTrajectory display path composition contract.",
+    "capabilities": {
+      "composition": "path_join"
+    }
+  },
+  "scwbtrajectory::trajectory_de": {
+    "purpose": "Test each feature for monotonic association with fitted lineage pseudotime using Spearman correlation.",
+    "assumptions": "Use an authenticated Slingshot or Monocle3 model with matching ordered cells and an appropriate lineage.",
+    "algorithm": "Filter by finite pairs, detection and variability. Test Spearman correlation within each lineage.",
+    "definition": "For n >= 10, evaluate rho using a two-sided t approximation with n-2 degrees of freedom. Adjust tested features per lineage with BH by default. The separate slope uses ordinary linear regression.",
+    "outputs": "de_table — Per-feature rank associations with pseudotime and adjusted significance by lineage. fit_summary — Numbers of tested features and lineages and the correction method used for inference.",
+    "computation": "Stream feature partitions on CPU and combine tested rows for each lineage.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "This tests within-lineage association. Use trajectory_branch_compare for a two-branch contrast.",
+    "limitations": "Constant features lack defined rho. Transient changes can have little monotone signal.",
+    "references": "R stats::cor, stats::pt and stats::p.adjust.",
+    "capabilities": {
+      "test": "spearman",
+      "alternative": "two_sided",
+      "adjustment_scope": "per_lineage"
+    }
+  },
+  "scwbtrajectory::trajectory_smooth": {
+    "purpose": "Summarize selected features along a fitted trajectory in pseudotime bins.",
+    "assumptions": "Use an authenticated Slingshot or Monocle3 model with matching ordered cells and an appropriate lineage.",
+    "algorithm": "Align feature expression to the lineage and divide pseudotime into equal-width bins.",
+    "definition": "Summarize finite pairs with the chosen mean or median and exclude bins below min_cells_per_bin. Bin count defaults to 50 for requests below five and is capped at max(5, number of unique times).",
+    "outputs": "trend_table — Feature values summarized along the ordered trajectory, indexed by bin and feature. fit_summary — Lineage, feature and binning settings for checking coverage of the expression trends.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Summarizes existing values on their supplied scale using model-derived pseudotime.",
+    "limitations": "Sparse coverage can leave gaps. Apparent timing depends on the selected bin count.",
+    "references": "R base::cut and stats::aggregate.",
+    "capabilities": {
+      "summary": "binned_feature",
+      "pseudotime_source": "model"
+    },
+    "validation": [
+      {
+        "reference": "tests/fixtures/trajectory_s2_parameter_reference.json",
+        "scope": "Shared summary equations on 24 ordered observations including two missing values",
+        "check": "test_trajectory_s2_summary_equations_contract",
+        "result": "Bin labels match exactly. Mean and median summaries agree with the stored reference.",
+        "tolerance": "R all.equal tolerance 1e-14 without attributes",
+        "limitations": "This tests the binning and aggregation functions in isolation."
+      }
+    ]
+  },
+  "scwbtrajectory::trajectory_signature_smooth": {
+    "purpose": "Summarize one registered feature set over bins of a fitted trajectory.",
+    "assumptions": "Use an authenticated Slingshot or Monocle3 model with matching ordered cells and an appropriate lineage.",
+    "algorithm": "Compute the per-cell mean or sum over the selected feature set, then divide the lineage into equal-width pseudotime bins.",
+    "definition": "Summarize finite pairs with the chosen mean or median and exclude bins below min_cells_per_bin. The score is computed before binning. Bin count defaults to 50 for requests below five and is capped at max(5, number of unique times).",
+    "outputs": "signature_table — Feature-set scores summarized across ordered bins of each lineage. fit_summary — Feature-set membership and binning settings for interpreting the trajectory scores.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Summarizes existing values on their supplied scale using model-derived pseudotime.",
+    "limitations": "Sparse coverage can leave gaps. Apparent timing depends on the selected bin count.",
+    "references": "R base::cut and stats::aggregate.",
+    "capabilities": {
+      "summary": "binned_signature",
+      "pseudotime_source": "model"
+    },
+    "validation": [
+      {
+        "reference": "tests/fixtures/trajectory_s2_parameter_reference.json",
+        "scope": "Shared summary equations on 24 ordered observations including two missing values",
+        "check": "test_trajectory_s2_summary_equations_contract",
+        "result": "Bin labels match exactly. Mean and median summaries agree with the stored reference.",
+        "tolerance": "R all.equal tolerance 1e-14 without attributes",
+        "limitations": "This tests the binning and aggregation functions in isolation."
+      }
+    ]
+  },
+  "scwbtrajectory::trajectory_vector_smooth": {
+    "purpose": "Summarize a family of numeric cell signals along fitted lineages.",
+    "assumptions": "Use an authenticated Slingshot or Monocle3 model with matching ordered cells and an appropriate lineage.",
+    "algorithm": "Align a numeric cell signal to the lineage and divide pseudotime into equal-width bins.",
+    "definition": "Summarize finite pairs with the chosen mean or median and exclude bins below min_cells_per_bin. Bin count defaults to 50 for requests below five and is capped at max(5, number of unique times).",
+    "outputs": "signal_table — Signal values summarized over pseudotime for each selected signal and lineage. fit_summary — Selected signals, lineage coverage and binning settings used to produce the curves.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Summarizes existing values on their supplied scale using model-derived pseudotime.",
+    "limitations": "Sparse coverage can leave gaps. Apparent timing depends on the selected bin count.",
+    "references": "R base::cut and stats::aggregate.",
+    "capabilities": {
+      "summary": "binned_vector",
+      "pseudotime_source": "model"
+    },
+    "validation": [
+      {
+        "reference": "tests/fixtures/trajectory_s2_parameter_reference.json",
+        "scope": "Shared summary equations on 24 ordered observations including two missing values",
+        "check": "test_trajectory_s2_summary_equations_contract",
+        "result": "Bin labels match exactly. Mean and median summaries agree with the stored reference.",
+        "tolerance": "R all.equal tolerance 1e-14 without attributes",
+        "limitations": "This tests the binning and aggregation functions in isolation."
+      }
+    ]
+  },
+  "scwbtrajectory::trajectory_geneset_dynamics": {
+    "purpose": "Score registered gene sets along fitted lineages and rank their temporal patterns and driver genes.",
+    "assumptions": "Use an authenticated Slingshot or Monocle3 model with matching ordered cells and an appropriate lineage.",
+    "algorithm": "Score gene sets by mean, sum or mean rank. Optional depth correction removes the centered log1p depth term from a joint pseudotime spline fit per gene and averages the standardized adjusted values. Bin along pseudotime, optionally smooth by loess or spline, and classify temporal patterns.",
+    "definition": "Dynamic score = range + SD + absolute late-minus-early difference + absolute Spearman rho times SD when rho is finite. Early and late means use the outer fifths of available bins, rounded up. Drivers rank by dynamic score then amplitude. Optional permutations shuffle scores against fixed bins and adjust finite empirical P values.",
+    "outputs": "signature_table — Feature-set scores summarized across ordered bins of each lineage. dynamics_table — Trend strength, pattern classification and eligibility diagnostics by lineage and score key. top_sets — Highest-ranked eligible feature sets for follow-up within each lineage. driver_table — Ranked genes contributing to each selected gene-set trend. driver_curve_table — Individual driver-gene trajectories for comparing gene and set-level behavior. adjusted_scores — Per-cell gene-set scores after the requested depth adjustment. adjustment_diagnostics — Fit and coverage checks for interpreting depth-adjusted scores. fit_summary — Feature-set analysis settings and eligibility counts for interpreting the reported rankings.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve lineage orientation, binning, smoothing and bootstrap seed. Record any permutation count, seed and adjustment method.",
+    "compatibility": "Shares the curve summaries of the explicit pseudotime variant when inputs, settings and ordered axes match.",
+    "limitations": "Bin support and direction affect pattern classes. Driver ranking does not establish regulation.",
+    "references": "R stats::loess, stats::smooth.spline and stats::cor.",
+    "capabilities": {
+      "analysis": "geneset_dynamics",
+      "pseudotime_source": "model"
+    }
+  },
+  "scwbtrajectory::trajectory_signal_dynamics": {
+    "purpose": "Identify and rank changing cell signals along lineages from a fitted model.",
+    "assumptions": "Use an authenticated Slingshot or Monocle3 model with matching ordered cells and an appropriate lineage.",
+    "algorithm": "Select numeric signals by key. Bin along pseudotime, optionally smooth by loess or spline, and classify temporal patterns.",
+    "definition": "Dynamic score = range + SD + absolute late-minus-early difference + absolute Spearman rho times SD when rho is finite. Early and late means use the outer fifths of available bins, rounded up.",
+    "outputs": "signal_table — Signal values summarized over pseudotime for each selected signal and lineage. dynamics_table — Trend strength, pattern classification and eligibility diagnostics by lineage and score key. top_signals — Highest-ranked dynamic signal keys for follow-up visualization. fit_summary — Signal analysis settings and lineage coverage for interpreting the trend classification.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve lineage orientation, binning, smoothing and bootstrap seed.",
+    "compatibility": "Shares the curve summaries of the explicit pseudotime variant when inputs, settings and ordered axes match.",
+    "limitations": "Bin support and direction affect pattern classes. Use trajectory_signal_intervals for local permutation tests.",
+    "references": "R stats::loess, stats::smooth.spline and stats::cor.",
+    "capabilities": {
+      "analysis": "signal_dynamics",
+      "pseudotime_source": "model"
+    }
+  },
+  "scwbtrajectory::trajectory_geneset_dynamics_explicit": {
+    "purpose": "Rank gene-set trends and contributing genes using a supplied pseudotime family and selected key.",
+    "assumptions": "Use a typed pseudotime family, select its key and align any supplied membership by full cell ID.",
+    "algorithm": "Score gene sets by mean, sum or mean rank. Optional depth correction removes the centered log1p depth term from a joint pseudotime spline fit per gene and averages the standardized adjusted values. Bin along pseudotime, optionally smooth by loess or spline, and classify temporal patterns.",
+    "definition": "Dynamic score = range + SD + absolute late-minus-early difference + absolute Spearman rho times SD when rho is finite. Early and late means use the outer fifths of available bins, rounded up. Drivers rank by dynamic score then amplitude. Optional permutations shuffle scores against fixed bins and adjust finite empirical P values.",
+    "outputs": "signature_table — Feature-set scores summarized across ordered bins of each lineage. dynamics_table — Trend strength, pattern classification and eligibility diagnostics by lineage and score key. top_sets — Highest-ranked eligible feature sets for follow-up within each lineage. driver_table — Ranked genes contributing to each selected gene-set trend. driver_curve_table — Individual driver-gene trajectories for comparing gene and set-level behavior. adjusted_scores — Per-cell gene-set scores after the requested depth adjustment. adjustment_diagnostics — Fit and coverage checks for interpreting depth-adjusted scores. fit_summary — Feature-set analysis settings and eligibility counts for interpreting the reported rankings.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve lineage orientation, binning, smoothing and bootstrap seed. Record any permutation count, seed and adjustment method.",
+    "compatibility": "Shares the curve summaries of the model-driven variant when inputs, settings and ordered axes match.",
+    "limitations": "Bin support and direction affect pattern classes. Driver ranking does not establish regulation.",
+    "references": "R stats::loess, stats::smooth.spline and stats::cor.",
+    "capabilities": {
+      "analysis": "geneset_dynamics",
+      "pseudotime_source": "explicit"
+    }
+  },
+  "scwbtrajectory::trajectory_signal_dynamics_explicit": {
+    "purpose": "Identify changes in cell signals along a supplied pseudotime key, including a composite trajectory.",
+    "assumptions": "Use a typed pseudotime family, select its key and align any supplied membership by full cell ID.",
+    "algorithm": "Select numeric signals by key. Bin along pseudotime, optionally smooth by loess or spline, and classify temporal patterns.",
+    "definition": "Dynamic score = range + SD + absolute late-minus-early difference + absolute Spearman rho times SD when rho is finite. Early and late means use the outer fifths of available bins, rounded up.",
+    "outputs": "signal_table — Signal values summarized over pseudotime for each selected signal and lineage. dynamics_table — Trend strength, pattern classification and eligibility diagnostics by lineage and score key. top_signals — Highest-ranked dynamic signal keys for follow-up visualization. fit_summary — Signal analysis settings and lineage coverage for interpreting the trend classification.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve lineage orientation, binning, smoothing and bootstrap seed.",
+    "compatibility": "Shares the curve summaries of the model-driven variant when inputs, settings and ordered axes match.",
+    "limitations": "Bin support and direction affect pattern classes. Use trajectory_signal_intervals for local permutation tests.",
+    "references": "R stats::loess, stats::smooth.spline and stats::cor.",
+    "capabilities": {
+      "analysis": "signal_dynamics",
+      "pseudotime_source": "explicit"
+    }
+  },
+  "scwbtrajectory::slingshot": {
+    "purpose": "Infer lineage pseudotime and display curves in an authenticated 2D space.",
+    "assumptions": "Provide aligned cluster assignments and a two-dimensional fitting space. Retain at least ten cells after filtering.",
+    "algorithm": "Infer cluster lineages via a minimum spanning tree and fit simultaneous principal curves with Slingshot.",
+    "definition": "Pseudotime is distance along each fitted lineage curve. Output coordinates are in the fitting frame.",
+    "outputs": "pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. curves — Ordered two-dimensional points for drawing each lineage on the selected display space.",
+    "computation": "Fit curves in memory on CPU with the R Slingshot package.",
+    "reproducibility": "Record cell and cluster ordering, endpoint choices, fit controls, R random state and Slingshot version.",
+    "compatibility": "One-step 2D result.",
+    "limitations": "Cluster and endpoint choices constrain the topology. The fit is internal. Use slingshot_fit for reusable models and separate display projections.",
+    "references": "Street et al., Slingshot, BMC Genomics (2018). R slingshot::slingshot.",
+    "capabilities": {
+      "engine": "slingshot",
+      "model_retained": "no"
+    }
+  },
+  "scwbtrajectory::slingshot_fit": {
+    "purpose": "Fit Slingshot to an authenticated space and publish a contained model with its lineage families.",
+    "assumptions": "Provide aligned cluster assignments and a fitting space and unique model identifier. Retain at least ten cells after filtering.",
+    "algorithm": "Infer cluster lineages via a minimum spanning tree and fit simultaneous principal curves with Slingshot. Optional omega with omega_scale or an explicit omega_distance limits tree edges.",
+    "definition": "Pseudotime is distance along each fitted lineage curve. Weights come from slingCurveWeights and describe lineage assignment.",
+    "outputs": "model — Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space. pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. lineage_weights — Cell-by-lineage weights quantifying support for each fitted curve.",
+    "computation": "Fit curves in memory on CPU with the R Slingshot package.",
+    "reproducibility": "Record cell and cluster ordering, endpoint choices, fit controls, R random state and Slingshot version.",
+    "compatibility": "Use slingshot_project with this model and a separate display embedding.",
+    "limitations": "Cluster and endpoint choices constrain the topology. Neither curve weights nor pseudotime measure actual transition rates.",
+    "references": "Street et al., Slingshot, BMC Genomics (2018). R slingshot::slingshot.",
+    "capabilities": {
+      "engine": "slingshot",
+      "model_retained": "yes"
+    }
+  },
+  "scwbtrajectory::slingshot_lineage_weights": {
+    "purpose": "Extract sparse lineage weights from an authenticated fitted model without refitting.",
+    "assumptions": "A retained Slingshot model must pass fit identity checks.",
+    "algorithm": "Extract slingCurveWeights from the stored model without fitting new curves.",
+    "definition": "Return sparse lineage and cell entries with membership weights in [0,1].",
+    "outputs": "lineage_weights — Cell-by-lineage weights quantifying support for each fitted curve.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Uses slingshot_fit models and preserves the fitted lineage keys.",
+    "limitations": "A cell can contribute to multiple lineages. Weights do not establish terminal fate.",
+    "references": "R slingshot::slingCurveWeights.",
+    "capabilities": {
+      "engine": "slingshot",
+      "quantity": "lineage_weight"
+    }
+  },
+  "scwbtrajectory::slingshot_project": {
+    "purpose": "Project verified fitted curves into an authenticated two-dimensional display space.",
+    "assumptions": "Provide a two-dimensional display space for the original fitted cells.",
+    "algorithm": "Use embedCurves on the retained Slingshot fit and the aligned display coordinates.",
+    "definition": "Report ordered curve points for each projected lineage in the display frame.",
+    "outputs": "curves — Ordered two-dimensional points for drawing each lineage on the selected display space.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Keep the model, display coordinates, projection controls and Slingshot version fixed.",
+    "compatibility": "Uses a slingshot_fit model. The display frame can differ from the fit frame.",
+    "limitations": "Display geometry can distort proximity. Projection estimates no new pseudotime and transfers no query cells.",
+    "references": "R slingshot::embedCurves.",
+    "capabilities": {
+      "engine": "slingshot",
+      "geometry": "display_projection"
+    }
+  },
+  "scwbtrajectory::monocle3_fit": {
+    "purpose": "Fit a Monocle3 tree and pseudotime on an authenticated scworkbench space.",
+    "assumptions": "Use a suitable coordinate space and specify roots by cells or principal graph nodes.",
+    "algorithm": "Place supplied coordinates in the UMAP slot, cluster cells, learn the principal graph and order cells from roots.",
+    "definition": "Pseudotime comes from Monocle3 ordering. Binary lineage memberships use closest principal vertices along rooted paths.",
+    "outputs": "pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. branch_membership — Cell-to-branch relations for evaluating branch-specific progression. model — Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space.",
+    "computation": "Build the principal graph in memory on CPU.",
+    "reproducibility": "Record coordinates, roots, clustering seed, partition and loop settings, and Monocle3 version.",
+    "compatibility": "Retain the model for monocle3_project. Membership differs from probabilistic branching.",
+    "limitations": "The wrapper treats supplied coordinates as an embedding. Root choice and graph connectivity constrain the ordering.",
+    "references": "Cao et al., Nature (2019). R monocle3::cluster_cells, learn_graph and order_cells.",
+    "capabilities": {
+      "engine": "monocle3",
+      "membership": "binary"
+    }
+  },
+  "scwbtrajectory::monocle3_project": {
+    "purpose": "Project verified Monocle3 graph lineages into an authenticated two-dimensional display space.",
+    "assumptions": "Provide a two-dimensional display space for the original fitted cells.",
+    "algorithm": "Map principal vertices to mean display coordinates of cells assigned to those vertices.",
+    "definition": "Assemble ordered display paths along rooted graph lineages.",
+    "outputs": "curves — Ordered two-dimensional points for drawing each lineage on the selected display space.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Consumes a verified monocle3_fit model and aligned display coordinates.",
+    "limitations": "Display geometry can distort proximity. Projection estimates no new pseudotime and transfers no query cells.",
+    "references": "Cao et al., Nature (2019). R monocle3::cluster_cells, learn_graph and order_cells.",
+    "capabilities": {
+      "engine": "monocle3",
+      "geometry": "display_projection"
+    }
+  },
+  "scwbtrajectory::palantir_fit": {
+    "purpose": "Fit Palantir from an authenticated typed space in private Python computation; publish one contained model, pseudotime, ordered branch probabilities, branch summary, and entropy atomically.",
+    "assumptions": "Supply at least two selected dimensions and identify a root and unique terminal cells on the fitted axis.",
+    "algorithm": "Compute diffusion components and waypoint-based Palantir pseudotime and fate probabilities.",
+    "definition": "Report terminal probabilities in declared order and cell entropy summarizing fate uncertainty.",
+    "outputs": "model — Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space. pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. branch_membership — Cell-to-branch relations for evaluating branch-specific progression. branch_summary — Branch-level cell counts and diagnostics for evaluating branch support. entropy — Entropy of fate probabilities per cell. Higher values indicate less concentrated fate assignments.",
+    "computation": "Execute in the pack Python runtime. Preserve runtime identities along with the inputs.",
+    "reproducibility": "Record seed, dimensions, root, terminal order, neighbor count, diffusion components, waypoints and Python environment.",
+    "compatibility": "The contained model for palantir_project includes a Python pickle.",
+    "limitations": "Terminal selection and neighborhood connectivity constrain the inferred fates.",
+    "references": "Setty et al., Palantir, Nature Biotechnology (2019). pybench.prototype.palantir_typed.",
+    "capabilities": {
+      "engine": "palantir",
+      "membership": "probability"
+    }
+  },
+  "scwbtrajectory::palantir_project": {
+    "purpose": "Project a core-authenticated Palantir model into an authenticated 2D display space. Its contained pickle is executed only after an explicit operator-verified-source attestation; checksum validity alone never establishes safety for an untrusted bundle.",
+    "assumptions": "Provide a two-dimensional display space for the original fitted cells. Use only a trusted model and explicitly authorize pickle execution.",
+    "algorithm": "Use Mellon interpolation in the Palantir Python adapter to project fitted branches.",
+    "definition": "Each branch has ordered points with x and y in display coordinates.",
+    "outputs": "curves — Ordered two-dimensional points for drawing each lineage on the selected display space.",
+    "computation": "Execute in the pack Python runtime. Preserve runtime identities along with the inputs.",
+    "reproducibility": "Preserve the model bytes, display axis, interpolation parameters and Python dependencies.",
+    "compatibility": "Requires a palantir_fit model and pickle_execution_trust.",
+    "limitations": "Display geometry can distort proximity. Projection estimates no new pseudotime and transfers no query cells. A checksum alone cannot establish trust in executable pickle contents.",
+    "references": "Setty et al., Palantir, Nature Biotechnology (2019). pybench.prototype.palantir_typed.",
+    "capabilities": {
+      "engine": "palantir",
+      "geometry": "display_projection"
+    }
+  },
+  "scwbtrajectory::trajectory_single_changepoint_regions": {
+    "purpose": "Detect one interior L1 change point per matrix feature along an authenticated pseudotime axis in private Python compute, classify its direction from the mean signed difference across the boundary, aggregate breakpoint counts into an aligned density per direction, and publish the features whose own-direction density reaches the threshold inside each caller-declared directional rank window; the combined density is published as a diagnostic and gates nothing. A feature with missing values follows non_finite_policy: drop publishes it unanalysed with its missing-value count, error rejects the run. Rank semantics are half-open and explicit; the notebook raw density convention is recorded in run_summary.",
+    "assumptions": "Select ordered pseudotime and enough cells for the smoothing and breakpoint windows.",
+    "algorithm": "Smooth each feature by rolling means and request one interior breakpoint with ruptures.Window using the L1 cost.",
+    "definition": "Sign the difference of post- and pre-break window means. Aggregate breakpoint density over sorted cell ranks and summarize half-open rank regions.",
+    "outputs": "feature_single_changepoints — Breakpoint position and direction estimated for each eligible feature. trend_regions — Features whose own-direction breakpoint density passes the threshold in a requested rank window. trend_density — Smoothed breakpoint counts along the ordering by direction, with combined density for inspection. run_summary — Axis and feature counts, breakpoint settings and eligibility checks for the run.",
+    "computation": "Execute in the pack Python runtime. Preserve runtime identities along with the inputs.",
+    "reproducibility": "Record cell order, orientation, smoothing width, jump, minimum segment size and region bounds.",
+    "compatibility": "Returns ranked feature events and region summaries, separate from signal interval inference.",
+    "limitations": "A single candidate does not establish significance and cannot represent multiple switches. Rank distances depend on sampling density.",
+    "references": "Python ruptures.Window(model=\"l1\").",
+    "capabilities": {
+      "cost": "window_l1"
+    }
+  },
+  "scwbtrajectory::space_path_apply": {
+    "purpose": "Score a genuine fixed-frame PeakVI query against an unchanged reference path using authenticated artifact-producer and model/projection witnesses.",
+    "assumptions": "Use a verified PeakVI query projected into the original model frame and a fixed reference path.",
+    "algorithm": "Project each cell onto the closest point of a polyline segment, clamping the segment parameter to [0,1].",
+    "definition": "Progress is cumulative arc length to the projection divided by total path length. Distance is Euclidean residual length.",
+    "outputs": "path_scores — Per-cell progress along the path and distance from it. Check distance before interpreting progress. fit_summary — Linked source and projection identities, cell counts and distance summaries for the query.",
+    "computation": "Process Euclidean coordinates in memory on CPU.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Requires scwblatent::peakvi_project provenance linked to the fitted reference. Arbitrary embeddings do not qualify.",
+    "limitations": "Distances and progress depend on the coordinate system and selected dimensions. Extrapolation beyond the path can produce endpoint scores.",
+    "references": "Euclidean projection onto a fixed polyline.",
+    "capabilities": {
+      "geometry": "fixed_frame_projection"
+    }
+  },
+  "scwbtrajectory::trajectory_pseudotime_from_cell_vector": {
+    "purpose": "Wrap one authenticated continuous scalar pseudotime artifact as a one-key lineage family without transforming finite values.",
+    "assumptions": "An authenticated continuous scalar vector must identify cells uniquely.",
+    "algorithm": "Collect finite values under a single pseudotime lineage key and account for missing entries.",
+    "definition": "Preserve original scale, values and relative cell order.",
+    "outputs": "pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. adaptation_summary — Source artifact identity and lineage label for the converted pseudotime family.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Use the resulting family with explicit pseudotime consumers.",
+    "limitations": "The adapter accepts an existing ordering and cannot establish its biological direction.",
+    "references": "scworkbench continuous cell vector and cell vector family contracts.",
+    "capabilities": {
+      "pseudotime_source": "cell_vector"
+    }
+  },
+  "scwbtrajectory::trajectory_signal_regions": {
+    "purpose": "Deprecated 0.1.4 compatibility alias for trajectory_signal_intervals; it retains the historical terminal names for accepted and promoted artifacts and is not a separate scientific method.",
+    "assumptions": "Use a typed pseudotime family, select its key and align any supplied membership by full cell ID. Supply matching depth for unadjusted signals when depth correction is enabled.",
+    "algorithm": "For partial depth adjustment, jointly fit a natural spline of pseudotime and centered log1p depth, then subtract only the fitted depth term. Compare peak-to-trough range and direction-specific maximum deviations to permutations blocked by sample when supplied in automatic mode.",
+    "definition": "Use empirical P = (exceedances + 1)/(permutations + 1), BH-adjust global tests and merge adjacent supported same-direction windows after the global gate.",
+    "outputs": "signal_table — Signal values summarized over pseudotime for each selected signal and lineage. dynamic_tests — Evidence for variation over the complete trajectory for each signal. candidate_regions — Candidate windows identified before merging or filtering region calls. regions — Regions passing the signal and region criteria with their pseudotime boundaries. adjustment_summary — Covariate and depth adjustment settings with diagnostics for each signal. fit_summary — Tested signal count, window settings and analysis coverage for interpreting called regions.",
+    "computation": "CPU permutation cost scales with signal count, windows and permutations.",
+    "reproducibility": "Record seed, permutation count, sample blocks, window grid, pseudotime direction and filtering thresholds.",
+    "compatibility": "Legacy terminal names only. Use trajectory_signal_intervals for new analyses.",
+    "limitations": "Inference depends on exchangeability within the specified blocks. Already adjusted signals with matching depth metadata skip repeat correction.",
+    "references": "R splines::ns and stats::p.adjust. See TRAJECTORY_SIGNAL_AND_ENRICHMENT.md.",
+    "capabilities": {
+      "test": "permutation",
+      "adjustment": "bh_global",
+      "lifecycle": "deprecated",
+      "replacement": "scwbtrajectory::trajectory_signal_intervals"
+    }
+  },
+  "scwbtrajectory::trajectory_signal_intervals": {
+    "purpose": "Test whole-trajectory dynamics of authenticated cell-level signals and report permutation-supported elevated or reduced pseudotime intervals.",
+    "assumptions": "Use a typed pseudotime family, select its key and align any supplied membership by full cell ID. Supply matching depth for unadjusted signals when depth correction is enabled.",
+    "algorithm": "For partial depth adjustment, jointly fit a natural spline of pseudotime and centered log1p depth, then subtract only the fitted depth term. Compare peak-to-trough range and direction-specific maximum deviations to permutations blocked by sample when supplied in automatic mode.",
+    "definition": "Use empirical P = (exceedances + 1)/(permutations + 1), BH-adjust global tests and merge adjacent supported same-direction windows after the global gate.",
+    "outputs": "signal_curve — Window-level signal estimates indexed by pseudotime position. global_test — Evidence for signal variation across the whole trajectory before local interpretation. local_tests — Window-specific statistics and significance estimates for locating changes. signal_intervals — Adjacent supported windows merged into intervals of signal change. adjustment_summary — Covariate and depth adjustment settings with diagnostics for each signal. fit_summary — Window settings and test coverage for interpreting intervals across the selected axis.",
+    "computation": "CPU permutation cost scales with signal count, windows and permutations.",
+    "reproducibility": "Record seed, permutation count, sample blocks, window grid, pseudotime direction and filtering thresholds.",
+    "compatibility": "Accepts reusable score families from trajectory_geneset_scores.",
+    "limitations": "Inference depends on exchangeability within the specified blocks. Already adjusted signals with matching depth metadata skip repeat correction.",
+    "references": "R splines::ns and stats::p.adjust. See TRAJECTORY_SIGNAL_AND_ENRICHMENT.md.",
+    "capabilities": {
+      "test": "permutation",
+      "adjustment": "bh_global"
+    }
+  },
+  "scwbtrajectory::trajectory_preranked_gsea": {
+    "purpose": "Run full-trajectory and fixed-window preranked GSEA using an authenticated matrix feature universe and feature-set registry snapshot.",
+    "assumptions": "Use authenticated SCT_data, fixed feature-set definitions and an oriented pseudotime axis.",
+    "algorithm": "Apply fgseaMultilevel to global or window rankings. For partial depth adjustment, jointly fit a natural spline of pseudotime and centered log1p depth, then subtract only the fitted depth term. This option is off by default.",
+    "definition": "Global scores use signed Spearman rho or late minus early means. Local rankings standardize window minus outside means against a permutation null. Adjust within rankings and across the tested local set-by-window family.",
+    "outputs": "global_enrichment — Gene-set enrichment scores and significance for the whole-trajectory ranking. window_enrichment — Local gene-set enrichment estimates for each tested window. enrichment_intervals — Merged ranges of supported enrichment along the ordered cells. leading_edge — Genes contributing to enrichment and their support across rankings. ranked_features — Signed feature rankings supplied to enrichment analysis, indexed by comparison. fit_summary — Gene ranking and enrichment settings and coverage of the selected feature sets.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts. Local rankings additionally require permutation work for each gene.",
+    "reproducibility": "Record seed, permutation count, sample blocks, window grid, pseudotime direction and filtering thresholds. Preserve fgsea version and set registry.",
+    "compatibility": "Expects the matrix feature universe. Cell-level set scores cannot substitute for ranked features.",
+    "limitations": "The tested feature universe affects enrichment. Family adjustment uses p.adjust and does not implement a maximum-statistic test.",
+    "references": "R fgsea::fgseaMultilevel and stats::p.adjust.",
+    "capabilities": {
+      "test": "preranked_gsea",
+      "ranking": "global_or_local"
+    }
+  },
+  "scwbtrajectory::trajectory_geneset_scores": {
+    "purpose": "Construct reusable cell-level gene-set scores after optional per-gene partial depth adjustment that preserves fitted pseudotime structure.",
+    "assumptions": "Use a typed pseudotime family, select its key and align any supplied membership by full cell ID. Supply ordered unique feature-set identifiers and matching depth when requested.",
+    "algorithm": "For partial depth adjustment, jointly fit a natural spline of pseudotime and centered log1p depth, then subtract only the fitted depth term. Standardize adjusted gene values before taking a set mean. Constant genes contribute zero.",
+    "definition": "Score each cell per set. Without depth adjustment, sum and mean-rank scoring are also available. Keys combine pseudotime key and set ID. Mean ranks use average ties within each cell across the union of selected genes.",
+    "outputs": "adjusted_scores — Per-cell gene-set scores after the requested depth adjustment. adjustment_diagnostics — Fit and coverage checks for interpreting depth-adjusted scores. fit_summary — Feature-set matching and scoring settings for checking gene-level depth adjustment.",
+    "computation": "Read feature blocks on CPU. Memory also depends on the selected cell and feature counts.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Reuse scores in explicit signal dynamics or signal intervals without repeating matched adjustment.",
+    "limitations": "Depth adjustment is conditional on the spline specification. Set scores depend on represented genes and input scale.",
+    "references": "R splines::ns and scwbTrajectory gene-set scoring.",
+    "capabilities": {
+      "summary": "cell_set_scores",
+      "depth_adjustment": "gene_level"
+    }
+  },
+  "scwbtrajectory::trajectory_occupancy": {
+    "purpose": "Describe accepted cell occupancy over deterministic global pseudotime bins while retaining complete accepted and withheld accounting.",
+    "assumptions": "Align accepted and withheld cells, reasons, grouping and pseudotime.",
+    "algorithm": "Use common pseudotime breaks across strata. Count accepted cells with finite pseudotime and tabulate withheld or missing cases separately.",
+    "definition": "Bins include the lower bound and only the final upper bound. Fractions use accepted finite cells within each stratum.",
+    "outputs": "bin_occupancy — Counts and fractions of accepted cells by group and global pseudotime bin. Interpret descriptively. acceptance_accounting — Counts of accepted and withheld cells by reason, including queries absent from the occupancy bins. run_summary — Population and bin definitions for assessing descriptive occupancy coverage.",
+    "computation": "Join keyed records on CPU and keep source identifiers and axis order.",
+    "reproducibility": "Preserve cell ordering, selected IDs, input scale and all thresholds. No random sampling.",
+    "compatibility": "Preserves the acceptance ledger alongside descriptive bin counts.",
+    "limitations": "Occupancy reflects sampling and acceptance. It estimates neither dwell time nor differential abundance significance.",
+    "references": "scwbTrajectory descriptive occupancy contract.",
+    "capabilities": {
+      "summary": "occupancy"
+    }
+  }
+}
