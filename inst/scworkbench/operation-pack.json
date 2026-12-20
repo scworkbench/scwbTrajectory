@@ -10028,7 +10028,8 @@
           "name": "family",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous"]}
         }
       ],
       "outputs": [
