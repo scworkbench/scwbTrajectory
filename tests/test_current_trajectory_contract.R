@@ -8,7 +8,17 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
     identical(actual$package$version, "0.1.11"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "ebb37bc37a5b045f540a4285599f772920a6c5525d35e8c55884357227c621a7"))
+      "09b7ac9e6c807ab368b742510c8e286aa4ff8093686054540042d748c0bf7760"))
+  roles <- function(name) wb_op_interface(paste0("scwbtrajectory::", name))$scientific_arguments
+  for (slot in list(roles("trajectory_segment_join")$segments,
+                    roles("trajectory_segment_path_join")$paths)) {
+    stopifnot(isTRUE(slot$required), identical(slot$role, "reference_collection"),
+      isTRUE(slot$collection$minimum_items == 2L), isTRUE(slot$collection$maximum_items == 64L))
+  }
+  path <- roles("trajectory_space_path_segment")
+  stopifnot(isTRUE(path$start_endpoint$exclusive), isTRUE(path$end_endpoint$exclusive),
+    identical(roles("trajectory_single_changepoint_regions")$region_windows$directions,
+      c("up", "down")))
   # Keep the original operation identities and require the eight later additions.
   original <- vapply(expected$operations, `[[`, "", "name")
   current <- vapply(actual$operations, `[[`, "", "name")

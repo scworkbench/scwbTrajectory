@@ -54,6 +54,10 @@
             "help": "Optional matrix feature-set name."
           },
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional explicit feature IDs."
@@ -250,6 +254,10 @@
             "help": "Optional matrix feature-set name."
           },
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional explicit feature IDs."
@@ -1322,12 +1330,12 @@
           {
             "name": "start_endpoint",
             "type": "string",
-            "help": "Cell population used as the expected starting position on the display embedding."
+            "help": "Use one endpoint form only. Supply a named cell set, a list with cells or cell_ids, or a list with finite x and y coordinates in the display frame."
           },
           {
             "name": "end_endpoint",
             "type": "string",
-            "help": "Cell population used as the expected final position on the display embedding."
+            "help": "Use one endpoint form only. Supply a named cell set, a list with cells or cell_ids, or a list with finite x and y coordinates in the display frame."
           },
           {
             "name": "start_cell_set",
@@ -1743,7 +1751,7 @@
           {
             "name": "segments",
             "type": "list",
-            "help": "Ordered list of at least two segment records with IDs, order, lineage and retained parent references. See paths.R."
+            "help": "Supply 2 to 64 ordered records with unique segment IDs, order and retained references. See scientific_arguments for required and optional slots."
           },
           {
             "name": "composite_id",
@@ -1845,6 +1853,7 @@
         ]
       },
       "params_schema": {
+        "required": ["segments"],
         "type": "object",
         "properties": {
           "segments": {
@@ -2099,7 +2108,7 @@
           {
             "name": "paths",
             "type": "list",
-            "help": "Ordered list of at least two projected curve records with segment IDs, order, lineage and retained path references. See paths.R."
+            "help": "Supply 2 to 64 ordered records with unique segment IDs, order and retained references. See scientific_arguments for required and optional slots."
           },
           {
             "name": "composite_id",
@@ -2183,6 +2192,7 @@
         ]
       },
       "params_schema": {
+        "required": ["paths"],
         "type": "object",
         "properties": {
           "paths": {
@@ -2595,6 +2605,10 @@
             "help": "Name of a uniquely resolvable set in the matrix registry. Supply the set name without its namespace prefix."
           },
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
@@ -2803,6 +2817,10 @@
             "help": "Name of a uniquely resolvable set in the matrix registry. Supply the set name without its namespace prefix."
           },
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
@@ -3013,6 +3031,10 @@
             "help": "Name of a uniquely resolvable set in the matrix registry. Supply the set name without its namespace prefix."
           },
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
@@ -6871,6 +6893,10 @@
         ],
         "parameters": [
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional explicit feature IDs. Omit when using selection."
@@ -6946,6 +6972,11 @@
             "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           },
           {
+            "scientific": {
+              "role": "rank_windows",
+              "scope": "pseudotime",
+              "result": "trend_regions"
+            },
             "name": "region_windows",
             "type": "list",
             "help": "Objects of region_id, direction, rank_start, rank_end; ranks are half-open [rank_start, rank_end). Omit to analyse the whole axis in both directions."

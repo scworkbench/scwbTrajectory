@@ -393,6 +393,15 @@ test_trajectory_s4_assembled_composite_contract <- function() {
       end_endpoint = "set:end", endpoint_qc_action = "none",
       start_label = "bridge", end_label = "terminal",
       min_cells = 1L))
+  endpoint <- bridge$run$inputs$scientific_arguments$start_endpoint
+  stopifnot(identical(endpoint$origin, "registered"),
+    identical(endpoint$definition, "set:start"), identical(endpoint$display_space_id, "plot"))
+  invalid <- bridge$run$inputs$user_inputs
+  invalid$start_endpoint <- list(x = 0, y = 1, cells = x$cells[8:9])
+  ambiguous <- tryCatch(wb_session_run_op(wb_session_new(), b,
+    "scwbtrajectory::trajectory_space_path_segment", inputs = invalid), error = identity)
+  stopifnot(inherits(ambiguous, "error"),
+    grepl("choose exactly one endpoint form", conditionMessage(ambiguous), fixed = TRUE))
   bridge_promotion <- promote_all(bridge)
   fitted_3 <- wb_session_run_op(wb_session_new(), b,
     "scwbtrajectory::trajectory_segment_from_artifacts", inputs = list(
@@ -485,6 +494,12 @@ test_trajectory_s4_assembled_composite_contract <- function() {
     op <- Filter(function(x) identical(x$name, name), operations)[[1]]
     op$derived_cell_output_axes
   }
+  segments <- joined$run$inputs$scientific_arguments$segments
+  paths <- path_joined$run$inputs$scientific_arguments$paths
+  stopifnot(identical(segments$count, 3L), identical(paths$count, 2L),
+    identical(segments$items[[2]]$segment_id, "bridge"),
+    identical(paths$items[[1]]$segment_id, "display_1"),
+    identical(paths$reference_slots[[1]]$field, "path"))
   axes <- inspect_join(joined, "trajectory_segment_join")
   stopifnot(length(axes) == 1L,
     identical(axes[[1]]$derivation_mode, "declared_ordered_unique_union_v1"),
