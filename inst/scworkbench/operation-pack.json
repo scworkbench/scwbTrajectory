@@ -7362,6 +7362,14 @@
         },
         {
           "name": "projection_summary",
+          "table_contract": {
+            "type": "peakvi_project_summary",
+            "columns": {
+              "transformation": "character",
+              "n_latent": "numeric",
+              "n_query_cells": "numeric"
+            }
+          },
           "kind": "obs_table",
           "participation": "reference",
           "reference_policy": "completed_producer_bound_v1",
