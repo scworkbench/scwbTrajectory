@@ -8,7 +8,15 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
     identical(actual$package$version, "0.1.11"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "09b7ac9e6c807ab368b742510c8e286aa4ff8093686054540042d748c0bf7760"))
+      "407f9114f7996efa16ab18e48fa04fb1db8bb09614e755d66f402cd6186caae6"))
+  projection <- wb_op_interface("scwbtrajectory::space_path_apply")$inputs$projection_summary$table_contract
+  family <- wb_op_interface("scwbtrajectory::cell_vector_family_member")$inputs$family$vector_contract
+  stopifnot(identical(projection$type, "peakvi_project_summary"),
+    identical(projection$columns$transformation, "character"),
+    identical(projection$columns$n_latent, "numeric"),
+    identical(projection$columns$n_query_cells, "numeric"),
+    identical(family$role, "any"),
+    identical(unlist(family$value_kinds, use.names = FALSE), "continuous"))
   roles <- function(name) wb_op_interface(paste0("scwbtrajectory::", name))$scientific_arguments
   for (slot in list(roles("trajectory_segment_join")$segments,
                     roles("trajectory_segment_path_join")$paths)) {
