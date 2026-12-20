@@ -1,13 +1,13 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 33 methods at version
-0.1.10 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+This explicitly activated R operation pack declares 34 methods at version
+0.1.11 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
 replay or numerical equivalence.
 
-The methods are:
+The available methods include the following.
 
 - `trajectory_branch_compare`, `trajectory_route_smooth`, `space_path_score`,
   `space_path_apply`, `space_path_project_2d`, and `space_path_define`;
@@ -19,7 +19,8 @@ The methods are:
   `trajectory_signal_dynamics_explicit`;
 - `slingshot`, `slingshot_fit`, `slingshot_lineage_weights`,
   `slingshot_project`, `monocle3_fit`, `monocle3_project`, `palantir_fit`,
-  `palantir_project`, and `trajectory_single_changepoint_regions`.
+  `palantir_project`, `cell_vector_family_member`, and
+  `trajectory_single_changepoint_regions`.
 
 The new signal and enrichment operations are described in
 [Trajectory signal and enrichment](inst/scworkbench/TRAJECTORY_SIGNAL_AND_ENRICHMENT.md).
@@ -86,6 +87,47 @@ defines the complete query axis, including withheld queries. Pass the retained
 selecting the corresponding output key. The pseudotime family can omit
 withheld cells, but must include every accepted cell (explicit missing values
 are allowed). Group and sample labels must cover the entire query axis.
+
+### Retained selections for changepoints
+
+Use one explicit, case-sensitive family key and the retained ranked table.
+In this client example, `family_key`, `ranking_key` and `matrix_key` are saved
+result keys. Choose the scientific lineage first. Replace `"L1"` with its exact
+key and supply the analysis cells in the desired order.
+
+```r
+tr <- wb$ops$scwbtrajectory
+member <- tr$cell_vector_family_member(family = wb$get(family_key), key = "L1")
+time_key <- wb$keep(time = member$vector)$time$key
+events <- tr$trajectory_single_changepoint_regions(
+  matrix = wb$get(matrix_key), pseudotime = wb$get(time_key),
+  selection = wb$get(ranking_key), cell_ids = cells)
+```
+
+The vector preserves the member's continuous values, including explicit NA,
+in effective cell order. Other keys contribute no cells or values. Use core
+with round-trip continuous vector support for full-precision values. The
+operation rejects conversion that would create rounding errors.
+
+The optional `selection` input takes a `feature_table` of type
+`feature_selection_table`. It must have unique nonempty character `feature_id`,
+complete logical `selected` with at least one true row, and unique `rank`
+values from one through the row count. The per-feature results follow
+increasing selected rank. Every selected ID must exist in the target matrix.
+The ranking is a reference and does not restrict cells. Its source matrix
+may differ from the analysis matrix, for example when normalizing counts.
+
+Omit both `features` and `feature_set` when supplying `selection`. Without it,
+the previous rules apply. Both legacy selectors together request their
+intersection, while omitting both selects all features. Only a typed ranking
+reference carries the original selecting run into the changepoint ancestry.
+
+Run `Rscript tools/test_retained_selection.R` in the full-stack environment
+with scwbClient, scwbRNA and scwbATAC installed. The test reopens the bundle
+between producers and checks the dependency graph. Run
+`Rscript tools/test_lineage_member.R` for the Slingshot precision check.
+
+### Palantir
 
 Palantir uses the existing private R-to-Python route. `palantir_project` requires
 `pickle_execution_trust = "operator_verified_source_v1"`; a matching digest

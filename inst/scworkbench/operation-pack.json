@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.10"
+    "version": "0.1.11"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -6856,24 +6856,29 @@
           {
             "name": "pseudotime",
             "label": "pseudotime",
-            "help": "Single continuous cell ordering. Supply a vector rather than a multi-lineage family."
+            "help": "Single continuous cell ordering. For a lineage family, first use cell_vector_family_member with one explicit key."
           },
           {
             "name": "membership",
             "label": "membership",
             "help": "Cell-level segment labels selecting the population represented on the pseudotime axis."
+          },
+          {
+            "name": "selection",
+            "label": "selection",
+            "help": "Optional feature_selection_table reference with feature_id, rank and selected. Uses selected rows in increasing rank order and retains the selection dependency. Omit features and feature_set."
           }
         ],
         "parameters": [
           {
             "name": "features",
             "type": "string_vec",
-            "help": "Optional explicit feature IDs."
+            "help": "Optional explicit feature IDs. Omit when using selection."
           },
           {
             "name": "feature_set",
             "type": "string",
-            "help": "Optional matrix feature-set name."
+            "help": "Optional matrix feature-set name. Omit when using selection."
           },
           {
             "name": "pseudotime_direction",
@@ -7167,6 +7172,12 @@
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
+          "required": false
+        },
+        {
+          "name": "selection",
+          "kind": "feature_table",
+          "participation": "reference",
           "required": false
         }
       ],
@@ -9919,6 +9930,84 @@
           "name": "mapping_acceptance_ancestry",
           "kind": "artifact_ancestry",
           "input": "mapping_acceptance"
+        }
+      ]
+    },
+    {
+      "name": "cell_vector_family_member",
+      "qualified_name": "scwbtrajectory::cell_vector_family_member",
+      "title": "Select one family member",
+      "description": "Select one exact key from a continuous cell vector family and retain its values as a cell vector.",
+      "runner": ".run_cell_vector_family_member",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "pseudotime",
+          "selection"
+        ],
+        "inputs": [
+          {
+            "name": "family",
+            "label": "family",
+            "help": "Continuous cell_vector_family, such as a retained lineage pseudotime family."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "type": "string",
+            "help": "Exactly one existing key, case-sensitive. Choose the lineage explicitly."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "vector",
+            "description": "Continuous values for the chosen key in effective cell order. Cells absent from this member stay absent."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "inputs": [
+        {
+          "name": "family",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vector",
+          "kind": "cell_vector",
+          "value_kind": "continuous",
+          "axis_source": "family",
+          "cell_axis": "distinct_input_cells",
+          "key_selector_parameter": "key"
         }
       ]
     }

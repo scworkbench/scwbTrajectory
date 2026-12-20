@@ -463,12 +463,12 @@
   },
   "scwbtrajectory::trajectory_single_changepoint_regions": {
     "purpose": "Detect one interior L1 change point per matrix feature along an authenticated pseudotime axis in private Python compute, classify its direction from the mean signed difference across the boundary, aggregate breakpoint counts into an aligned density per direction, and publish the features whose own-direction density reaches the threshold inside each caller-declared directional rank window; the combined density is published as a diagnostic and gates nothing. A feature with missing values follows non_finite_policy: drop publishes it unanalysed with its missing-value count, error rejects the run. Rank semantics are half-open and explicit; the notebook raw density convention is recorded in run_summary.",
-    "assumptions": "Select ordered pseudotime and enough cells for the smoothing and breakpoint windows.",
+    "assumptions": "Select ordered pseudotime and enough cells for the smoothing and breakpoint windows. A typed selection must be a feature_selection_table with unique feature_id, logical selected and complete integer ranks. Supply it alone. Explicit features and feature_set retain their legacy intersection.",
     "algorithm": "Smooth each feature by rolling means and request one interior breakpoint with ruptures.Window using the L1 cost.",
     "definition": "Sign the difference of post- and pre-break window means. Aggregate breakpoint density over sorted cell ranks and summarize half-open rank regions.",
     "outputs": "feature_single_changepoints — Breakpoint position and direction estimated for each eligible feature. trend_regions — Features whose own-direction breakpoint density passes the threshold in a requested rank window. trend_density — Smoothed breakpoint counts along the ordering by direction, with combined density for inspection. run_summary — Axis and feature counts, breakpoint settings and eligibility checks for the run.",
     "computation": "Execute in the pack Python runtime. Preserve runtime identities along with the inputs.",
-    "reproducibility": "Record cell order, orientation, smoothing width, jump, minimum segment size and region bounds.",
+    "reproducibility": "Record cell order, orientation, smoothing width, jump, minimum segment size and region bounds. Pass a retained selection reference to preserve its producer and publish selected features in increasing rank order.",
     "compatibility": "Returns ranked feature events and region summaries, separate from signal interval inference.",
     "limitations": "A single candidate does not establish significance and cannot represent multiple switches. Rank distances depend on sampling density.",
     "references": "Python ruptures.Window(model=\"l1\").",
@@ -585,6 +585,21 @@
     "references": "scwbTrajectory descriptive occupancy contract.",
     "capabilities": {
       "summary": "occupancy"
+    }
+  },
+  "scwbtrajectory::cell_vector_family_member": {
+    "purpose": "Select one exact key from a continuous cell vector family and retain its values as a cell vector.",
+    "assumptions": "One continuous family with unique cell IDs per key. Choose the exact member key before analysis.",
+    "algorithm": "Select matching rows and copy continuous values by cell ID in effective order.",
+    "definition": "Each output value equals the input value at that cell and key, including missing values.",
+    "outputs": "vector — Continuous cell vector for the requested family member.",
+    "computation": "Linear scan over the supplied family on CPU.",
+    "reproducibility": "Retain the input family and record the exact key. Use a core with round-trip continuous vector support.",
+    "compatibility": "Connect one pseudotime lineage to a scalar pseudotime input. Other continuous families retain their original units.",
+    "limitations": "No aggregation, interpolation or lineage inference. Cells absent from the chosen key stay absent.",
+    "references": "scworkbench cell_vector_family and cell_vector primitive contracts.",
+    "capabilities": {
+      "selection": "exact_single_key"
     }
   }
 }

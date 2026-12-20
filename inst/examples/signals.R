@@ -35,6 +35,7 @@ kept <- wb_session_promote_current(b, raw$session, outputs = "vector")$promoted
 invisible(wb_session_discard(raw$session))
 adapt <- run("trajectory_pseudotime_from_cell_vector",
              pseudotime = wb_ref_artifact(kept$artifact_id[[1]], "vector"), lineage_key = "L1")
+member <- run("cell_vector_family_member", family = axis, key = "L1")
 ledger <- wb_prim_obs_table(data.frame(query_cell_id = cells, output_key = "time",
                                         accepted = TRUE, acceptance_reason = "accepted"))
 occupancy <- run("trajectory_occupancy", pseudotime = axis, pseudotime_key = "L1",

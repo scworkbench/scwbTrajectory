@@ -1,3 +1,10 @@
+# scwbTrajectory 0.1.11
+
+- Pass a ranked feature table directly as `selection` to single changepoint
+  detection. Retained references preserve the selecting operation.
+- Select an explicit continuous family key with `cell_vector_family_member`
+  and retain the resulting vector for scalar consumers.
+
 # scwbTrajectory 0.1.9
 
 - Port gene-set scores, depth diagnostics, signal intervals and their

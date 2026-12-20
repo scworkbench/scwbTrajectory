@@ -10,6 +10,7 @@ register_operation_pack <- function() {
     system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"),
     list(
+      `scwbtrajectory::cell_vector_family_member` = .run_cell_vector_family_member,
       `scwbtrajectory::trajectory_branch_compare` =
         .run_trajectory_branch_compare,
       `scwbtrajectory::trajectory_route_smooth` =

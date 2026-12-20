@@ -271,8 +271,7 @@
 
   all_features <- as.character(
     context$inputs$matrix$features)
-  features <- .trajectory_feature_sets(readers, params, all_features,
-    required = TRUE, prefix = .trajectory_cp_prefix)
+  features <- .trajectory_cp_select(readers, params, all_features)
   python <- .trajectory_cp_python()
   script <- .trajectory_cp_script()
   script_sha256 <- digest::digest(script, algo = "sha256", file = TRUE)
@@ -339,6 +338,14 @@
   .trajectory_cp_assert(length(records) == length(features), paste0(
     "collected ", length(records), " feature records for ", length(features),
     " selected features."))
+
+  if (is.function(readers[["selection"]])) {
+    # The matrix reader must scan in storage order. Publish ranked results.
+    observed <- vapply(records, function(row) as.character(row$feature_id), character(1))
+    idx <- match(features, observed)
+    .trajectory_cp_assert(!anyNA(idx), "a ranked feature was lost during the matrix scan.")
+    records <- records[idx]
+  }
 
   counts <- list(all = integer(n + 1L), up = integer(n + 1L),
     down = integer(n + 1L))

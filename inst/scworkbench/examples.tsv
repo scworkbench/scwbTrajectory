@@ -32,3 +32,4 @@ scwbtrajectory::trajectory_signal_intervals	signals.R	adjust_depth
 scwbtrajectory::trajectory_preranked_gsea	signals.R	-
 scwbtrajectory::trajectory_geneset_scores	signals.R	adjust_depth
 scwbtrajectory::trajectory_occupancy	signals.R	-
+scwbtrajectory::cell_vector_family_member	signals.R	key

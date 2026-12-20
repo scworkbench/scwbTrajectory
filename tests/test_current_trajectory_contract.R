@@ -5,14 +5,15 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
-    identical(actual$package$version, "0.1.10"),
+    identical(actual$package$version, "0.1.11"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "f2b1e3c81603fb80f63406ecc4331d18b5c65f73ec8e3a189fa0f9b0813a0f5b"))
-  # Keep the original operation identities and require the seven later additions.
+      "ebb37bc37a5b045f540a4285599f772920a6c5525d35e8c55884357227c621a7"))
+  # Keep the original operation identities and require the eight later additions.
   original <- vapply(expected$operations, `[[`, "", "name")
   current <- vapply(actual$operations, `[[`, "", "name")
-  added <- c("space_path_apply", "trajectory_geneset_scores",
+  added <- c("cell_vector_family_member", "space_path_apply",
+    "trajectory_geneset_scores",
     "trajectory_occupancy", "trajectory_preranked_gsea",
     "trajectory_pseudotime_from_cell_vector", "trajectory_signal_intervals",
     "trajectory_signal_regions")
