@@ -9,6 +9,189 @@
   "entry_point": "scwbTrajectory::register_operation_pack",
   "operations": [
     {
+      "name": "trajectory_order",
+      "qualified_name": "scwbtrajectory::trajectory_order",
+      "title": "Order a trajectory by pseudotime",
+      "description": "Rank finite times with positive weights. Resolve ties by full barcode in byte order. Preserve unassigned cells on the selected axis.",
+      "runner": ".run_trajectory_order",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "pseudotime",
+          "rank",
+          "ordering"
+        ],
+        "inputs": [
+          {
+            "name": "pseudotime",
+            "label": "pseudotime",
+            "help": "Continuous family from a trajectory fit or a scored path. Select its exact key."
+          },
+          {
+            "name": "weights",
+            "label": "weights",
+            "help": "Optional matched lineage weight family. Use the same key as pseudotime. Omit for unit weights."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "type": "string",
+            "help": "Exact lineage or path score key. Choose it from the reviewed route."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "order",
+            "description": "One row per selected cell in the original cell order, with native time, weight, assignment, one-based and zero-based ranks, relative rank and tie size."
+          },
+          {
+            "name": "pseudotime",
+            "description": "Assigned native values. Missing for unassigned cells."
+          },
+          {
+            "name": "membership",
+            "description": "Use assigned as the contributing compartment and unassigned for the remaining reviewed cells."
+          },
+          {
+            "name": "relative_rank",
+            "description": "Zero to one over assigned cells before comparing routes, missing otherwise."
+          },
+          {
+            "name": "summary",
+            "description": "Counts of assigned and unassigned cells, ties and endpoints."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "inputs": [
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "reference",
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous"
+            ]
+          }
+        },
+        {
+          "name": "weights",
+          "kind": "cell_vector_family",
+          "required": false,
+          "participation": "reference",
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "order",
+          "kind": "obs_table",
+          "entity_kind": "cell",
+          "table_type": "trajectory_order"
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector",
+          "value_kind": "continuous",
+          "axis_source": "session_cells"
+        },
+        {
+          "name": "membership",
+          "kind": "cell_vector",
+          "value_kind": "categorical",
+          "axis_source": "session_cells"
+        },
+        {
+          "name": "relative_rank",
+          "kind": "cell_vector",
+          "value_kind": "continuous",
+          "axis_source": "session_cells"
+        },
+        {
+          "name": "summary",
+          "kind": "obs_table",
+          "entity_kind": "generic",
+          "table_type": "trajectory_order_summary"
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "session_cells",
+          "kind": "session_cell_axis"
+        }
+      ],
+      "promotion_closure": {
+        "order": [
+          "order",
+          "pseudotime",
+          "membership",
+          "relative_rank",
+          "summary"
+        ],
+        "pseudotime": [
+          "order",
+          "pseudotime",
+          "membership",
+          "relative_rank",
+          "summary"
+        ],
+        "membership": [
+          "order",
+          "pseudotime",
+          "membership",
+          "relative_rank",
+          "summary"
+        ],
+        "relative_rank": [
+          "order",
+          "pseudotime",
+          "membership",
+          "relative_rank",
+          "summary"
+        ],
+        "summary": [
+          "order",
+          "pseudotime",
+          "membership",
+          "relative_rank",
+          "summary"
+        ]
+      }
+    },
+    {
       "name": "trajectory_branch_compare",
       "qualified_name": "scwbtrajectory::trajectory_branch_compare",
       "title": "Trajectory Branch Compare",

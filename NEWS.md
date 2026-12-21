@@ -1,5 +1,6 @@
 # scwbTrajectory 0.1.12
 
+- Rank one reviewed lineage or path, preserving unassigned cells and exact tie diagnostics.
 - Extract directional density intervals from retained changepoints and compare two interval results by rank or relative position.
 - Record density scale and fitted axis identity on new directional density families.
 

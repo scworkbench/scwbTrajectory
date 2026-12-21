@@ -35,3 +35,4 @@ scwbtrajectory::trajectory_occupancy	signals.R	-
 scwbtrajectory::cell_vector_family_member	signals.R	key
 scwbtrajectory::trajectory_density_intervals	transitions.R	threshold
 scwbtrajectory::trajectory_transition_compare	transitions.R	axis
+scwbtrajectory::trajectory_order	lineages.R	key

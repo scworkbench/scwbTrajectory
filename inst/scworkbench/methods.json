@@ -1,4 +1,17 @@
 {
+  "scwbtrajectory::trajectory_order": {
+    "purpose": "Order a reviewed lineage or path while preserving unassigned cells.",
+    "assumptions": "Choose one exact key. Slingshot requires corresponding weights from the same fit.",
+    "algorithm": "Align by full ID. Sort finite times with positive weights by time then UTF-8 bytes of the ID.",
+    "definition": "Rank starts at one. Relative rank is (rank - 1) / max(1, n_assigned - 1). Missing times and zero weights have missing ranks.",
+    "outputs": "Order and summary tables, continuous pseudotime and relative_rank vectors, categorical membership.",
+    "computation": "Sort the assigned subset in memory.",
+    "reproducibility": "Keep the selected cell axis, key, time family and any weight family.",
+    "compatibility": "Use the order table for density intervals and membership for cell selection.",
+    "limitations": "Ordering tied cells is deterministic but adds no evidence of temporal separation.",
+    "references": "R base order with radix sorting.",
+    "capabilities": {"ties": "full_id_byte_order", "axis": "reviewed_cells"}
+  },
   "scwbtrajectory::trajectory_branch_compare": {
     "purpose": "Compare two trajectory branches feature-by-feature using authenticated matrix, pseudotime, and branch-membership inputs.",
     "assumptions": "Two distinct branches with at least two assigned cells each and comparable nonnegative expression.",

@@ -38,6 +38,9 @@ clusters <- wb_prim_cell_vector(setNames(rep(c("A","B","C"), each = 20), cells),
 direct <- run("slingshot", space_2d = "plot", clusters = clusters, start.clus = "A")
 fit <- run("slingshot_fit", fit_space = "latent", clusters = clusters,
            start.clus = "A", model_id_out = "lineage")
+ordered <- run("trajectory_order", session = fit$session,
+  pseudotime = ref(fit, "pseudotime"), weights = ref(fit, "lineage_weights"), key = "L1")
+print(ordered$run$outputs$summary$table)
 kept <- wb_session_promote_current(b, fit$session, outputs = "model")$promoted
 model <- wb_ref_artifact(kept$artifact_id[kept$output == "model"][[1]], "model")
 invisible(wb_session_discard(fit$session))

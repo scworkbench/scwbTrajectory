@@ -1,6 +1,6 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 36 methods at version
+This explicitly activated R operation pack declares 37 methods at version
 0.1.12 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
