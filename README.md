@@ -254,3 +254,11 @@ or `path`. If both are present the selected ordered curves must agree. Supply
 `display_lineage` for curves with multiple keys. Geometry affects endpoint checks
 only. The [path example](inst/examples/paths.R) also shows how to join display
 curves independently from the cell ordering.
+
+## Installed walkthroughs
+
+Use the qualified name with `wb$guide(operation, format = "list")$walkthrough` to locate the installed copy.
+
+- [`scwbtrajectory::slingshot_fit`](inst/scworkbench/guides/slingshot_fit.md)
+- [`scwbtrajectory::trajectory_segment_from_artifacts`](inst/scworkbench/guides/trajectory_segment_from_artifacts.md)
+- [`scwbtrajectory::trajectory_segment_join`](inst/scworkbench/guides/trajectory_segment_join.md)
