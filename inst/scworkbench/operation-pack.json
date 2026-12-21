@@ -177,7 +177,8 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "branch_membership",
@@ -404,13 +405,15 @@
           "required": true,
           "read_mode": "ordered_features",
           "reader_name": "matrix_chunks",
-          "block_size_parameter": "chunk_size"
+          "block_size_parameter": "chunk_size",
+          "matrix_contract": {"layers": "any"}
         },
         {
           "name": "pseudotime",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "branch_membership",
@@ -585,7 +588,8 @@
         {
           "name": "path_scores",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "path_scores"
         },
         {
           "name": "fit_summary",
@@ -1123,7 +1127,8 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "model",
@@ -1136,19 +1141,22 @@
           "name": "lineage_weights",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "lineage_weights", "value_kind": "continuous"}
         },
         {
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         },
         {
           "name": "confidence",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_confidence", "value_kind": "continuous"}
         },
         {
           "name": "path",
@@ -1227,17 +1235,20 @@
         {
           "name": "pseudotime",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "membership",
           "kind": "cell_vector",
-          "value_kind": "categorical"
+          "value_kind": "categorical",
+          "vector_role": "trajectory_membership"
         },
         {
           "name": "confidence",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "trajectory_confidence"
         },
         {
           "name": "segment_manifest",
@@ -1595,7 +1606,8 @@
           "name": "path_scores",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "path_scores", "value_kind": "continuous"}
         },
         {
           "name": "path",
@@ -1708,17 +1720,20 @@
         {
           "name": "pseudotime",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "membership",
           "kind": "cell_vector",
-          "value_kind": "categorical"
+          "value_kind": "categorical",
+          "vector_role": "trajectory_membership"
         },
         {
           "name": "confidence",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "trajectory_confidence"
         },
         {
           "name": "segment_manifest",
@@ -2065,12 +2080,14 @@
         {
           "name": "composite_pseudotime_unit_segment",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "composite_pseudotime_cell_weighted_0_1",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "segment_local_table",
@@ -2087,7 +2104,8 @@
         {
           "name": "composite_membership",
           "kind": "cell_vector",
-          "value_kind": "categorical"
+          "value_kind": "categorical",
+          "vector_role": "trajectory_membership"
         }
       ]
     },
@@ -2520,7 +2538,8 @@
           "required": true,
           "read_mode": "ordered_features",
           "reader_name": "matrix_chunks",
-          "block_size_parameter": "chunk_size"
+          "block_size_parameter": "chunk_size",
+          "matrix_contract": {"layers": "any"}
         },
         {
           "name": "model",
@@ -2735,7 +2754,8 @@
           "required": true,
           "read_mode": "ordered_features",
           "reader_name": "matrix_chunks",
-          "block_size_parameter": "chunk_size"
+          "block_size_parameter": "chunk_size",
+          "matrix_contract": {"layers": "any"}
         },
         {
           "name": "model",
@@ -3327,7 +3347,8 @@
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         },
         {
           "name": "depth",
@@ -3992,7 +4013,8 @@
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         }
       ],
       "self_linked_contained_model_reads": [
@@ -4421,13 +4443,15 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         },
         {
           "name": "depth",
@@ -4903,13 +4927,15 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         }
       ],
       "registry_reads": [
@@ -5213,7 +5239,8 @@
           "name": "clusters",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "clustering", "value_kind": "categorical"}
         }
       ],
       "dimension_policies": [
@@ -5244,7 +5271,8 @@
         {
           "name": "pseudotime",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "curves",
@@ -5482,7 +5510,8 @@
           "name": "clusters",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "clustering", "value_kind": "categorical"}
         }
       ],
       "outputs": [
@@ -5530,12 +5559,14 @@
         {
           "name": "pseudotime",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "lineage_weights",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "lineage_weights"
         }
       ],
       "public_interface": {
@@ -5728,7 +5759,8 @@
         {
           "name": "lineage_weights",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "lineage_weights"
         }
       ],
       "public_interface": {
@@ -6109,7 +6141,8 @@
         {
           "name": "pseudotime",
           "kind": "cell_vector",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "kind": "relation_family",
@@ -6603,7 +6636,8 @@
         {
           "name": "pseudotime",
           "kind": "cell_vector",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "branch_membership",
@@ -7197,19 +7231,22 @@
           "name": "pseudotime",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": true
+          "required": true,
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "membership",
           "kind": "cell_vector",
           "participation": "selected",
-          "required": false
+          "required": false,
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         },
         {
           "name": "selection",
           "kind": "feature_table",
           "participation": "reference",
-          "required": false
+          "required": false,
+          "table_selection": [{"type": "feature_selection_table", "columns": {"feature_id": "character", "rank": "numeric", "selected": "logical"}}]
         }
       ],
       "registry_reads": [
@@ -7403,7 +7440,8 @@
         {
           "name": "path_scores",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "path_scores"
         },
         {
           "name": "fit_summary",
@@ -7633,14 +7671,16 @@
           "name": "pseudotime",
           "kind": "cell_vector",
           "required": true,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         }
       ],
       "outputs": [
         {
           "name": "pseudotime",
           "kind": "cell_vector_family",
-          "value_kind": "continuous"
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
         },
         {
           "name": "adaptation_summary",
@@ -8117,7 +8157,8 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "covariates",
@@ -8141,7 +8182,8 @@
           "name": "membership",
           "kind": "cell_vector",
           "required": false,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         }
       ],
       "outputs": [
@@ -8638,7 +8680,8 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "covariates",
@@ -8662,7 +8705,8 @@
           "name": "membership",
           "kind": "cell_vector",
           "required": false,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         }
       ],
       "outputs": [
@@ -9314,13 +9358,15 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "membership",
           "kind": "cell_vector",
           "required": false,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         },
         {
           "name": "sample_id",
@@ -9673,13 +9719,15 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "membership",
           "kind": "cell_vector",
           "required": false,
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "trajectory_membership", "value_kind": "categorical"}
         },
         {
           "name": "depth",
@@ -9908,7 +9956,8 @@
           "name": "pseudotime",
           "kind": "cell_vector_family",
           "required": true,
-          "participation": "reference"
+          "participation": "reference",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         },
         {
           "name": "group_id",
@@ -9926,7 +9975,8 @@
           "name": "mapping_acceptance",
           "kind": "obs_table",
           "required": true,
-          "participation": "reference"
+          "participation": "reference",
+          "table_selection": [{"type": "reference_map_continuous_acceptance", "columns": {"query_cell_id": "character", "output_key": "character", "accepted": "logical", "acceptance_reason": "character"}}]
         }
       ],
       "outputs": [
