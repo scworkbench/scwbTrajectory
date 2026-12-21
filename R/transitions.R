@@ -183,6 +183,7 @@
     first <- findInterval(a$start0 / x, b$end0_exclusive[rows] / y) + 1L
     last <- findInterval(a$end0_exclusive / x, b$start0[rows] / y, left.open = TRUE)
     counts <- pmax(0L, last - first + 1L)
+    counts[a$direction != d] <- 0L
     data.frame(i = rep(seq_len(nrow(a)), counts),
       j = rows[sequence(counts, from = first)])
   })
@@ -202,12 +203,15 @@
   links$same_direction <- links$left_direction == links$right_direction
   links$overlap <- with(links, pmin(left_end_exclusive, right_end_exclusive) -
     pmax(left_start, right_start))
+  links$overlap[is.na(i) | is.na(j)] <- 0
   common <- merge(left$membership[c("feature_id", "interval_id")],
     right$membership[c("feature_id", "interval_id")], by = "feature_id", sort = FALSE)
   names(common) <- c("feature_id", "left_interval_id", "right_interval_id")
   intersections <- merge(links[c("link_id", "left_interval_id", "right_interval_id")],
     common, by = c("left_interval_id", "right_interval_id"), sort = FALSE)
   links$shared_members <- tabulate(intersections$link_id, nrow(links))
+  links$entering <- ifelse(is.na(j), 0L, links$right_member_count - links$shared_members)
+  links$leaving <- ifelse(is.na(i), 0L, links$left_member_count - links$shared_members)
   list(links = links, intersections = intersections)
 }
 

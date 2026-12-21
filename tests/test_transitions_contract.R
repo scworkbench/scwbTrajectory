@@ -20,11 +20,11 @@ test_transitions_contract <- function() {
     # Left [1,6) crosses two right runs. Right [5,10) also covers
     # left [8,10). Left [12,14) just touches right [14,16).
     up <- if (right) c(1:2, 5:9, 14:15) else c(1:5, 8:9, 12:13)
-    down <- if (right) 11L else integer()
+    down <- if (right) 12L else integer()
     density <- function(slots) c(2 * ((seq_len(n) - 1L) %in% slots), NA, NA)
     family <- wb_prim_cell_vector_family(rep(c("down", "up"), each = n + 2L),
       rep(ids, 2L), c(density(down), density(up)), meta = list(matrix_id = "rna"))
-    ranks <- if (right) c(2L, 11L, 3L, 15L, NA) else c(1L, 5L, 8L, 13L, NA)
+    ranks <- if (right) c(2L, 12L, 3L, 15L, NA) else c(1L, 5L, 8L, 13L, NA)
     features <- wb_prim_feature_table(data.frame(
       feature_id = c("both", "flip", "lost", if (right) "entry" else "exit", "flat"),
       analysed = !is.na(ranks), reason = c(rep("", 4L), "degenerate"),
@@ -51,6 +51,11 @@ test_transitions_contract <- function() {
     a$intervals$table$last_pseudotime[1] == 6/16,
     identical(b$features$table$qualification_reason[3:5],
       c("below_threshold", "qualified", "not_analysed")),
+    all(links$same_direction[links$status=="overlap"]),
+    all(links$overlap[links$status!="overlap"]==0),
+    all(links$shared_members[links$status!="overlap"]==0),
+    sum(links$entering[links$status=="right_only"]) == 2L,
+    sum(links$leaving[links$status=="left_only"]) == 1L,
     s$splits == 1, s$merges == 1, s$retained == 4, s$entries == 1, s$exits == 1,
     s$selected_union == 6, s$qualified_both == 2, s$qualified_union == 5,
     s$shared_in_overlaps == 1, s$direction_changes == 1, s$qualification_changes == 1,

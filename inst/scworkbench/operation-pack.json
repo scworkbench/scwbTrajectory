@@ -10447,7 +10447,7 @@
       "name": "trajectory_transition_compare",
       "qualified_name": "scwbtrajectory::trajectory_transition_compare",
       "title": "Compare trajectory transitions",
-      "description": "Compare selected features and all overlapping directional intervals.",
+      "description": "Compare selected features and overlapping intervals within each direction.",
       "runner": ".run_trajectory_transition_compare",
       "public_interface": {
         "intent": [
@@ -10510,7 +10510,7 @@
           },
           {
             "name": "interval_links",
-            "description": "All positive overlaps, split and merge flags, unmatched intervals."
+            "description": "Same-direction overlaps with shared, entering and leaving counts. Includes splits, merges and unmatched intervals."
           },
           {
             "name": "member_intersections",
