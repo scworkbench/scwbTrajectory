@@ -5,10 +5,10 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
-    identical(actual$package$version, "0.1.11"),
+    identical(actual$package$version, "0.1.12"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "b3311976ed60a2b01afc929e36488d8f9405d31b8a7284dbe199d2387fb82057"))
+      "c3803ee58637c6b0832cfbb49ec2e353c36d887d9107005fe116d08e74162b54"))
   pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
   stopifnot(identical(pseudotime$kind, "cell_vector_family"),
     identical(pseudotime$vector_selection$role, "pseudotime"),
@@ -31,14 +31,14 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   stopifnot(isTRUE(path$start_endpoint$exclusive), isTRUE(path$end_endpoint$exclusive),
     identical(roles("trajectory_single_changepoint_regions")$region_windows$directions,
       c("up", "down")))
-  # Keep the original operation identities and require the eight later additions.
+  # Keep the original operation identities and require the later additions.
   original <- vapply(expected$operations, `[[`, "", "name")
   current <- vapply(actual$operations, `[[`, "", "name")
   added <- c("cell_vector_family_member", "space_path_apply",
     "trajectory_geneset_scores",
     "trajectory_occupancy", "trajectory_preranked_gsea",
     "trajectory_pseudotime_from_cell_vector", "trajectory_signal_intervals",
-    "trajectory_signal_regions")
+    "trajectory_signal_regions", "trajectory_density_intervals", "trajectory_transition_compare")
   stopifnot(!anyDuplicated(current), setequal(current, c(original, added)))
   TRUE
 }

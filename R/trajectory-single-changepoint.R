@@ -510,6 +510,7 @@
     rep(c("all", "up", "down"), each = axis_count),
     rep(effective_cells, 3L), value, value_type = "continuous",
     meta = list(matrix_id = matrix_id,
+      density_scale = density_scale, axis_digest = .transition_digest(cells, axis$pseudotime),
       rank_axis = "analysed pseudotime order over effective_cells_v1"))
 
   alignment <- globals$alignment %||% list()
@@ -626,6 +627,7 @@
     scworkbench::wb_prim_feature_table(feature_table,
       table_type = "trajectory_single_changepoints",
       meta = list(matrix_id = matrix_id, pseudotime_direction = direction,
+        axis_digest = .transition_digest(cells, axis$pseudotime),
         n_cells = n, smooth_window = smooth_window, width = window_width,
         jump = window_jump, min_size = window_min_size,
         change_threshold = change_threshold, density_scale = density_scale)))

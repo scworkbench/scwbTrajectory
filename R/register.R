@@ -62,6 +62,8 @@ register_operation_pack <- function() {
       `scwbtrajectory::palantir_project` = .run_palantir_project,
       `scwbtrajectory::trajectory_single_changepoint_regions` =
         .run_trajectory_single_changepoint_regions,
+      `scwbtrajectory::trajectory_density_intervals` = .run_trajectory_density_intervals,
+      `scwbtrajectory::trajectory_transition_compare` = .run_trajectory_transition_compare,
       `scwbtrajectory::trajectory_occupancy` = .run_trajectory_occupancy
     )
   )

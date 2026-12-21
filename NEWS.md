@@ -1,3 +1,8 @@
+# scwbTrajectory 0.1.12
+
+- Extract directional density intervals from retained changepoints and compare two interval results by rank or relative position.
+- Record density scale and fitted axis identity on new directional density families.
+
 # scwbTrajectory 0.1.11
 
 - Pass a ranked feature table directly as `selection` to single changepoint

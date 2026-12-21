@@ -601,5 +601,31 @@
     "capabilities": {
       "selection": "exact_single_key"
     }
+  },
+  "scwbtrajectory::trajectory_density_intervals": {
+    "capabilities": {"threshold": "inclusive_directional"},
+    "purpose": "Extract maximal runs from retained changepoint densities.",
+    "assumptions": "Use the same fitted order and cell population.",
+    "algorithm": "Match by full cell ID and scan each direction independently. Keep the first maximum in ties.",
+    "definition": "A feature qualifies when its own direction reaches the threshold at boundary b, the zero-based rank of the first cell after the break.",
+    "outputs": "intervals — Directional runs with endpoint times, peak and member count. features — Selected features with qualification, reason and boundary density. membership — One row per qualified feature and containing interval. summary — Axis size, scale, threshold and counts.",
+    "computation": "In-memory deterministic R table operations.",
+    "reproducibility": "Preserve ordered cell IDs, times, feature IDs and parameters.",
+    "compatibility": "Uses zero-based, half-open rank intervals.",
+    "limitations": "Descriptive thresholding. A qualifying run may have no member features.",
+    "references": "See inst/examples/transitions.R."
+  },
+  "scwbtrajectory::trajectory_transition_compare": {
+    "capabilities": {"overlap": "positive_half_open"},
+    "purpose": "Compare selected features and all overlapping directional intervals.",
+    "assumptions": "Each side must be a complete density interval result and its fitted order.",
+    "algorithm": "Join features by ID. Link every positive overlap including opposite directions, flagging same_direction. Split and merge count all links.",
+    "definition": "Relative bounds and boundaries divide zero-based coordinates by the full assigned N on each side. Adjacent runs have zero overlap.",
+    "outputs": "feature_changes — Union of selected IDs and right minus left shifts. interval_links — All positive overlaps, split and merge flags, unmatched intervals. member_intersections — Shared feature IDs per overlap link. summary — Axis denominators, turnover and unique member totals.",
+    "computation": "In-memory deterministic R table operations.",
+    "reproducibility": "Preserve ordered cell IDs, times, feature IDs and parameters.",
+    "compatibility": "Uses zero-based, half-open rank intervals.",
+    "limitations": "Relative rank does not establish biological alignment. Review direction and endpoint support.",
+    "references": "See inst/examples/transitions.R."
   }
 }

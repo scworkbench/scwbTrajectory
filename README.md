@@ -1,7 +1,7 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 34 methods at version
-0.1.11 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+This explicitly activated R operation pack declares 36 methods at version
+0.1.12 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
@@ -20,7 +20,8 @@ The available methods include the following.
 - `slingshot`, `slingshot_fit`, `slingshot_lineage_weights`,
   `slingshot_project`, `monocle3_fit`, `monocle3_project`, `palantir_fit`,
   `palantir_project`, `cell_vector_family_member`, and
-  `trajectory_single_changepoint_regions`.
+  `trajectory_single_changepoint_regions`, `trajectory_density_intervals`, and
+  `trajectory_transition_compare`. See the [transition guide](inst/scworkbench/guides/trajectory_transitions.md).
 
 The new signal and enrichment operations are described in
 [Trajectory signal and enrichment](inst/scworkbench/TRAJECTORY_SIGNAL_AND_ENRICHMENT.md).

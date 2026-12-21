@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.11"
+    "version": "0.1.12"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -10098,6 +10098,458 @@
           "axis_source": "family",
           "cell_axis": "distinct_input_cells",
           "key_selector_parameter": "key"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_density_intervals",
+      "qualified_name": "scwbtrajectory::trajectory_density_intervals",
+      "title": "Directional density intervals",
+      "description": "Extract maximal runs from retained changepoint densities.",
+      "runner": ".run_trajectory_density_intervals",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "pseudotime"
+        ],
+        "inputs": [
+          {
+            "name": "order",
+            "label": "order",
+            "help": "Reviewed trajectory_order, including assigned ranks and pseudotimes."
+          },
+          {
+            "name": "trend_density",
+            "label": "trend_density",
+            "help": "Complete up and down density members from the changepoint run."
+          },
+          {
+            "name": "feature_single_changepoints",
+            "label": "feature_single_changepoints",
+            "help": "Feature boundaries from the same changepoint run."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "threshold",
+            "type": "dbl",
+            "help": "Inclusive cutoff in stored density units."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "intervals",
+            "description": "Directional runs with endpoint times, peak and member count."
+          },
+          {
+            "name": "features",
+            "description": "Selected features with qualification, reason and boundary density."
+          },
+          {
+            "name": "membership",
+            "description": "One row per qualified feature and containing interval."
+          },
+          {
+            "name": "summary",
+            "description": "Axis size, scale, threshold and counts."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "threshold": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "threshold"
+        ],
+        "additionalProperties": false
+      },
+      "inputs": [
+        {
+          "name": "order",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_order",
+              "columns": {
+                "cell_id": "character",
+                "status": "character",
+                "rank": "numeric",
+                "rank0": "numeric",
+                "pseudotime": "numeric"
+              }
+            }
+          ]
+        },
+        {
+          "name": "trend_density",
+          "kind": "cell_vector_family",
+          "required": true,
+          "participation": "selected",
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous"
+            ]
+          }
+        },
+        {
+          "name": "feature_single_changepoints",
+          "kind": "feature_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_single_changepoints",
+              "columns": {
+                "feature_id": "character",
+                "analysed": "logical",
+                "reason": "character",
+                "boundary_rank": "numeric",
+                "boundary_before_cell_id": "character",
+                "boundary_after_cell_id": "character",
+                "change_point_pseudotime": "numeric",
+                "direction": "character"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "intervals",
+          "kind": "obs_table",
+          "table_type": "trajectory_density_intervals",
+          "entity_kind": "interval"
+        },
+        {
+          "name": "features",
+          "kind": "feature_table",
+          "table_type": "trajectory_density_features",
+          "axis_source": "feature_single_changepoints"
+        },
+        {
+          "name": "membership",
+          "kind": "obs_table",
+          "table_type": "trajectory_density_membership",
+          "entity_kind": "interval_member"
+        },
+        {
+          "name": "summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_density_summary",
+          "entity_kind": "analysis_run"
+        }
+      ]
+    },
+    {
+      "name": "trajectory_transition_compare",
+      "qualified_name": "scwbtrajectory::trajectory_transition_compare",
+      "title": "Compare trajectory transitions",
+      "description": "Compare selected features and all overlapping directional intervals.",
+      "runner": ".run_trajectory_transition_compare",
+      "public_interface": {
+        "intent": [
+          "trajectory",
+          "comparison"
+        ],
+        "inputs": [
+          {
+            "name": "left_order",
+            "label": "left_order",
+            "help": "Left side. Reviewed trajectory_order, including assigned ranks and pseudotimes."
+          },
+          {
+            "name": "left_intervals",
+            "label": "left_intervals",
+            "help": "Left side. Directional runs."
+          },
+          {
+            "name": "left_features",
+            "label": "left_features",
+            "help": "Left side. All selected features and qualification reasons."
+          },
+          {
+            "name": "left_membership",
+            "label": "left_membership",
+            "help": "Left side. Qualified feature memberships."
+          },
+          {
+            "name": "right_order",
+            "label": "right_order",
+            "help": "Right side. Reviewed trajectory_order, including assigned ranks and pseudotimes."
+          },
+          {
+            "name": "right_intervals",
+            "label": "right_intervals",
+            "help": "Right side. Directional runs."
+          },
+          {
+            "name": "right_features",
+            "label": "right_features",
+            "help": "Right side. All selected features and qualification reasons."
+          },
+          {
+            "name": "right_membership",
+            "label": "right_membership",
+            "help": "Right side. Qualified feature memberships."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "axis",
+            "type": "string",
+            "help": "Use rank for identical ordered IDs or relative for different populations."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "feature_changes",
+            "description": "Union of selected IDs and right minus left shifts."
+          },
+          {
+            "name": "interval_links",
+            "description": "All positive overlaps, split and merge flags, unmatched intervals."
+          },
+          {
+            "name": "member_intersections",
+            "description": "Shared feature IDs per overlap link."
+          },
+          {
+            "name": "summary",
+            "description": "Axis denominators, turnover and unique member totals."
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "rank",
+              "relative"
+            ]
+          }
+        },
+        "required": [
+          "axis"
+        ],
+        "additionalProperties": false
+      },
+      "inputs": [
+        {
+          "name": "left_order",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_order",
+              "columns": {
+                "cell_id": "character",
+                "status": "character",
+                "rank": "numeric",
+                "rank0": "numeric",
+                "pseudotime": "numeric"
+              }
+            }
+          ]
+        },
+        {
+          "name": "left_intervals",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_density_intervals",
+              "columns": {
+                "interval_id": "character",
+                "direction": "character",
+                "start0": "numeric",
+                "end0_exclusive": "numeric",
+                "n_cells": "numeric",
+                "member_count": "numeric"
+              }
+            }
+          ]
+        },
+        {
+          "name": "left_features",
+          "kind": "feature_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_density_features",
+              "columns": {
+                "feature_id": "character",
+                "analysed": "logical",
+                "reason": "character",
+                "boundary_rank": "numeric",
+                "boundary_before_cell_id": "character",
+                "boundary_after_cell_id": "character",
+                "change_point_pseudotime": "numeric",
+                "direction": "character",
+                "qualified": "logical",
+                "qualification_reason": "character",
+                "interval_id": "character"
+              }
+            }
+          ]
+        },
+        {
+          "name": "left_membership",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_density_membership",
+              "columns": {
+                "interval_id": "character",
+                "feature_id": "character",
+                "direction": "character",
+                "boundary_rank": "numeric"
+              }
+            }
+          ]
+        },
+        {
+          "name": "right_order",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_order",
+              "columns": {
+                "cell_id": "character",
+                "status": "character",
+                "rank": "numeric",
+                "rank0": "numeric",
+                "pseudotime": "numeric"
+              }
+            }
+          ]
+        },
+        {
+          "name": "right_intervals",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_density_intervals",
+              "columns": {
+                "interval_id": "character",
+                "direction": "character",
+                "start0": "numeric",
+                "end0_exclusive": "numeric",
+                "n_cells": "numeric",
+                "member_count": "numeric"
+              }
+            }
+          ]
+        },
+        {
+          "name": "right_features",
+          "kind": "feature_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_density_features",
+              "columns": {
+                "feature_id": "character",
+                "analysed": "logical",
+                "reason": "character",
+                "boundary_rank": "numeric",
+                "boundary_before_cell_id": "character",
+                "boundary_after_cell_id": "character",
+                "change_point_pseudotime": "numeric",
+                "direction": "character",
+                "qualified": "logical",
+                "qualification_reason": "character",
+                "interval_id": "character"
+              }
+            }
+          ]
+        },
+        {
+          "name": "right_membership",
+          "kind": "obs_table",
+          "required": true,
+          "participation": "reference",
+          "table_selection": [
+            {
+              "type": "trajectory_density_membership",
+              "columns": {
+                "interval_id": "character",
+                "feature_id": "character",
+                "direction": "character",
+                "boundary_rank": "numeric"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "feature_changes",
+          "kind": "obs_table",
+          "table_type": "trajectory_transition_feature_changes",
+          "entity_kind": "feature"
+        },
+        {
+          "name": "interval_links",
+          "kind": "obs_table",
+          "table_type": "trajectory_transition_interval_links",
+          "entity_kind": "interval_link"
+        },
+        {
+          "name": "member_intersections",
+          "kind": "obs_table",
+          "table_type": "trajectory_transition_member_intersections",
+          "entity_kind": "interval_member"
+        },
+        {
+          "name": "summary",
+          "kind": "obs_table",
+          "table_type": "trajectory_transition_summary",
+          "entity_kind": "analysis_run"
         }
       ]
     }
