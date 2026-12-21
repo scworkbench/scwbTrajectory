@@ -8,7 +8,11 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
     identical(actual$package$version, "0.1.11"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "407f9114f7996efa16ab18e48fa04fb1db8bb09614e755d66f402cd6186caae6"))
+      "b3311976ed60a2b01afc929e36488d8f9405d31b8a7284dbe199d2387fb82057"))
+  pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
+  stopifnot(identical(pseudotime$kind, "cell_vector_family"),
+    identical(pseudotime$vector_selection$role, "pseudotime"),
+    identical(pseudotime$vector_selection$value_kind, "continuous"))
   projection <- wb_op_interface("scwbtrajectory::space_path_apply")$inputs$projection_summary$table_contract
   family <- wb_op_interface("scwbtrajectory::cell_vector_family_member")$inputs$family$vector_contract
   stopifnot(identical(projection$type, "peakvi_project_summary"),
