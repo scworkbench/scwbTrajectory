@@ -32,13 +32,17 @@ fit$pseudotime$keys()
 
 The display may cover more cells than the fit. Projection matches the
 fitted cells by ID. Choose the reviewed lineage from the printed keys.
-The example uses the first key. Passing the same fit to both ordering
+This example requires a single lineage. With multiple lineages, review
+the projected curves and set `key` to the exact approved lineage instead
+of running the single-lineage check. Passing the same fit to both ordering
 inputs selects its pseudotime and lineage weights by role. Repeat
 `cell_ids` so cells excluded from fitting stay out of the order table.
 
 ```r
 projection <- op$slingshot_project(model = fit$model, plot_space = "plot")
-key <- fit$pseudotime$keys()[1L]
+keys <- fit$pseudotime$keys()
+stopifnot(length(keys) == 1L)
+key <- keys[[1L]]
 ordered <- op$trajectory_order(
   pseudotime = fit, weights = fit, key = key, cell_ids = reviewed_ids
 )
@@ -62,7 +66,7 @@ saved <- wb$keep(fit, group = group, curves = projection$curves,
   order = ordered$order, time = ordered$pseudotime,
   membership = ordered$membership, rank = ordered$relative_rank,
   summary = ordered$summary)
-keys <- wb$keys(saved)
+saved_keys <- wb$keys(saved)
 wb$close()
 ```
 
