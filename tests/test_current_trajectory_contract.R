@@ -8,7 +8,7 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
     identical(actual$package$version, "0.1.12"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "b3d8790c77f8df18e7a8706fb2664f783517fd55eb44edaa046c415d3487752b"))
+      "d153e2785eaab8536bf7b0ae9ef78d3f0c4248e31d1f2cec0a3f89d8b3470860"))
   pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
   stopifnot(identical(pseudotime$kind, "cell_vector_family"),
     identical(pseudotime$vector_selection$role, "pseudotime"),
@@ -38,7 +38,7 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   # Keep the original operation identities and require the later additions.
   original <- vapply(expected$operations, `[[`, "", "name")
   current <- vapply(actual$operations, `[[`, "", "name")
-  added <- c("slingshot_lineages", "trajectory_order", "cell_vector_family_member", "space_path_apply",
+  added <- c("slingshot_adopt", "slingshot_lineages", "trajectory_order", "cell_vector_family_member", "space_path_apply",
     "trajectory_geneset_scores",
     "trajectory_occupancy", "trajectory_preranked_gsea",
     "trajectory_pseudotime_from_cell_vector", "trajectory_signal_intervals",

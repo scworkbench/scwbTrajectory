@@ -1,1 +1,3 @@
 export(register_operation_pack)
+export(wb_list_trajectory_models)
+export(wb_trajectory_lineage_weights)

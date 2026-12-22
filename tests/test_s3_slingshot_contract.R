@@ -143,7 +143,7 @@ test_trajectory_s3_exact_name_ownership_contract <- function() {
     "before <- wb_list_ops()",
     "stopifnot(all(!names %in% before),",
     "  all(!paste0('scwbtrajectory::', names) %in% before),",
-    "  sum(before == 'slingshot_adopt') == 1L)",
+    "  sum(before == 'slingshot_adopt') == 0L)",
     "manifest <- system.file('scworkbench', 'operation-pack.json',",
     "  package = 'scwbTrajectory')",
     "wb_operation_pack_activate(manifest, lib.loc = .libPaths())",
@@ -156,8 +156,8 @@ test_trajectory_s3_exact_name_ownership_contract <- function() {
     "stopifnot(all(!names %in% after),",
     "  all(vapply(paste0('scwbtrajectory::', names), function(x)",
     "    sum(after == x) == 1L, logical(1))),",
-    "  sum(after == 'slingshot_adopt') == 1L)",
-    "cat('RESULT S3 four pack names once; core adoption once\\n')"
+    "  sum(after == 'scwbtrajectory::slingshot_adopt') == 1L)",
+    "cat('RESULT S3 four pack names once; pack adoption once\\n')"
   ), script)
   status <- system2(file.path(R.home("bin"), "Rscript"),
     args = shQuote(script), stdout = log, stderr = log)
@@ -165,7 +165,7 @@ test_trajectory_s3_exact_name_ownership_contract <- function() {
     stop(paste(readLines(log, warn = FALSE), collapse = "\n"),
       call. = FALSE)
   stopifnot(any(readLines(log, warn = FALSE) ==
-    "RESULT S3 four pack names once; core adoption once"))
+    "RESULT S3 four pack names once; pack adoption once"))
   TRUE
 }
 
@@ -297,6 +297,6 @@ test_trajectory_s3_pack_free_retained_inspection_contract <- function() {
     identical(scworkbench::wb_art_load(x$bundle, model_id,
       expected_kind = "model_ref")$engine, "slingshot"),
     is.list(scworkbench::wb_prov_bundle_dag(x$bundle)),
-    "slingshot_adopt" %in% scworkbench::wb_list_ops())
+    !any(c("slingshot_adopt","scwbtrajectory::slingshot_adopt") %in% scworkbench::wb_list_ops()))
   TRUE
 }

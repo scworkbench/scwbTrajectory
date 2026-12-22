@@ -63,8 +63,7 @@ S2 model extractor accepts authenticated `SlingshotDataSet`, Slingshot-fitted
 `SingleCellExperiment`, or `cell_data_set` models. `slingshot_fit` therefore feeds
 `trajectory_smooth` directly; `slingshot_project` emits display curves and is
 optional for plotting. Exact fitted cell order is checked before extracting
-pseudotime. The pack provides `scwbtrajectory::slingshot_adopt` alongside
-the legacy core adopter.
+pseudotime. The pack provides `scwbtrajectory::slingshot_adopt` through the generic intake interface. The pack also owns `wb_list_trajectory_models()` and `wb_trajectory_lineage_weights()`.
 
 On staged or reopened Slingshot models, `model$metadata()` returns the
 character `trajectory_fit_id` and integer `n_lineages`. Pack adoption also

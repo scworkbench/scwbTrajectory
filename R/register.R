@@ -68,6 +68,20 @@ register_operation_pack <- function() {
       `scwbtrajectory::trajectory_density_intervals` = .run_trajectory_density_intervals,
       `scwbtrajectory::trajectory_transition_compare` = .run_trajectory_transition_compare,
       `scwbtrajectory::trajectory_occupancy` = .run_trajectory_occupancy
+    ),
+    plot_notes = list(
+      pseudotime_smooth_panel = list(
+        title = "Pseudotime Smooth Panel",
+        description = "Show per-feature smoothed expression curves along trajectory pseudotime.",
+        use_when = c("plot gene dynamics along trajectory", "inspect trajectory_smooth outputs"),
+        compatible_refs = c("trajectory_smooth obs_table")
+      ),
+      pseudotime_signature_line = list(
+        title = "Pseudotime Signature Line",
+        description = "Show feature-set or signal curves along trajectory pseudotime.",
+        use_when = c("plot gene-set dynamics", "plot UCell/module score dynamics", "plot driver-gene curves"),
+        compatible_refs = c("trajectory_signature_smooth", "trajectory_geneset_dynamics_curve", "trajectory_signal_dynamics_curve")
+      )
     )
   )
 }
