@@ -4,6 +4,68 @@ Trajectory lineage labels are scoped to one trajectory fit. A label such as
 `L1` is not globally meaningful and must not be used to combine artifacts from
 different fits.
 
+## Fit the reviewed cells with scwbClient
+
+Start with a character vector `reviewed_ids` of approved cell IDs after
+exclusions. This example uses a bundle at `path`, cluster labels in the
+metadata column `group`, a reviewed starting cluster `A`, fitting coordinates
+in `latent` and a two-dimensional display in `plot`. Use `cell_ids` for the
+vector of barcodes. Reserve `cell_set` for one registered set name.
+
+```r
+wb <- scwbClient::scwb_open(path, packs = "scwbTrajectory")
+op <- wb$ops$scwbtrajectory
+group <- wb$ops$core$metadata_cell_vector(
+  source_column = "group", vector_name = "condition",
+  value_type = "categorical"
+)$vector
+fit <- op$slingshot_fit(
+  fit_space = "latent", clusters = group, start.clus = "A",
+  model_id_out = "lineage", cell_ids = reviewed_ids
+)
+stopifnot(setequal(fit$lineage_weights$cells(), reviewed_ids),
+          all(fit$pseudotime$cells() %in% reviewed_ids))
+fit$pseudotime$keys()
+```
+
+## Project the fitted curves and order one lineage
+
+The display may cover more cells than the fit. Projection matches the
+fitted cells by ID. Choose the reviewed lineage from the printed keys.
+The example uses the first key. Passing the same fit to both ordering
+inputs selects its pseudotime and lineage weights by role. Repeat
+`cell_ids` so cells excluded from fitting stay out of the order table.
+
+```r
+projection <- op$slingshot_project(model = fit$model, plot_space = "plot")
+key <- fit$pseudotime$keys()[1L]
+ordered <- op$trajectory_order(
+  pseudotime = fit, weights = fit, key = key, cell_ids = reviewed_ids
+)
+stopifnot(setequal(ordered$order$data()$cell_id, reviewed_ids))
+projection$curves$data()
+ordered$summary$data()
+```
+
+No intermediate `keep()` is needed. To save all these results, review the
+plan and publish once before closing. The three fit outputs form one
+retention group, and the five ordering outputs form another. Request the
+projected curves separately. Saving ends the staging session, so use the
+returned references after publication and save their keys for reopening.
+
+```r
+wb$plan_keep(fit, group = group, curves = projection$curves,
+  order = ordered$order, time = ordered$pseudotime,
+  membership = ordered$membership, rank = ordered$relative_rank,
+  summary = ordered$summary)
+saved <- wb$keep(fit, group = group, curves = projection$curves,
+  order = ordered$order, time = ordered$pseudotime,
+  membership = ordered$membership, rank = ordered$relative_rank,
+  summary = ordered$summary)
+keys <- wb$keys(saved)
+wb$close()
+```
+
 ## Fit Identity
 
 Trajectory-producing ops should record a `trajectory_fit_id` on run params and

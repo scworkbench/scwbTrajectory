@@ -7,6 +7,23 @@ with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 qualified source; method counts and package versions alone do not establish
 replay or numerical equivalence.
 
+For `trajectory_order`, choose a fitted pseudotime family or the progress
+key of a scored path. Slingshot also needs lineage weights from the same
+fit with the same key. Discovery checks the role of each family. Review
+the key separately because path scores also include distances and indices.
+
+The ordered `pseudotime` output preserves native time for assigned cells.
+`relative_rank` breaks ties by cell ID. The `membership` output records
+assignment status on the full axis. Filter for `assigned` explicitly before
+using it to select cells, since `unassigned` is also a nonempty label.
+
+Trajectory statistics accept numeric matrix layers. Choose the scale for
+the analysis. Signals, covariates and sequencing depth use continuous
+values. Check that the chosen depth measures sequencing depth for the
+intended cells. Signal regions, intervals and preranked GSEA treat both
+numeric and categorical sample IDs as labels. Occupancy requires
+categorical group and sample IDs.
+
 The available methods include the following.
 
 - `trajectory_branch_compare`, `trajectory_route_smooth`, `space_path_score`,

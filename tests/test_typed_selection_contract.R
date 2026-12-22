@@ -46,3 +46,53 @@ test_typed_selection_contract <- function() {
   reject(extract(family, "B"), "continuous")
   TRUE
 }
+
+test_trajectory_discovery_contract <- function() {
+  x <- trajectory_fixture()
+  on.exit(trajectory_close(x), add = TRUE)
+  interface <- function(name) wb_op_interface(paste0("scwbtrajectory::trajectory_", name))
+  order <- interface("order")
+  stopifnot(identical(order$inputs$pseudotime$vector_selection$role, "pseudotime"),
+    identical(order$inputs$weights$vector_selection$role, "lineage_weights"))
+  for (name in c("branch_compare", "signature_smooth", "geneset_dynamics",
+      "geneset_dynamics_explicit", "single_changepoint_regions", "preranked_gsea",
+      "geneset_scores"))
+    stopifnot(identical(interface(name)$inputs$matrix$matrix_contract$layers, "any"))
+
+  check_values <- function(name, slots, expected) {
+    inputs <- interface(name)$inputs
+    for (slot in slots) {
+      contract <- inputs[[slot]]$vector_contract
+      stopifnot(identical(contract$role, "any"),
+        identical(unlist(contract$value_kinds, use.names = FALSE), expected))
+    }
+  }
+  for (name in c("geneset_dynamics", "geneset_dynamics_explicit", "geneset_scores"))
+    check_values(name, "depth", "continuous")
+  for (name in c("vector_smooth", "signal_dynamics", "signal_dynamics_explicit",
+      "signal_intervals", "signal_regions"))
+    check_values(name, "signal", "continuous")
+  for (name in c("signal_intervals", "signal_regions", "preranked_gsea")) {
+    check_values(name, c("depth", "covariates"), "continuous")
+    check_values(name, "sample_id", c("categorical", "continuous"))
+  }
+  check_values("occupancy", c("group_id", "sample_id"), "categorical")
+
+  scored <- trajectory_execute_one(x, "space_path_score")
+  on.exit(wb_session_discard(scored$session), add = TRUE, after = FALSE)
+  path <- wb_ref_run(scored$run$run_id, "path_scores")
+  check <- function(result, op, slot, ...) wb_client_compatibility(x$bundle,
+    paste0("scwbtrajectory::trajectory_", op), slot, list(...), result$session)
+  stopifnot(identical(check(scored, "order", "pseudotime", path = path)$selected, "path"),
+    identical(check(scored, "order", "weights", path = path)$status, "incompatible"))
+  ordered <- wb_session_run_op(scored$session, x$bundle, "scwbtrajectory::trajectory_order",
+    inputs = list(pseudotime = path, key = "p_progress"))
+  ref <- function(name) wb_ref_run(ordered$run$run_id, name)
+  # A tie-broken rank is not native time. Assignment status also contains
+  # nonempty unassigned labels, which membership readers would include.
+  stopifnot(identical(check(ordered, "pseudotime_from_cell_vector", "pseudotime",
+      time = ref("pseudotime"), rank = ref("relative_rank"))$selected, "time"),
+    identical(check(ordered, "signal_regions", "membership",
+      status = ref("membership"))$status, "incompatible"))
+  TRUE
+}
