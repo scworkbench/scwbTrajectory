@@ -6714,6 +6714,112 @@
       "runner": ".run_slingshot_adopt",
       "title": "Adopt Slingshot fit",
       "description": "Convert a captured Seurat SlingshotDataSet into a retained fit and its lineage families without refitting.",
+      "public_interface": {
+        "intent": [
+          "slingshot",
+          "adoption",
+          "provenance",
+          "trajectory"
+        ],
+        "inputs": [
+          {
+            "name": "source",
+            "label": "Fitted space",
+            "help": "Complete two-dimensional reduction in the ordered cell axis of the external fit."
+          },
+          {
+            "name": "prepared",
+            "label": "Prepared fit",
+            "help": "Use the candidate issued by the external adoption planner for a verified Seurat capture."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dims",
+            "type": "list",
+            "help": "The ordered dimensions 1 and 2 of the matched reduction."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "model",
+            "description": "Retained external Slingshot model with the verified source and ordered fitted axis."
+          },
+          {
+            "name": "pseudotime",
+            "description": "Lineage-specific pseudotimes for cells with an assigned value."
+          },
+          {
+            "name": "lineage_weights",
+            "description": "Membership weights between zero and one keyed by lineage and cell."
+          },
+          {
+            "name": "curves",
+            "description": "Ordered points along each curve on the matched two-dimensional reduction."
+          },
+          {
+            "name": "adoption_summary",
+            "description": "One row identifying the source, fitted model and coordinate checks.",
+            "columns": [
+              {
+                "name": "source_id",
+                "type": "character",
+                "description": "Registered capture identifier."
+              },
+              {
+                "name": "source_sha256",
+                "type": "character",
+                "description": "SHA-256 of the entire captured source."
+              },
+              {
+                "name": "source_object_sha256",
+                "type": "character",
+                "description": "SHA-256 of the serialized native fit."
+              },
+              {
+                "name": "trajectory_fit_id",
+                "type": "character",
+                "description": "Identifier shared by the adopted trajectory outputs."
+              },
+              {
+                "name": "fit_space_id",
+                "type": "character",
+                "description": "Reduction matched to the native fit."
+              },
+              {
+                "name": "n_cells",
+                "type": "integer",
+                "description": "Number of fitted cells."
+              },
+              {
+                "name": "n_lineages",
+                "type": "integer",
+                "description": "Number of native Slingshot lineages."
+              },
+              {
+                "name": "coordinate_match_required",
+                "type": "logical",
+                "description": "Whether coordinate agreement was required."
+              },
+              {
+                "name": "coordinate_match_max_abs_difference",
+                "type": "double",
+                "description": "Largest absolute coordinate difference across all cells and dimensions."
+              },
+              {
+                "name": "upstream_execution",
+                "type": "character",
+                "description": "Origin of the fit, recorded as external."
+              },
+              {
+                "name": "scworkbench_refit_performed",
+                "type": "logical",
+                "description": "False for adoption without refitting."
+              }
+            ]
+          }
+        ]
+      },
       "inputs": [
         {
           "name": "source",
