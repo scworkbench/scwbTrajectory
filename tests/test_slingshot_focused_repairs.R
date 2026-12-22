@@ -92,19 +92,20 @@ test_slingshot_focused_public_lifecycle <- function() {
     rejected <- try(fit(invalid, "root"), silent = TRUE)
     stopifnot(inherits(rejected, "try-error"), identical(trajectory_s3_state(b), before))
   }
+  # Release the single writer before staging the next independent fit.
+  equivalent <- fit("equivalent_fit", "root", c("left", "right"), c("c1", "c2"))
+  wb_session_discard(equivalent$session)
   a <- fit("endpoint_fit", "root", c("left", "right"), c("c1", "c2"))
   fitted_a <- x$cells[!x$cells %in% c("c1", "c2")]
-  stopifnot(identical(a$run$outputs$model$cells, fitted_a),
+  stopifnot(identical(a$run$outputs$model$fitted_cell_ids, fitted_a),
     identical(a$run$outputs$model$model_space_id, "endpoint_fit"),
     identical(a$run$params$model_id_out, "endpoint_fit"))
-  equivalent <- fit("equivalent_fit", "root", c("left", "right"), c("c1", "c2"))
   stopifnot(!identical(equivalent$run$outputs$model$model_space_id,
       a$run$outputs$model$model_space_id),
     identical(equivalent$run$outputs$model$trajectory_fit_id,
       a$run$outputs$model$trajectory_fit_id),
     identical(equivalent$run$outputs$pseudotime, a$run$outputs$pseudotime),
     identical(equivalent$run$outputs$lineage_weights, a$run$outputs$lineage_weights))
-  wb_session_discard(equivalent$session)
   direct_a <- slingshot_repair_direct(x, fitted_a, "root", c("left", "right"))
   slingshot_repair_check_family(a$run$outputs$pseudotime,
     slingshot::slingPseudotime(direct_a), fitted_a)
@@ -126,7 +127,7 @@ test_slingshot_focused_public_lifecycle <- function() {
     "raw", n = file.info(file.path(first$model_tree_root, first$model_primary_path))$size)
   wb_session_discard(smooth$session)
   z <- fit("root_only_fit", "left")
-  stopifnot(identical(z$run$outputs$model$cells, x$cells),
+  stopifnot(identical(z$run$outputs$model$fitted_cell_ids, x$cells),
     !identical(z$run$outputs$model$model_space_id, first$model_space_id),
     !identical(z$run$outputs$model$trajectory_fit_id, a$run$outputs$model$trajectory_fit_id))
   pz <- wb_session_promote_current(b, z$session, outputs = names(z$run$outputs))

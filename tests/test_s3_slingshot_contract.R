@@ -176,6 +176,7 @@ test_trajectory_s3_scientific_axes_and_values_contract <- function() {
       space_2d = "plot", clusters = x$cluster,
       start.clus = "root", end.clus = c("left", "right"),
       min_cells = 1L))
+  scworkbench::wb_session_discard(legacy$session)
   fit <- trajectory_s3_fit(x, list(exclude_cells = x$cells[1:5]))
   stopifnot(identical(sort(names(legacy$run$outputs)),
     c("curves", "pseudotime")),
@@ -183,7 +184,7 @@ test_trajectory_s3_scientific_axes_and_values_contract <- function() {
       c("lineage_weights", "model", "pseudotime")))
   fit_cells <- x$cells[-(1:5)]
   model <- fit$run$outputs$model
-  stopifnot(identical(as.character(model$cells), fit_cells))
+  stopifnot(identical(model$fitted_cell_ids, fit_cells))
   for (name in c("pseudotime", "lineage_weights")) {
     family <- fit$run$outputs[[name]]
     stopifnot(identical(family$kind, "cell_vector_family"),
@@ -204,7 +205,6 @@ test_trajectory_s3_scientific_axes_and_values_contract <- function() {
   stopifnot(identical(curves$kind, "path_2d_family"),
     identical(unique(curves$key), c("L1", "L2")),
     all(is.finite(curves$x)), all(is.finite(curves$y)))
-  scworkbench::wb_session_discard(legacy$session)
   scworkbench::wb_session_discard(fit$session)
   TRUE
 }
