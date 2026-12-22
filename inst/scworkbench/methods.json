@@ -1,4 +1,17 @@
 {
+  "scwbtrajectory::slingshot_lineages": {
+    "purpose": "Recover ordered cluster paths from an authenticated Slingshot fit.",
+    "assumptions": "Use the original fitted model with its bound space and fitted cell axis.",
+    "algorithm": "Read slingLineages and preserve each cluster sequence in native lineage order.",
+    "definition": "Lineage i has key Li. Position 1 is the start and the last position is the terminal cluster.",
+    "outputs": "lineages contains lineage, position and cluster.",
+    "computation": "One model read and one row per cluster occurrence.",
+    "reproducibility": "Preserve the exact model and its source space. No sorting by pseudotime or refitting occurs.",
+    "compatibility": "Use the reviewed key with pseudotime and lineage weights from this fit in trajectory_order.",
+    "limitations": "A path reports cluster topology. It does not assign individual cells or select a preferred branch.",
+    "references": "slingshot::slingLineages",
+    "capabilities": {"source": "native_lineages", "position": "one_based"}
+  },
   "scwbtrajectory::trajectory_order": {
     "purpose": "Order a reviewed lineage or path while preserving unassigned cells.",
     "assumptions": "Choose one exact key. Slingshot requires corresponding weights from the same fit.",

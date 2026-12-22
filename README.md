@@ -1,6 +1,6 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 37 methods at version
+This explicitly activated R operation pack declares 38 methods at version
 0.1.12 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
@@ -34,7 +34,7 @@ The available methods include the following.
   `trajectory_geneset_dynamics`, `trajectory_vector_smooth`,
   `trajectory_signal_dynamics`, `trajectory_geneset_dynamics_explicit`, and
   `trajectory_signal_dynamics_explicit`;
-- `slingshot`, `slingshot_fit`, `slingshot_lineage_weights`,
+- `slingshot`, `slingshot_fit`, `slingshot_lineages`, `slingshot_lineage_weights`,
   `slingshot_project`, `monocle3_fit`, `monocle3_project`, `palantir_fit`,
   `palantir_project`, `cell_vector_family_member`, and
   `trajectory_single_changepoint_regions`, `trajectory_density_intervals`, and
@@ -64,6 +64,12 @@ S2 model extractor accepts authenticated `SlingshotDataSet`, Slingshot-fitted
 `trajectory_smooth` directly; `slingshot_project` emits display curves and is
 optional for plotting. Exact fitted cell order is checked before extracting
 pseudotime. `slingshot_adopt` remains core-owned.
+
+Use `slingshot_lineages(model = fit$model)` to read the ordered cluster
+paths from a fitted model. The `lineages` observation table links each
+one-based position and exact cluster identifier to the same lineage key
+as the pseudotime and weight families. Inspect the paths before choosing
+a branch for `trajectory_order`. See the [worked example](inst/examples/native_lineages.R).
 
 `slingshot_fit` requires `model_id_out`, a distinct operational identifier for
 each independent fit (for example `endpoint_fit` and `root_only_fit`). The

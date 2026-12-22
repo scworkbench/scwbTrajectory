@@ -18,6 +18,7 @@ scwbtrajectory::trajectory_geneset_dynamics_explicit	signals.R	-
 scwbtrajectory::trajectory_signal_dynamics_explicit	signals.R	-
 scwbtrajectory::slingshot	lineages.R	-
 scwbtrajectory::slingshot_fit	lineages.R	-
+scwbtrajectory::slingshot_lineages	native_lineages.R	-
 scwbtrajectory::slingshot_lineage_weights	lineages.R	-
 scwbtrajectory::slingshot_project	lineages.R	-
 scwbtrajectory::monocle3_fit	models.R	root_cells

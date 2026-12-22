@@ -240,3 +240,28 @@
   writers$write_path_2d_family("curves", curves)
   invisible(list(status = "ok"))
 }
+
+.trajectory_slingshot_lineages <- function(model, fit_space_id) {
+  paths <- slingshot::slingLineages(model)
+  .trajectory_assert(length(paths) > 0L && all(lengths(paths) > 0L),
+    "Slingshot model contains missing lineage paths.")
+  # Retain native order. The fit's vector families also use L + column index.
+  rows <- do.call(rbind, lapply(seq_along(paths), function(i) {
+    labels <- as.character(paths[[i]])
+    .trajectory_assert(!anyNA(labels) && all(nzchar(labels)),
+      "Slingshot path contains a missing cluster identifier.")
+    data.frame(lineage = paste0("L", i), position = seq_along(labels),
+      cluster = labels, stringsAsFactors = FALSE)
+  }))
+  scworkbench::wb_prim_obs_table(rows, "slingshot_lineages", "lineage_position",
+    list(engine = "slingshot", trajectory_fit_id = .trajectory_slingshot_fit_id(model),
+      fit_space_id = fit_space_id, n_lineages = length(paths)))
+}
+
+.run_slingshot_lineages <- function(readers, writers, params, context) {
+  verified <- readers$fitted_model()
+  model <- .trajectory_slingshot_read_model(verified)
+  paths <- .trajectory_slingshot_lineages(model, verified$source_space_id)
+  writers$write_terminal_primitive("lineages", paths)
+  invisible(list(status = "ok"))
+}

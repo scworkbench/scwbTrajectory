@@ -26,7 +26,17 @@ fit <- op$slingshot_fit(
 stopifnot(setequal(fit$lineage_weights$cells(), reviewed_ids),
           all(fit$pseudotime$cells() %in% reviewed_ids))
 fit$pseudotime$keys()
+paths <- op$slingshot_lineages(model = fit$model)
+print(paths$lineages$data())
 ```
+
+Read each lineage in increasing `position`. Cluster labels retain their
+original spelling. Shared clusters occur in every relevant path. Sorting
+clusters by median pseudotime can give a different sequence. If matching
+reviewed endpoints, inspect the first and last cluster of each native
+lineage and proceed only when the intended path is unambiguous. Keep
+the `lineages` table with the fit for the next analyst (`wb$keep(fit, paths)`
+after completing downstream calculations).
 
 ## Project the fitted curves and order one lineage
 
