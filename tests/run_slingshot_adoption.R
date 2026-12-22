@@ -1,0 +1,191 @@
+library(scworkbench)
+library(scwbClient)
+source("tests/test_slingshot_focused_repairs.R")
+
+reject <- function(expr, pattern) {
+  error <- tryCatch({force(expr); NULL}, error = conditionMessage)
+  stopifnot(!is.null(error), grepl(pattern, error, ignore.case = TRUE))
+}
+
+fixture <- function() {
+  n <- 120L
+  cells <- paste0("bdev_", seq_len(n))
+  t <- seq(0, 1, length.out = n)
+  coords <- cbind(UMAP_1 = t * 8, UMAP_2 = sin(t * pi))
+  rownames(coords) <- cells
+  groups <- rep(c("early", "middle", "late"), each = n / 3)
+  fit <- function(start, end) slingshot::SlingshotDataSet(
+    slingshot_repair_direct(list(coords = coords, groups = groups, cells = cells),
+      cells, start, end))
+  counts <- rbind(g1 = round(10 * t), g2 = round(10 * (1 - t)))
+  colnames(counts) <- cells
+  obj <- SeuratObject::CreateSeuratObject(counts)
+  obj[["umap"]] <- SeuratObject::CreateDimReducObject(coords, key = "UMAP_", assay = "RNA")
+  obj$cluster <- groups
+  obj@misc$slingshot <- fit("early", "late")
+  other <- fit("late", "early")
+  stopifnot(!identical(slingshot::slingLineages(other),
+    slingshot::slingLineages(obj@misc$slingshot)))
+  list(obj = obj, other = other, target = list(space = "umap", dims = 1:2,
+    values = coords, cell_id = cells))
+}
+
+legacy <- function(b, model, ref) {
+  prepared <- wb_slingshot_adoption_model(b, model, "umap", ref$sha256)
+  wb_op_slingshot_adopt(b, prepared, prepared$cells,
+    wb_ref_entity("external_source", ref$source_id))$outputs
+}
+
+# Unit test the runner with recording writers. This does not exercise SDK
+# activation, grants, publication or replay. Those have their own gate below.
+conversion <- function(x, ref, expected) {
+  plan <- getFromNamespace(".plan_slingshot", "scwbTrajectory")
+  prepare <- getFromNamespace(".prepare_slingshot", "scwbTrajectory")
+  runner <- getFromNamespace(".run_slingshot_adopt", "scwbTrajectory")
+  target <- x$target
+  model <- x$obj@misc$slingshot
+  bad <- target
+  bad$cell_id <- rev(bad$cell_id)
+  bad$values <- bad$values[bad$cell_id, ]
+  reject(prepare(model, bad), "order")
+  reject(prepare(model, within(target, dims <- 2:1)), "dimensions")
+  bad <- target
+  bad$values[1, 1] <- 1e-8
+  stopifnot(identical(prepare(model, bad)$cells, target$cell_id))
+  bad$values[1, 1] <- 1.01e-8
+  reject(prepare(model, bad), "differ")
+  bad$values[1, 1] <- Inf
+  reject(prepare(model, bad), "finite")
+  corrupt <- model
+  corrupt@curves[[1]]$s[1, 1] <- Inf
+  reject(prepare(corrupt, target), "finite")
+  spaces <- list(umap = function() target, wrong = function() bad)
+  stopifnot(length(plan(x$obj, spaces)) == 1L,
+    length(plan(x$obj, list(a = function() target, b = function() target))) == 2L)
+  obj <- x$obj
+  obj@misc$slingshot <- list(first = model, second = x$other)
+  stopifnot(length(plan(obj, spaces)) == 2L)
+  fit <- prepare(model, target)
+  outputs <- new.env(parent = emptyenv())
+  record <- function(name, value) outputs[[name]] <- value
+  tree <- list(primary_path = "model.rds",
+    write_bytes = function(path, bytes) stopifnot(identical(path, "model.rds"),
+      identical(unserialize(bytes), model)),
+    finish = function(value) record("model", value))
+  writers <- list(write_terminal_primitive = record, write_path_2d_family = record,
+    declare_derived_fitted_axis = function(ids) stopifnot(identical(ids, target$cell_id)),
+    open_model_tree = function(name) tree)
+  grant <- list(primary_path = "model.rds", source_id = ref$source_id,
+    source_sha256 = ref$sha256, read_entry = function(path) fit$entries[[path]])
+  run <- function() runner(list(source = function() target, prepared = function() grant),
+    writers, list(dims = 1:2), list(input_ids = list(source = "umap")))
+  run()
+  expected$model$model_obj <- NULL
+  stopifnot(setequal(names(expected), ls(outputs)))
+  for (key in names(expected)) {
+    value <- outputs[[key]]
+    if (key == "model") value <- value[names(expected$model)]
+    if (key == "model") stopifnot(identical(value, unclass(expected$model)))
+    else stopifnot(identical(value, expected[[key]]))
+  }
+  grant$source_sha256 <- NULL
+  reject(run(), "source identity")
+  message("PASS Slingshot conversion and legacy parity")
+}
+
+test <- function() {
+  x <- fixture()
+  path <- tempfile()
+  file <- tempfile(fileext = ".rds")
+  saveRDS(x$obj, file, version = 3)
+  wb_close_bundle(wb_init_bundle(path))
+  on.exit(unlink(c(path, file), recursive = TRUE))
+  wb <- scwb_open(path)
+  report <- wb$import_seurat(file)
+  stopifnot(report$adopted == 0L, !length(report$candidates))
+  wb$close()
+  b <- wb_open_bundle(path)
+  expected <- legacy(b, x$obj@misc$slingshot, report$source_ref)
+  wb_close_bundle(b)
+  conversion(x, report$source_ref, expected)
+  if ("--conversion-only" %in% commandArgs(TRUE)) return(invisible(TRUE))
+  wb <- scwb_open(path)
+  wb$activate("scwbTrajectory")
+  ref <- report$source_ref
+  selection <- wb$plan_adoption(ref)[[1L]]$selection
+  stopifnot(identical(selection$op, "scwbtrajectory::slingshot_adopt"))
+  wb$close()
+
+  # Fit the local positive control before prohibiting further execution.
+  b <- wb_open_bundle(path)
+  clusters <- wb_session_run_op(wb_session_new(), b, "metadata_cell_vector",
+    inputs = list(source_column = "cluster", vector_name = "fit_clusters",
+      value_type = "categorical", min_cells = 1L))
+  pc <- wb_session_promote_current(b, clusters$session, outputs = "vector")
+  wb_session_discard(clusters$session)
+  fit <- wb_session_run_op(wb_session_new(), b, "scwbtrajectory::slingshot_fit",
+    inputs = list(fit_space = "umap",
+      clusters = wb_ref_artifact(pc$promoted$artifact_id[[1L]], "vector"),
+      start.clus = "late", end.clus = "early", model_id_out = "reverse",
+      min_cells = 1L))
+  kept <- wb_session_promote_current(b, fit$session, outputs = "model")$promoted
+  local_id <- kept$artifact_id[kept$output == "model"][[1L]]
+  wb_session_discard(fit$session)
+  before <- nrow(wb_art_list(b))
+  wb_close_bundle(b)
+  trace("slingshot", where = asNamespace("slingshot"),
+    tracer = quote(stop("Unexpected Slingshot refit")), print = FALSE)
+  on.exit(untrace("slingshot", where = asNamespace("slingshot")), add = TRUE)
+  wb <- scwb_open(path)
+  stopifnot(!length(wb$plan_adoption(ref)))
+  wb$activate("scwbTrajectory")
+  reject(wb$adopt(within(ref, sha256 <- strrep("0", 64)), selection), "binding")
+  changed <- x$obj
+  changed@misc$slingshot <- x$other
+  swapped <- tempfile(fileext = ".rds")
+  saveRDS(changed, swapped)
+  on.exit(unlink(swapped), add = TRUE)
+  reject(wb$adopt(ref, selection, swapped), "capture")
+  stale <- selection
+  stale$object_sha256 <- strrep("0", 64)
+  reject(wb$adopt(ref, stale), "selection")
+  stopifnot(length(wb$adoption_receipts()) == 0L)
+  result <- wb$adopt(ref, selection)
+  receipt <- result$receipt
+  stopifnot(result$adopted == 1L, wb$adopt(ref, selection)$status == "existing",
+    receipt$upstream_execution == "external", identical(receipt$refit_performed, FALSE),
+    receipt$verification == "bytes_verified", identical(receipt$source_ref, ref),
+    setequal(names(receipt$outputs), names(expected)))
+  wb$close()
+  wb <- scwb_open(path)
+  wb$activate("scwbTrajectory")
+  stopifnot(identical(wb$adoption_receipts(), list(receipt)),
+    wb$replay_adoption(receipt)$status == "verified",
+    wb$replay_adoption(receipt, swapped)$status == "mismatch")
+  unlink(file)
+  stopifnot(wb$replay_adoption(receipt)$status == "unavailable")
+  wb$close()
+
+  b <- wb_open_bundle(path)
+  stopifnot(nrow(wb_art_list(b)) == before + 5L)
+  actual <- lapply(receipt$outputs, function(out) wb_art_load(b, out$artifact_id))
+  for (key in setdiff(names(expected), "model"))
+    stopifnot(identical(unclass(actual[[key]]), unclass(expected[[key]])))
+  for (key in c("trajectory_fit_id", "source_sha256", "source_object_sha256",
+    "cells", "coordinate_tolerance", "n_lineages"))
+    stopifnot(identical(actual$model[[key]], expected$model[[key]]))
+  paths <- function(id, native) {
+    run <- wb_session_run_op(wb_session_new(), b, "scwbtrajectory::slingshot_lineages",
+      inputs = list(model = wb_ref_artifact(id, "model"), min_cells = 1L))
+    on.exit(wb_session_discard(run$session))
+    out <- run$run$outputs$lineages$table
+    labels <- slingshot::slingLineages(native)[[1L]]
+    stopifnot(identical(out$position, seq_along(labels)),
+      identical(out$cluster, as.character(labels)))
+  }
+  paths(local_id, x$other)
+  paths(receipt$outputs$model$artifact_id, x$obj@misc$slingshot)
+  wb_close_bundle(b)
+  message("PASS Slingshot adoption, replay and both retained lineage readers")
+}
+test()

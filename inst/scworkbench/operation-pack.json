@@ -6709,6 +6709,216 @@
       }
     },
     {
+      "name": "slingshot_adopt",
+      "qualified_name": "scwbtrajectory::slingshot_adopt",
+      "runner": ".run_slingshot_adopt",
+      "title": "Adopt Slingshot fit",
+      "description": "Convert a captured Seurat SlingshotDataSet into a retained fit and its lineage families without refitting.",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "space",
+          "participation": "selected"
+        },
+        {
+          "name": "prepared",
+          "kind": "external_state_candidate",
+          "participation": "reference"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "kind": "model_ref",
+          "contained_model_sibling_closure_policy": {
+            "policy": "staged_contained_model_sibling_closure_v1",
+            "engine": "slingshot",
+            "model_type": "slingshot",
+            "primary_path": "model.rds",
+            "source_space_input": "source",
+            "dimensions_parameter": "dims",
+            "required_sibling_terminals": [
+              "pseudotime",
+              "lineage_weights",
+              "curves",
+              "adoption_summary"
+            ],
+            "file_order": "utf8_path_lexicographic_v1",
+            "maximum_file_count": 8,
+            "maximum_total_bytes": 1073741824
+          },
+          "derived_fitted_axis_policy": {
+            "mode": "source_relative_subset_v1",
+            "source_space_input": "source",
+            "model_output": "model",
+            "required_siblings": [
+              {
+                "name": "pseudotime",
+                "kind": "cell_vector_family",
+                "coverage_policy": "per_key_source_relative_subset_v1"
+              },
+              {
+                "name": "lineage_weights",
+                "kind": "cell_vector_family",
+                "coverage_policy": "per_key_source_relative_subset_v1"
+              }
+            ],
+            "declaration_discipline": "exactly_once_before_cell_indexed_writes",
+            "maximum_selected_cells": 1000000,
+            "maximum_combined_id_bytes": 67108864,
+            "maximum_id_bytes": 1024,
+            "maximum_family_keys": 64
+          }
+        },
+        {
+          "name": "pseudotime",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous",
+          "vector_role": "pseudotime"
+        },
+        {
+          "name": "lineage_weights",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous",
+          "vector_role": "lineage_weights"
+        },
+        {
+          "name": "curves",
+          "kind": "path_2d_family"
+        },
+        {
+          "name": "adoption_summary",
+          "kind": "obs_table",
+          "entity_kind": "trajectory_fit",
+          "table_type": "slingshot_adoption_summary"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "dims": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "dims"
+        ],
+        "additionalProperties": false
+      },
+      "supported_external_state_adoptions": [
+        {
+          "source_type": "Seurat",
+          "planner": ".plan_slingshot",
+          "prepare": ".prepare_slingshot",
+          "state_input": "prepared",
+          "allowed_state_types": [
+            {
+              "engine": "slingshot",
+              "model_type": "slingshot"
+            }
+          ],
+          "allowed_source_byte_states": [
+            "bytes_verified"
+          ],
+          "model_output": "model",
+          "primary_path": "model.rds",
+          "required_closure_outputs": [
+            "pseudotime",
+            "lineage_weights",
+            "curves",
+            "adoption_summary"
+          ],
+          "maximum_file_count": 1,
+          "maximum_total_bytes": 1073741824,
+          "maximum_cell_count": 1000000
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.10,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_model_ref"
+        },
+        {
+          "requirement_id": "slingshot_runtime",
+          "kind": "r_package",
+          "name": "slingshot",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=2.8.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "slingshot"
+        },
+        {
+          "requirement_id": "singlecellexperiment_runtime",
+          "kind": "r_package",
+          "name": "SingleCellExperiment",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.0.0,<3.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "SingleCellExperiment"
+        }
+      ],
+      "dimension_policies": [
+        {
+          "output": "curves",
+          "policy": "data_dependent_family_v1"
+        }
+      ],
+      "promotion_closure": {
+        "model": [
+          "adoption_summary",
+          "curves",
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ],
+        "pseudotime": [
+          "adoption_summary",
+          "curves",
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ],
+        "lineage_weights": [
+          "adoption_summary",
+          "curves",
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ],
+        "curves": [
+          "adoption_summary",
+          "curves",
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ],
+        "adoption_summary": [
+          "adoption_summary",
+          "curves",
+          "lineage_weights",
+          "model",
+          "pseudotime"
+        ]
+      }
+    },
+    {
       "name": "slingshot_lineages",
       "qualified_name": "scwbtrajectory::slingshot_lineages",
       "title": "Native Slingshot lineage paths",

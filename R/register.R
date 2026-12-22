@@ -52,6 +52,7 @@ register_operation_pack <- function() {
         .run_trajectory_preranked_gsea,
       `scwbtrajectory::slingshot` = .run_slingshot,
       `scwbtrajectory::slingshot_fit` = .run_slingshot_fit,
+      `scwbtrajectory::slingshot_adopt` = .run_slingshot_adopt,
       `scwbtrajectory::slingshot_lineages` = .run_slingshot_lineages,
       `scwbtrajectory::slingshot_lineage_weights` =
         .run_slingshot_lineage_weights,

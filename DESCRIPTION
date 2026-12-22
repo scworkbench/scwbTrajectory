@@ -15,5 +15,5 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: digest, jsonlite, methods, scworkbench (>= 0.1.14), RANN, splines, stats, utils
-Suggests: scwbClient, BiocParallel (>= 1.42.0), fgsea (== 1.34.2), DBI, fs, igraph, Matrix, monocle3, rhdf5, S4Vectors, SingleCellExperiment, slingshot
+Suggests: scwbClient, SeuratObject, BiocParallel (>= 1.42.0), fgsea (== 1.34.2), DBI, fs, igraph, Matrix, monocle3, rhdf5, S4Vectors, SingleCellExperiment, slingshot
 RoxygenNote: 7.3.3
