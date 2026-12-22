@@ -331,6 +331,7 @@ test_trajectory_s4_assembled_composite_contract <- function() {
     options(scworkbench.promotion_workspace_publish_hook = NULL)
     trajectory_close(x)
   }, add = TRUE)
+  wb_add_space(b, "subset_plot", x$plot[2:23, , drop = FALSE])
   wb_cell_set_replace(b, "set:start", x$cells[1:4], source = "s4-composite")
   wb_cell_set_replace(b, "set:end", x$cells[21:24], source = "s4-composite")
 
@@ -396,13 +397,64 @@ test_trajectory_s4_assembled_composite_contract <- function() {
   endpoint <- bridge$run$inputs$scientific_arguments$start_endpoint
   stopifnot(identical(endpoint$origin, "registered"),
     identical(endpoint$definition, "set:start"), identical(endpoint$display_space_id, "plot"))
+  check_sets <- function(run, bindings, effective = 4L) {
+    records <- run$inputs$cell_set_resolutions
+    stopifnot(identical(vapply(records, `[[`, "", "binding_path"), bindings),
+      identical(vapply(records, `[[`, "", "entity_id"), c("set:start", "set:end")),
+      all(vapply(records, `[[`, 0L, "source_member_count") == 4L),
+      all(vapply(records, `[[`, 0L, "effective_member_count") == effective))
+  }
+  check_sets(bridge$run, c("start_endpoint", "end_endpoint"))
+  bridge_promotion <- promote_all(bridge)
+  wb_session_discard(bridge$session)
+  replay <- wb_prov_validate_replay(b, bridge_promotion$provenance_snapshot_id,
+    profile = "strict", strict = TRUE)
+  stopifnot(isTRUE(replay$summary$valid), all(replay$per_output$output_match))
+  check_sets(replay$replay_session$runs[[replay$per_run$replay_run_id[[1L]]]],
+    c("start_endpoint", "end_endpoint"))
+  wb_session_discard(replay$replay_session)
+  invoke <- function(inputs) wb_session_run_op(wb_session_new(), b,
+    "scwbtrajectory::trajectory_space_path_segment", inputs = inputs)
+  manual <- bridge$run$inputs$user_inputs
+  manual$segment_id <- "manual_bridge"
+  manual$start_endpoint <- list(x = 0, y = 1)
+  manual$end_endpoint <- list(cells = x$cells[21:24])
+  explicit <- invoke(manual)
+  stopifnot(!length(explicit$run$inputs$cell_set_resolutions),
+    identical(explicit$run$inputs$scientific_arguments$start_endpoint$origin, "manual"),
+    identical(explicit$run$inputs$scientific_arguments$end_endpoint$origin, "manual"))
+  manual_promotion <- promote_all(explicit)
+  wb_session_discard(explicit$session)
+  manual_replay <- wb_prov_validate_replay(b, manual_promotion$provenance_snapshot_id,
+    profile = "strict", strict = TRUE)
+  stopifnot(isTRUE(manual_replay$summary$valid), all(manual_replay$per_output$output_match))
+  wb_session_discard(manual_replay$replay_session)
+  for (side in c("start", "end")) {
+    conflict <- manual
+    conflict[[paste0(side, "_cell_set")]] <- paste0("set:", side)
+    error <- tryCatch(invoke(conflict), error = identity)
+    stopifnot(inherits(error, "error"),
+      grepl("choose exactly one endpoint form", conditionMessage(error), fixed = TRUE))
+  }
+  mapped <- manual
+  mapped$start_endpoint <- list(cell_set = "set:start")
+  mapped$end_endpoint <- NULL
+  mapped$end_cell_set <- "set:end"
+  mixed <- invoke(mapped)
+  check_sets(mixed$run, c("start_endpoint.cell_set", "end_cell_set"))
+  wb_session_discard(mixed$session)
+  mapped$start_endpoint <- NULL
+  mapped$start_cell_set <- "set:start"
+  mapped$display_space_id <- "subset_plot"
+  convenience <- invoke(mapped)
+  check_sets(convenience$run, c("start_cell_set", "end_cell_set"), 3L)
+  wb_session_discard(convenience$session)
   invalid <- bridge$run$inputs$user_inputs
   invalid$start_endpoint <- list(x = 0, y = 1, cells = x$cells[8:9])
   ambiguous <- tryCatch(wb_session_run_op(wb_session_new(), b,
     "scwbtrajectory::trajectory_space_path_segment", inputs = invalid), error = identity)
   stopifnot(inherits(ambiguous, "error"),
     grepl("choose exactly one endpoint form", conditionMessage(ambiguous), fixed = TRUE))
-  bridge_promotion <- promote_all(bridge)
   fitted_3 <- wb_session_run_op(wb_session_new(), b,
     "scwbtrajectory::trajectory_segment_from_artifacts", inputs = list(
       pseudotime = .trajectory_s4_pt(x$cells[17:24],
@@ -445,6 +497,23 @@ test_trajectory_s4_assembled_composite_contract <- function() {
       segment_spec(fitted_3_promotion, "fitted_3", 3L, "L1", "fitted_model",
         "slingshot")), composite_id = "s4_composite",
       composite_key = "s4_composite", min_cells = 1L))
+  # Current core validates the derived axis at dispatch and persists the
+  # invocation and output seals, without the historical transition receipt.
+  operations <- jsonlite::read_json(system.file("scworkbench", "operation-pack.json",
+    package = "scwbTrajectory", mustWork = TRUE))$operations
+  inspect_join <- function(result, name) {
+    path <- getFromNamespace(".wb_pack_call_path", "scworkbench")(
+      result$session$staging_bundle, result$run$run_id)
+    ledger <- jsonlite::read_json(file.path(path, "invocation.json"))
+    stopifnot(identical(ledger$operation, paste0("scwbtrajectory::", name)),
+      setequal(vapply(ledger$outputs, `[[`, "", "name"), names(result$run$outputs)))
+    op <- Filter(function(x) identical(x$name, name), operations)[[1]]
+    op$derived_cell_output_axes
+  }
+  axes <- inspect_join(joined, "trajectory_segment_join")
+  join_promotion <- promote_all(joined)
+  wb_session_discard(joined$session)
+
   path_spec <- function(artifact, id, order, points) list(segment_id = id,
     order = order, source_kind = "space_path_bridge",
     source_engine = "space_path", lineage = "s4_path",
@@ -481,26 +550,12 @@ test_trajectory_s4_assembled_composite_contract <- function() {
     grepl("not a merged fitted model",
       path_joined$run$outputs$curves$meta$caveat, fixed = TRUE))
 
-  # Current core validates the derived axis at dispatch and persists the
-  # invocation and output seals, without the historical transition receipt.
-  operations <- jsonlite::read_json(system.file("scworkbench", "operation-pack.json",
-    package = "scwbTrajectory", mustWork = TRUE))$operations
-  inspect_join <- function(result, name) {
-    path <- getFromNamespace(".wb_pack_call_path", "scworkbench")(
-      result$session$staging_bundle, result$run$run_id)
-    ledger <- jsonlite::read_json(file.path(path, "invocation.json"))
-    stopifnot(identical(ledger$operation, paste0("scwbtrajectory::", name)),
-      setequal(vapply(ledger$outputs, `[[`, "", "name"), names(result$run$outputs)))
-    op <- Filter(function(x) identical(x$name, name), operations)[[1]]
-    op$derived_cell_output_axes
-  }
   segments <- joined$run$inputs$scientific_arguments$segments
   paths <- path_joined$run$inputs$scientific_arguments$paths
   stopifnot(identical(segments$count, 3L), identical(paths$count, 2L),
     identical(segments$items[[2]]$segment_id, "bridge"),
     identical(paths$items[[1]]$segment_id, "display_1"),
     identical(paths$reference_slots[[1]]$field, "path"))
-  axes <- inspect_join(joined, "trajectory_segment_join")
   stopifnot(length(axes) == 1L,
     identical(axes[[1]]$derivation_mode, "declared_ordered_unique_union_v1"),
     length(inspect_join(path_joined, "trajectory_segment_path_join")) == 0L,
@@ -521,7 +576,6 @@ test_trajectory_s4_assembled_composite_contract <- function() {
       "scworkbench")(b)$scientific_state_fingerprint))
   path_join_promotion <- wb_session_promote_current(b, path_joined$session,
     outputs = names(path_joined$run$outputs), created_by = "s4-composite")
-  join_promotion <- promote_all(joined)
   stopifnot(all(path_join_promotion$promoted$status == "ok"),
     all(join_promotion$promoted$status == "ok"))
   artifact_ids <- wb_art_list(b)$artifact_id
