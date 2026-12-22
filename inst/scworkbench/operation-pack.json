@@ -8126,7 +8126,7 @@
           {
             "name": "pseudotime_direction",
             "type": "choice",
-            "help": "Ascending or descending axis."
+            "help": "Order analysed cells by ascending (default) or descending pseudotime. Break ties by ascending cell ID in either direction."
           },
           {
             "name": "membership_compartment",
@@ -8189,14 +8189,9 @@
             "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           },
           {
-            "scientific": {
-              "role": "rank_windows",
-              "scope": "pseudotime",
-              "result": "trend_regions"
-            },
             "name": "region_windows",
             "type": "list",
-            "help": "Objects of region_id, direction, rank_start, rank_end; ranks are half-open [rank_start, rank_end). Omit to analyse the whole axis in both directions."
+            "help": "List of records with region_id, direction (up or down along the chosen pseudotime order) and zero-based half-open ranks [rank_start, rank_end). Each region_id and direction pair must be unique. Require 0 <= rank_start <= rank_end <= the analysed cell count. Omit for the whole axis in both directions. See trend_regions for resolved windows and run_summary for axis settings."
           }
         ],
         "outputs": [
@@ -8213,7 +8208,7 @@
               {"name": "boundary_after_cell_id", "type": "character", "description": "First cell after the fitted changepoint."},
               {"name": "change_point_pseudotime", "type": "double", "description": "Time of the first cell after the breakpoint."},
               {"name": "delta", "type": "double", "description": "Signed expression change across the fitted boundary."},
-              {"name": "direction", "type": "character", "description": "Direction of change along increasing pseudotime."},
+              {"name": "direction", "type": "character", "description": "Direction of change along the chosen pseudotime order."},
               {"name": "density_significant", "type": "logical", "description": "Whether combined density passed at this boundary."},
               {"name": "direction_density_significant", "type": "logical", "description": "Whether the matching directional density passed at this boundary."},
               {"name": "delta_window_first_rank", "type": "integer", "description": "First zero-based rank used to measure change."},
@@ -8228,7 +8223,7 @@
             "description": "Features whose own-direction breakpoint density passes the threshold in a requested rank window.",
             "columns": [
               {"name": "region_id", "type": "character", "description": "Identifier of the requested directional rank window."},
-              {"name": "direction", "type": "character", "description": "Direction of change along increasing pseudotime."},
+              {"name": "direction", "type": "character", "description": "Direction of change along the chosen pseudotime order."},
               {"name": "rank_start", "type": "integer", "description": "First included zero-based rank."},
               {"name": "rank_end", "type": "integer", "description": "Exclusive zero-based end rank."},
               {"name": "rank_count", "type": "integer", "description": "Number of cell ranks in the window."},

@@ -146,6 +146,17 @@ the previous rules apply. Both legacy selectors together request their
 intersection, while omitting both selects all features. Only a typed ranking
 reference carries the original selecting run into the changepoint ancestry.
 
+For a directional region, pass for example
+`region_windows = list(list(region_id = "early", direction = "up", rank_start = 0L, rank_end = 10L))`.
+This covers the first ten analysed cells. Ranks start at zero and exclude the
+end rank. Each pair of region ID and direction must be unique. Omission covers
+the entire analysed axis once for `up` and once for `down`. Both directions
+follow `pseudotime_direction` (ascending by default, optionally descending).
+Ties use ascending cell ID in either order. The retained `trend_regions` rows
+give each resolved interval and its source. `run_summary` records the analysed
+cell count, ordering and rank convention. The supplied windows remain in the
+run's replay inputs.
+
 Run `Rscript tools/test_retained_selection.R` in the full-stack environment
 with scwbClient, scwbRNA and scwbATAC installed. The test reopens the bundle
 between producers and checks the dependency graph. Run

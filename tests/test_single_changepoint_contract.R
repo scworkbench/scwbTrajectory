@@ -54,9 +54,11 @@ cp_run <- function(x, params = list()) {
     modifyList(cp_test$params, params))
   if (is.character(inputs$membership_compartment))
     inputs$membership <- x$compartment
-  outputs <- wb_session_run_op(wb_session_new(), x$bundle,
+  result <- wb_session_run_op(wb_session_new(), x$bundle,
     "scwbtrajectory::trajectory_single_changepoint_regions",
-    inputs = inputs)$run$outputs
+    inputs = inputs)
+  on.exit(wb_session_discard(result$session), add = TRUE)
+  outputs <- result$run$outputs
   stats::setNames(lapply(names(outputs), function(name) {
     terminal <- outputs[[name]]
     if (identical(name, "trend_density"))
@@ -334,6 +336,11 @@ test_trajectory_single_changepoint_rejection_contract <- function() {
   bad <- list(
     # The half-open rank domain is [0, n].
     rank_high = list(region_windows = list(cp_window("b", "up", 0L, 31L))),
+    fractional = list(region_windows = list(cp_window("b", "up", 0.5, 1L))),
+    numeric_string = list(region_windows = list(cp_window("b", "up", "1", 2L))),
+    multi_rank = list(region_windows = list(cp_window("b", "up", 1L, c(3L, 4L)))),
+    filtered_high = list(membership_compartment = "in",
+      region_windows = list(cp_window("b", "up", 0L, 26L))),
     reversed = list(region_windows = list(cp_window("b", "up", 10L, 9L))),
     negative = list(region_windows = list(cp_window("b", "up", -1L, 9L))),
     # An empty array is not representable in the core parameter catalog, so the
@@ -773,5 +780,49 @@ test_trajectory_single_changepoint_region_ids_json_contract <- function() {
     # The published column itself is a single line of JSON for four awkward ids.
     identical(nchar(regions$feature_ids_json[1L]),
       nchar(gsub("\n", "", regions$feature_ids_json[1L], fixed = TRUE))))
+  TRUE
+}
+
+test_trajectory_rank_window_evidence <- function() {
+  x <- cp_fixture()
+  on.exit(trajectory_close(x), add = TRUE)
+  # Use a durable vector so replay can authenticate the same ordered source.
+  source <- .trajectory_adapter_source(x$bundle, x$cells, seq_along(x$cells))
+  for (manual in c(TRUE, FALSE)) {
+    windows <- if (manual) list(cp_window("foo", "down", 3L, 8L))
+    args <- if (manual) list(pseudotime_direction = "descending",
+      region_windows = windows) else list()
+    result <- wb_session_run_op(wb_session_new(), x$bundle,
+      "scwbtrajectory::trajectory_single_changepoint_regions",
+      inputs = c(list(matrix = "RNA",
+        pseudotime = wb_ref_artifact(source$artifact_id, "vector")),
+        cp_test$params, args))
+    run <- result$run
+    regions <- run$outputs$trend_regions$table
+    summary <- run$outputs$run_summary$table
+    expected <- if (manual) windows else list(cp_window("whole_axis", "up", 0L, 30L),
+      cp_window("whole_axis", "down", 0L, 30L))
+    keys <- names(expected[[1L]])
+    stopifnot(is.null(run$inputs$scientific_arguments$region_windows),
+      identical(lapply(seq_len(nrow(regions)), function(i)
+        as.list(regions[i, keys, drop = FALSE])), expected),
+      all(regions$region_source == if (manual) "declared" else "default_whole_axis"),
+      summary$n_cells_analysed == 30L,
+      summary$pseudotime_direction == if (manual) "descending" else "ascending",
+      grepl("half-open [rank_start, rank_end)", summary$rank_convention, fixed = TRUE))
+    publication <- wb_session_promote_current(x$bundle, result$session,
+      outputs = names(run$outputs))
+    wb_session_discard(result$session)
+    snapshot <- publication$provenance_snapshot_id
+    inputs <- wb_prov_run_replay_inputs(x$bundle, run$run_id, snapshot)$inputs
+    stopifnot(all(publication$promoted$status == "ok"),
+      identical(inputs$pseudotime$artifact_id, source$artifact_id),
+      isTRUE(all.equal(inputs$region_windows, windows)))
+    replay <- wb_prov_validate_replay(x$bundle, snapshot, profile = "strict",
+      strict = TRUE)
+    stopifnot(isTRUE(replay$summary$valid), nrow(replay$per_output) == 4L,
+      all(replay$per_output$output_match))
+    wb_session_discard(replay$replay_session)
+  }
   TRUE
 }

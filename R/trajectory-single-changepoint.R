@@ -149,27 +149,34 @@
   fields <- c("region_id", "direction", "rank_start", "rank_end")
   rows <- lapply(seq_along(value), function(i) {
     entry <- value[[i]]
-    .trajectory_cp_assert(is.list(entry) && all(fields %in% names(entry)),
+    .trajectory_cp_assert(is.list(entry) && length(entry) == length(fields) &&
+      all(fields %in% names(entry)),
       paste0("region_windows[", i, "] must declare region_id, direction, ",
         "rank_start and rank_end."))
-    region_id <- as.character(entry$region_id %||% "")[1L]
-    direction <- as.character(entry$direction %||% "")[1L]
-    start <- suppressWarnings(as.integer(entry$rank_start)[1L])
-    end <- suppressWarnings(as.integer(entry$rank_end)[1L])
-    .trajectory_cp_assert(!is.na(region_id) && nzchar(region_id),
-      paste0("region_windows[", i, "] needs a non-empty region_id."))
+    region_id <- entry$region_id
+    direction <- entry$direction
+    start <- entry$rank_start
+    end <- entry$rank_end
+    scalar_string <- function(x) is.character(x) && length(x) == 1L &&
+      !is.na(x) && nzchar(x)
+    scalar_rank <- function(x) is.numeric(x) && length(x) == 1L &&
+      is.finite(x) && x == floor(x)
+    .trajectory_cp_assert(scalar_string(region_id) && scalar_string(direction),
+      paste0("region_windows[", i, "] needs a string region_id and direction."))
+    .trajectory_cp_assert(scalar_rank(start) && scalar_rank(end),
+      paste0("region_windows[", i, "] needs integer ranks."))
     .trajectory_cp_assert(grepl("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", region_id),
       paste0("region_windows[", i, "] region_id must match ",
         "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, got '", region_id, "'."))
     .trajectory_cp_assert(direction %in% c("up", "down"), paste0(
       "region_windows[", i, "] direction must be 'up' or 'down', got '",
       direction, "'."))
-    .trajectory_cp_assert(!is.na(start) && !is.na(end) && start >= 0L &&
+    .trajectory_cp_assert(start >= 0L &&
         end >= start && end <= n, paste0("region_windows[", i,
       "] declares [", start, ", ", end, ") outside the half-open rank ",
       "domain [0, ", n, "]."))
-    list(region_id = region_id, direction = direction, rank_start = start,
-      rank_end = end, region_source = "declared")
+    list(region_id = region_id, direction = direction, rank_start = as.integer(start),
+      rank_end = as.integer(end), region_source = "declared")
   })
   pairs <- paste(vapply(rows, function(row) row$region_id, character(1)),
     vapply(rows, function(row) row$direction, character(1)), sep = "\034")

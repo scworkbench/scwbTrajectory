@@ -8,7 +8,7 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
     identical(actual$package$version, "0.1.12"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "3c73a792d52324fffadb3ce547f2521ab0fb03a48acebdbbe4a4233b074c34c9"))
+      "b3d8790c77f8df18e7a8706fb2664f783517fd55eb44edaa046c415d3487752b"))
   pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
   stopifnot(identical(pseudotime$kind, "cell_vector_family"),
     identical(pseudotime$vector_selection$role, "pseudotime"),
@@ -28,9 +28,13 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
       isTRUE(slot$collection$minimum_items == 2L), isTRUE(slot$collection$maximum_items == 64L))
   }
   path <- roles("trajectory_space_path_segment")
-  stopifnot(isTRUE(path$start_endpoint$exclusive), isTRUE(path$end_endpoint$exclusive),
-    identical(roles("trajectory_single_changepoint_regions")$region_windows$directions,
-      c("up", "down")))
+  stopifnot(isTRUE(path$start_endpoint$exclusive), isTRUE(path$end_endpoint$exclusive))
+  cp <- wb_op_interface("scwbtrajectory::trajectory_single_changepoint_regions")
+  windows <- Filter(function(p) p$name == "region_windows", cp$params)[[1L]]
+  stopifnot(is.null(cp$scientific_arguments$region_windows),
+    identical(unlist(windows$schema$items$properties$direction$enum), c("up", "down")),
+    grepl("zero-based half-open ranks [rank_start, rank_end)", windows$help, fixed = TRUE),
+    grepl("whole axis in both directions", windows$help, fixed = TRUE))
   # Keep the original operation identities and require the later additions.
   original <- vapply(expected$operations, `[[`, "", "name")
   current <- vapply(actual$operations, `[[`, "", "name")
