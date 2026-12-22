@@ -48,6 +48,14 @@ test_slingshot_lineages <- function() {
   stopifnot(identical(again$run$outputs$lineages$table, out$table))
   retained <- wb_session_promote_current(b, again$session, outputs = "lineages")
   wb_session_discard(again$session)
+  # Refit and extract together. Reopening just the model does not exercise
+  # replay of the explicitly restricted cell population.
+  joint <- wb_prov_validate_replay(b, kept$provenance_snapshot_id,
+    profile = "strict", strict = TRUE)
+  stopifnot(isTRUE(joint$summary$valid), all(joint$per_output$output_match))
+  refit <- joint$replay_session$runs[[joint$per_run$replay_run_id[[1L]]]]
+  stopifnot(identical(refit$outputs$model$cells, cells))
+  wb_session_discard(joint$replay_session)
   replay <- wb_prov_validate_replay(b, retained$provenance_snapshot_id, profile = "strict", strict = TRUE)
   if (!isTRUE(replay$summary$valid)) print(replay$per_output)
   stopifnot(isTRUE(replay$summary$valid), all(replay$per_output$output_match))
