@@ -194,6 +194,7 @@
   reference$cells <- fit$cells
   reference$n_lineages <- length(unique(pseudotime$key))
   reference$fit_space_id <- fit_space_id
+  reference$meta <- list(trajectory_fit_id = fit_id, n_lineages = reference$n_lineages)
   tree$finish(reference)
   invisible(list(status = "ok"))
 }

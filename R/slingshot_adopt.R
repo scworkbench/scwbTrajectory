@@ -124,6 +124,10 @@
   fields <- setdiff(names(summary), c("source_id", "n_cells", "upstream_execution",
     "scworkbench_refit_performed"))
   ref[fields] <- as.list(summary[fields])
+  # This digest identifies the native fit under the legacy R serialization
+  # convention. Core separately authenticates the capture and fitted axis.
+  ref$meta <- list(trajectory_fit_id = id, native_fit_sha256 = object,
+    coordinate_tolerance = .slingshot_tolerance, n_lineages = fit$n)
   tree <- writers$open_model_tree("model")
   tree$write_bytes(tree$primary_path, bytes)
   tree$finish(ref)

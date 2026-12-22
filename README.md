@@ -63,7 +63,19 @@ S2 model extractor accepts authenticated `SlingshotDataSet`, Slingshot-fitted
 `SingleCellExperiment`, or `cell_data_set` models. `slingshot_fit` therefore feeds
 `trajectory_smooth` directly; `slingshot_project` emits display curves and is
 optional for plotting. Exact fitted cell order is checked before extracting
-pseudotime. `slingshot_adopt` remains core-owned.
+pseudotime. The pack provides `scwbtrajectory::slingshot_adopt` alongside
+the legacy core adopter.
+
+On staged or reopened Slingshot models, `model$metadata()` returns the
+character `trajectory_fit_id` and integer `n_lineages`. Pack adoption also
+records the double `coordinate_tolerance` and character `native_fit_sha256`.
+The latter corresponds to the legacy `source_object_sha256` computed by
+`digest::digest(fit, algo = "sha256", serialize = TRUE)` on the native
+SlingshotDataSet. Use `model$source_ref()$sha256` for the registered
+source file checksum and `model$cells()` for fitted IDs in order.
+A local fit has no registered capture. Inspect retained artifact provenance
+with `model$certificate()` and use `wb$replay_adoption(receipt)` to check
+the external capture without fitting again.
 
 Use `slingshot_lineages(model = fit$model)` to read the ordered cluster
 paths from a fitted model. The `lineages` observation table links each

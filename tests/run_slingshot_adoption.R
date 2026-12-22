@@ -123,14 +123,25 @@ test <- function() {
       value_type = "categorical", min_cells = 1L))
   pc <- wb_session_promote_current(b, clusters$session, outputs = "vector")
   wb_session_discard(clusters$session)
-  fit <- wb_session_run_op(wb_session_new(), b, "scwbtrajectory::slingshot_fit",
-    inputs = list(fit_space = "umap",
-      clusters = wb_ref_artifact(pc$promoted$artifact_id[[1L]], "vector"),
-      start.clus = "late", end.clus = "early", model_id_out = "reverse",
-      min_cells = 1L))
-  kept <- wb_session_promote_current(b, fit$session, outputs = "model")$promoted
-  local_id <- kept$artifact_id[kept$output == "model"][[1L]]
-  wb_session_discard(fit$session)
+  wb_close_bundle(b)
+  wb <- scwb_open(path)
+  wb$activate("scwbTrajectory")
+  by_id <- function(id) {
+    results <- wb$results()
+    wb$get(results$key[which(results$id == id)])
+  }
+  fit <- wb$ops$scwbtrajectory$slingshot_fit(fit_space = "umap",
+    clusters = by_id(pc$promoted$artifact_id[[1L]]),
+    start.clus = "late", end.clus = "early", model_id_out = "reverse",
+    min_cells = 1L)
+  local_meta <- list(trajectory_fit_id = fit$pseudotime$metadata()$trajectory_fit_id,
+    n_lineages = length(slingshot::slingLineages(x$other)))
+  stopifnot(identical(fit$model$metadata(), local_meta),
+    identical(fit$model$cells(), x$target$cell_id), is.null(fit$model$source_ref()))
+  local <- fit$model$keep()
+  local_id <- local$id
+  wb$close()
+  b <- wb_open_bundle(path)
   before <- nrow(wb_art_list(b))
   wb_close_bundle(b)
   trace("slingshot", where = asNamespace("slingshot"),
@@ -164,6 +175,21 @@ test <- function() {
     wb$replay_adoption(receipt, swapped)$status == "mismatch")
   unlink(file)
   stopifnot(wb$replay_adoption(receipt)$status == "unavailable")
+  local <- wb$get(local$key)
+  adopted <- by_id(receipt$outputs$model$artifact_id)
+  legacy_model <- expected$model
+  adopted_meta <- list(trajectory_fit_id = legacy_model$trajectory_fit_id,
+    native_fit_sha256 = legacy_model$source_object_sha256,
+    coordinate_tolerance = legacy_model$coordinate_tolerance,
+    n_lineages = legacy_model$n_lineages)
+  stopifnot(identical(local$metadata(), local_meta), is.null(local$source_ref()),
+    identical(local$cells(), x$target$cell_id),
+    identical(local$certificate()$subject$id, local_id),
+    identical(adopted$metadata(), adopted_meta),
+    identical(adopted$cells(), legacy_model$cells),
+    identical(adopted$source_ref()$source_id, ref$source_id),
+    identical(adopted$source_ref()$sha256, legacy_model$source_sha256),
+    identical(adopted$certificate()$subject$id, receipt$outputs$model$artifact_id))
   wb$close()
 
   b <- wb_open_bundle(path)
@@ -171,9 +197,9 @@ test <- function() {
   actual <- lapply(receipt$outputs, function(out) wb_art_load(b, out$artifact_id))
   for (key in setdiff(names(expected), "model"))
     stopifnot(identical(unclass(actual[[key]]), unclass(expected[[key]])))
-  for (key in c("trajectory_fit_id", "source_sha256", "source_object_sha256",
-    "cells", "coordinate_tolerance", "n_lineages"))
-    stopifnot(identical(actual$model[[key]], expected$model[[key]]))
+  stopifnot(identical(actual$model$meta, adopted_meta),
+    identical(actual$model$model_source_ref$sha256, legacy_model$source_sha256),
+    identical(actual$model$fitted_cell_ids, legacy_model$cells))
   paths <- function(id, native) {
     run <- wb_session_run_op(wb_session_new(), b, "scwbtrajectory::slingshot_lineages",
       inputs = list(model = wb_ref_artifact(id, "model"), min_cells = 1L))

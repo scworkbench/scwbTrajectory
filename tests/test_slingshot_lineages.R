@@ -20,7 +20,7 @@ test_slingshot_lineages <- function() {
   out <- staged$run$outputs$lineages
   direct <- slingshot_repair_direct(x, cells, "root", c("left", "right"))
   native <- slingshot::slingLineages(direct)
-  stopifnot(length(native) == 2L, identical(fit$run$outputs$model$cells, cells),
+  stopifnot(length(native) == 2L, identical(fit$run$outputs$model$fitted_cell_ids, cells),
     identical(out$meta$trajectory_fit_id, fit$run$outputs$model$trajectory_fit_id),
     identical(unique(out$table$lineage), c("L1","L2")))
   for (i in seq_along(native)) {
@@ -54,7 +54,7 @@ test_slingshot_lineages <- function() {
     profile = "strict", strict = TRUE)
   stopifnot(isTRUE(joint$summary$valid), all(joint$per_output$output_match))
   refit <- joint$replay_session$runs[[joint$per_run$replay_run_id[[1L]]]]
-  stopifnot(identical(refit$outputs$model$cells, cells))
+  stopifnot(identical(refit$outputs$model$fitted_cell_ids, cells))
   wb_session_discard(joint$replay_session)
   replay <- wb_prov_validate_replay(b, retained$provenance_snapshot_id, profile = "strict", strict = TRUE)
   if (!isTRUE(replay$summary$valid)) print(replay$per_output)
