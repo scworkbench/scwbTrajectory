@@ -8533,7 +8533,7 @@
           {
             "name": "checkpoint",
             "type": "bool",
-            "help": "Save and reuse completed feature batches in the trusted local directory set by options(scwbTrajectory.changepoint_checkpoint_dir = path) or SCWB_TRAJECTORY_CHECKPOINT_DIR. Repeat the call to resume."
+            "help": "Save and reuse completed feature batches in the trusted local directory set by options(scwbTrajectory.changepoint_checkpoint_dir = path) or SCWB_TRAJECTORY_CHECKPOINT_DIR. Repeat the call to resume. Without a configured directory, recompute all batches."
           },
           {
             "name": "progress",
@@ -8624,8 +8624,7 @@
               {"name": "degenerate_bkp_policy", "type": "character", "description": "Handling of degenerate breakpoint fits."},
               {"name": "chunk_size", "type": "integer", "description": "Requested size of each feature batch."},
               {"name": "workers", "type": "integer", "description": "Requested maximum Python worker processes per batch."},
-              {"name": "checkpoint", "type": "logical", "description": "Whether local feature batch checkpoints were enabled."},
-              {"name": "n_features_reused", "type": "integer", "description": "Selected feature records reused from validated checkpoints."},
+              {"name": "checkpoint", "type": "logical", "description": "Whether the invocation requested local feature batch checkpoints."},
               {"name": "partition_count", "type": "integer", "description": "Number of processed feature partitions."},
               {"name": "region_window_count", "type": "integer", "description": "Number of directional rank windows."},
               {"name": "rank_convention", "type": "character", "description": "Interpretation of boundary and window ranks."},

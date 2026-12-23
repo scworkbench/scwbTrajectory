@@ -208,15 +208,21 @@ It keys reuse on the matrix ID, ordered cells and times, selection, fit policies
 chunk size, pack and bridge versions, probed runtime and exact selected batch
 values. Changed batches and corrupt files are recomputed. The global pass
 always runs once over all records using the current density settings, threshold
-and region windows. Inspect `run_summary` for `workers`, `checkpoint` and
-`n_features_reused`.
+and region windows. The run summary records requested `workers` and
+`checkpoint` settings. Reuse counts appear only in live progress. Without a
+configured directory the same call recomputes all batches, including during
+replay. A configured directory must be writable.
 
 The directory can also be set via `SCWB_TRAJECTORY_CHECKPOINT_DIR`. The R
 option takes precedence. Configure it again on a new host. Checkpoints contain
 feature identifiers and fitted records. Use trusted storage with atomic renames.
 Checksums detect damage and do not authenticate the writer. Remove the directory
 when finished or after local changes to dependencies without a version change.
-These files are disposable and separate from retained results and provenance.
+There is no automatic eviction. Remove unused batches and leftover temporary
+files after confirming the job and its workers have stopped. Worker errors
+can take time to surface while other tasks finish. Abruptly killing a parent
+process can leave workers running and temporary bridge files containing matrix
+values. Use private temporary storage and manage the entire job together.
 
 ### Palantir
 

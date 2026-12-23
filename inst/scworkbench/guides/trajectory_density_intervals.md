@@ -14,8 +14,9 @@ with no checkpoint files or extra messages.
 
 After an interruption repeat the fit with the same inputs, fit settings and
 `chunk_size`. The worker count can change. Each matrix block is read again to
-validate selected values. Completed matching batches count toward
-`run_summary$n_features_reused`. The global density calculation always runs
+validate selected values. Live progress reports reused features. Without a
+configured directory the fit recomputes every batch, including during replay.
+The global density calculation always runs
 once. Keep the four final outputs together. Delete the private checkpoint files
 afterwards as they contain feature IDs and fit results.
 

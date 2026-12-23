@@ -90,9 +90,10 @@
 .trajectory_cp_checkpoint_dir <- function() {
   path <- getOption("scwbTrajectory.changepoint_checkpoint_dir",
     Sys.getenv("SCWB_TRAJECTORY_CHECKPOINT_DIR"))
+  if (identical(path, "")) return(NULL)
   .trajectory_cp_assert(is.character(path) && length(path) == 1L &&
     !is.na(path) && nzchar(trimws(path)),
-    "checkpoint requires a trusted local scwbTrajectory.changepoint_checkpoint_dir.")
+    "invalid local scwbTrajectory.changepoint_checkpoint_dir.")
   if (!dir.exists(path)) dir.create(path, recursive = TRUE, mode = "0700",
     showWarnings = FALSE)
   .trajectory_cp_assert(dir.exists(path) && file.access(path, 3L) == 0L,
@@ -316,8 +317,11 @@
     is.finite(workers) && workers >= 1 && workers <= 61 && workers == floor(workers),
     "workers must be an integer from 1 to 61.")
   workers <- as.integer(workers)
-  checkpoint <- isTRUE(params$checkpoint)
-  if (checkpoint) directory <- .trajectory_cp_checkpoint_dir()
+  # Replay can run without the original scratch directory. Keep only the
+  # requested setting in retained evidence, independent of local cache state.
+  requested <- isTRUE(params$checkpoint)
+  directory <- if (requested) .trajectory_cp_checkpoint_dir()
+  checkpoint <- !is.null(directory)
   non_finite_policy <- as.character(params$non_finite_policy %||% "error")[1L]
   degenerate_policy <- as.character(params$degenerate_bkp_policy %||%
     "error")[1L]
@@ -371,7 +375,7 @@
     label <- paste("changepoint", phase, "| completed")
     signalCondition(structure(list(message = label, call = NULL, phase = label,
       completed = as.character(length(records)), total = as.character(length(features)),
-      unit = "selected features", source = "changepoint"),
+      unit = "selected features", source = "changepoint", reused = reused),
       class = c("scwb_progress_units", "condition")))
     if (report && isTRUE(params$progress))
       message(.trajectory_cp_prefix, " | ", phase, " | selected features completed ",
@@ -658,8 +662,7 @@
     list("degenerate_bkp_policy", degenerate_policy),
     list("chunk_size", chunk_size),
     list("workers", workers),
-    list("checkpoint", checkpoint),
-    list("n_features_reused", reused),
+    list("checkpoint", requested),
     list("partition_count", as.integer(length(partitions))),
     list("region_window_count", as.integer(length(regions))),
     list("rank_convention", paste0("boundary rank b sits before the cell at ",

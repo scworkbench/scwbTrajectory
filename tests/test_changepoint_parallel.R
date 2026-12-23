@@ -20,6 +20,7 @@ test_changepoint_parallel <- function() {
   context <- list(input_ids = list(matrix = "fixture"),
     inputs = list(matrix = list(features = ids)), effective_cells = cells)
   outputs <- list()
+  reused <- NULL
   run <- function(workers = 2L, chunk_size = 2L, checkpoint = TRUE,
       fail = FALSE, ...) {
     outputs <<- list()
@@ -32,15 +33,17 @@ test_changepoint_parallel <- function() {
     write <- function(name, value) outputs[[name]] <<- value
     params <- modifyList(cp_test$params, list(workers = workers, chunk_size = chunk_size,
       pseudotime_direction = "descending", checkpoint = checkpoint, ...))
-    runner(readers, list(write_terminal_primitive = write), params, context)
+    reused <<- NULL
+    withCallingHandlers(
+      runner(readers, list(write_terminal_primitive = write), params, context),
+      scwb_progress_units = function(e) reused <<- e$reused)
     outputs
   }
   science <- function(x) {
     x$run_summary$table[c("workers", "chunk_size", "partition_count",
-      "checkpoint", "n_features_reused")] <- NULL
+      "checkpoint")] <- NULL
     x
   }
-  reused <- function(x) x$run_summary$table$n_features_reused
   batches <- function() list.files(directory, pattern = "[.]batch$", full.names = TRUE)
   serial <- run(1L, 6L, FALSE)
   table <- serial$feature_single_changepoints$table
@@ -58,30 +61,42 @@ test_changepoint_parallel <- function() {
   stopifnot(all(vapply(phases, function(e) identical(e$total, "4"), logical(1))),
     identical(tail(phases, 1)[[1]]$completed, "4"),
     identical(tail(phases, 1)[[1]]$unit, "selected features"))
-  stopifnot(reused(partial) == 2L, identical(science(serial), science(partial)),
+  stopifnot(reused == 2L, identical(science(serial), science(partial)),
     any(grepl("selected features completed 4/4", log)),
     sum(grepl("global aggregation", log)) == 1L, any(grepl("writing outputs", log)),
     length(batches()) == 2L)
+  stopifnot(any(grepl("reused 2", log)))
+  warm <- run()
+  stopifnot(reused == 4L, identical(warm, partial),
+    !"n_features_reused" %in% names(warm$run_summary$table))
+  options(scwbTrajectory.changepoint_checkpoint_dir = "")
+  uncached <- run()
+  stopifnot(reused == 0L, identical(uncached, warm))
+  options(scwbTrajectory.changepoint_checkpoint_dir = file.path(directory, "cold"))
+  cold <- run()
+  stopifnot(reused == 0L, identical(cold, warm))
+  options(scwbTrajectory.changepoint_checkpoint_dir = directory)
   full <- run(1L)
-  stopifnot(reused(full) == 4L, identical(science(serial), science(full)))
+  stopifnot(reused == 4L, identical(science(serial), science(full)))
   # A new threshold must rerun the single global pass even on an all-hit scan.
   lower <- run(change_threshold = 0.5)
-  stopifnot(reused(lower) == 4L,
+  stopifnot(reused == 4L,
     !identical(lower$trend_regions$table, full$trend_regions$table))
   writeBin(as.raw(1:10), batches()[1])
   writeLines("unfinished", file.path(directory, ".batch-interrupted"))
   repaired <- run()
-  stopifnot(reused(repaired) == 2L, identical(science(serial), science(repaired)))
+  stopifnot(reused == 2L, identical(science(serial), science(repaired)))
   # A copied, internally intact checkpoint for a different key is stale.
   stopifnot(file.copy(batches()[2], batches()[1], overwrite = TRUE))
   swapped <- run()
-  stopifnot(reused(swapped) == 2L, identical(science(serial), science(swapped)))
+  stopifnot(reused == 2L, identical(science(serial), science(swapped)))
   values["up", ] <- 2 * up
   changed <- run()
-  stopifnot(reused(changed) == 2L,
+  stopifnot(reused == 2L,
     !identical(table$delta, changed$feature_single_changepoints$table$delta))
   time <- time / 2
-  stopifnot(reused(run()) == 0L)
+  invisible(run())
+  stopifnot(reused == 0L)
   err <- tryCatch(run(non_finite_policy = "error"), error = conditionMessage)
   stopifnot(grepl("COMPUTE_FAILED", err), grepl("feature 'missing'", err),
     !length(outputs), inherits(try(run(workers = 0L), silent = TRUE), "try-error"))

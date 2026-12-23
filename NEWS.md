@@ -5,7 +5,8 @@
   includes Slingshot algorithms and ruptures Window.
 - Add optional parallel workers, restartable feature batches and phase messages
   to `trajectory_single_changepoint_regions`. The default remains serial.
-  The run summary records requested workers, checkpoint use and reused features.
+  The run summary records requested workers and checkpoint settings.
+  Reuse counts appear only in live progress for consistent replay.
 
 # scwbTrajectory 0.1.12
 
