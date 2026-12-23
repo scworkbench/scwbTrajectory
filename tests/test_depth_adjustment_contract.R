@@ -252,27 +252,20 @@ test_trajectory_geneset_scores_registered_composition_contract <- function() {
   depth <- scworkbench::wb_prim_cell_vector(stats::setNames(
     as.numeric(colSums(x$values)), x$cells), value_type = "continuous")
   before <- scworkbench::wb_art_list(x$bundle)
-  scored <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+  replay <- trajectory_probe(scworkbench::wb_session_new(),
     x$bundle, "scwbtrajectory::trajectory_geneset_scores", inputs = list(
       matrix = "RNA", pseudotime = pseudotime, depth = depth,
       namespace = "trajectory", pseudotime_key = "L1",
       feature_sets = c("comparison", "selected"),
       min_set_size = 1L, min_cells = 1L))
-  outputs <- scored$run$outputs
-  replay <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
-    x$bundle, "scwbtrajectory::trajectory_geneset_scores", inputs = list(
-      matrix = "RNA", pseudotime = pseudotime, depth = depth,
-      namespace = "trajectory", pseudotime_key = "L1",
-      feature_sets = c("comparison", "selected"),
-      min_set_size = 1L, min_cells = 1L))
-  missing_depth <- try(scworkbench::wb_session_run_op(
+  missing_depth <- try(trajectory_probe(
     scworkbench::wb_session_new(), x$bundle,
     "scwbtrajectory::trajectory_geneset_scores", inputs = list(
       matrix = "RNA", pseudotime = pseudotime,
       namespace = "trajectory", pseudotime_key = "L1",
       feature_sets = c("comparison", "selected"),
       min_set_size = 1L, min_cells = 1L)), silent = TRUE)
-  raw <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+  raw <- trajectory_probe(scworkbench::wb_session_new(),
     x$bundle, "scwbtrajectory::trajectory_geneset_scores", inputs = list(
       matrix = "RNA", pseudotime = pseudotime,
       namespace = "trajectory", pseudotime_key = "L1",
@@ -280,18 +273,25 @@ test_trajectory_geneset_scores_registered_composition_contract <- function() {
       min_set_size = 1L, adjust_depth = FALSE, min_cells = 1L))
   invalid_feature_sets <- lapply(list(character(),
       c("selected", "selected"), "unknown"), function(feature_sets)
-    try(scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+    try(trajectory_probe(scworkbench::wb_session_new(),
       x$bundle, "scwbtrajectory::trajectory_geneset_scores", inputs = list(
         matrix = "RNA", pseudotime = pseudotime, depth = depth,
         namespace = "trajectory", pseudotime_key = "L1",
         feature_sets = feature_sets, min_set_size = 1L,
         min_cells = 1L)), silent = TRUE))
-  omitted_feature_sets <- try(scworkbench::wb_session_run_op(
+  omitted_feature_sets <- try(trajectory_probe(
     scworkbench::wb_session_new(), x$bundle,
     "scwbtrajectory::trajectory_geneset_scores", inputs = list(
       matrix = "RNA", pseudotime = pseudotime, depth = depth,
       namespace = "trajectory", pseudotime_key = "L1",
       min_set_size = 1L, min_cells = 1L)), silent = TRUE)
+  scored <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+    x$bundle, "scwbtrajectory::trajectory_geneset_scores", inputs = list(
+      matrix = "RNA", pseudotime = pseudotime, depth = depth,
+      namespace = "trajectory", pseudotime_key = "L1",
+      feature_sets = c("comparison", "selected"),
+      min_set_size = 1L, min_cells = 1L))
+  outputs <- scored$run$outputs
   expected_keys <- c("L1::comparison", "L1::selected")
   expected_key <- rep(expected_keys, each = length(x$cells))
   expected_cell <- rep(x$cells, times = length(expected_keys))
@@ -317,13 +317,13 @@ test_trajectory_geneset_scores_registered_composition_contract <- function() {
   score_reference <- scworkbench::wb_ref_artifact(score_artifact,
     "adjusted_scores")
 
-  dynamics <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+  dynamics <- trajectory_probe(scworkbench::wb_session_new(),
     x$bundle, "scwbtrajectory::trajectory_signal_dynamics_explicit",
     inputs = list(signal = score_reference,
       pseudotime = pseudotime, pseudotime_key = "L1",
       signal_keys = expected_keys, n_bins = 6L,
       min_cells_per_bin = 1L, min_cells = 1L))
-  intervals <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+  intervals <- trajectory_probe(scworkbench::wb_session_new(),
     x$bundle, "scwbtrajectory::trajectory_signal_intervals", inputs = list(
       signal = score_reference, pseudotime = pseudotime,
       pseudotime_key = "L1", signal_keys = expected_keys,

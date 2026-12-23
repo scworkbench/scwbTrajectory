@@ -10,7 +10,7 @@ test_trajectory_bdev_slingshot_controls_contract <- function() {
   inputs <- list(fit_space = "fit", clusters = x$cluster,
     start.clus = "root", min_cells = 1L)
   fit <- function(id, flags = list())
-    wb_session_run_op(wb_session_new(), x$bundle, model_op,
+    trajectory_probe(wb_session_new(), x$bundle, model_op,
       inputs = c(inputs, list(model_id_out = id), flags))
   direct <- function(...) {
     sce <- SingleCellExperiment::SingleCellExperiment(assays = list(dummy =
@@ -34,7 +34,6 @@ test_trajectory_bdev_slingshot_controls_contract <- function() {
   for (id in names(configurations)) {
     config <- configurations[[id]]
     result <- fit(id, config$flags)
-    on.exit(wb_session_discard(result$session), add = TRUE)
     oracle <- do.call(direct, config$native)
     slingshot_repair_check_family(result$run$outputs$pseudotime,
       slingshot::slingPseudotime(oracle), x$cells)

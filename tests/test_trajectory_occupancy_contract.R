@@ -34,7 +34,7 @@ test_trajectory_occupancy_contract <- function() {
     mapping_acceptance = values$mapping_acceptance,
     pseudotime_key = "mapped_pt", acceptance_output_key = "mapped_pt",
     n_bins = 2L, analysis_mode = "descriptive", min_cells = 1L)
-  run <- function(extra = list()) scworkbench::wb_session_run_op(
+  run <- function(extra = list()) trajectory_probe(
     scworkbench::wb_session_new(), x$bundle,
     "scwbtrajectory::trajectory_occupancy",
     inputs = utils::modifyList(inputs, extra))
@@ -124,8 +124,11 @@ test_trajectory_occupancy_contract <- function() {
       grepl(test[[2L]], conditionMessage(rejected), fixed = TRUE))
   }
 
+  final <- scworkbench::wb_session_run_op(scworkbench::wb_session_new(),
+    x$bundle, "scwbtrajectory::trajectory_occupancy", inputs = inputs)
+  stopifnot(identical(first$run$outputs, final$run$outputs))
   promoted <- scworkbench::wb_session_promote_current(x$bundle,
-    first$session, outputs = names(first$run$outputs))
+    final$session, outputs = names(first$run$outputs))
   stopifnot(all(promoted$promoted$status == "ok"))
   scworkbench::wb_close_bundle(x$bundle)
   x$bundle <- scworkbench::wb_open_bundle(x$root, read_only = TRUE)

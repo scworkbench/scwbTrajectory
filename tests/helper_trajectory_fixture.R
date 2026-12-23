@@ -104,3 +104,12 @@ trajectory_reference <- function() {
   jsonlite::read_json(file.path(directory, "fixtures",
     "trajectory_old_core_reference.json"), simplifyVector = TRUE)
 }
+
+# Test an independent operation and release its writer before the next probe.
+trajectory_probe <- function(session, ...) {
+  force(session)
+  on.exit(scworkbench::wb_session_discard(session), add = TRUE)
+  result <- scworkbench::wb_session_run_op(session, ...)
+  session <- result$session
+  result
+}
