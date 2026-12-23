@@ -60,7 +60,14 @@
     "Supply either omega or omega_distance.")
   arguments$omega <- omega_distance %||% omega
   arguments$omega_scale <- params[["omega_scale"]]
-  do.call(slingshot::slingshot, arguments)
+  seed <- params[["seed"]]
+  if (is.null(seed)) return(do.call(slingshot::slingshot, arguments))
+  .trajectory_assert(is.numeric(seed) && length(seed) == 1L &&
+    is.finite(seed) && seed >= 0 && seed <= .Machine$integer.max &&
+    seed == floor(seed), "seed must be an integer from 0 to 2147483647.")
+  .trajectory_regions_with_seed(as.integer(seed),
+    do.call(slingshot::slingshot, arguments),
+    kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
 }
 
 .trajectory_slingshot_family <- function(model, accessor, fit_id,

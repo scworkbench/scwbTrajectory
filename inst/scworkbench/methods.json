@@ -382,7 +382,7 @@
     "definition": "Pseudotime is distance along each fitted lineage curve. Weights come from slingCurveWeights and describe lineage assignment.",
     "outputs": "model — Fitted trajectory linked to the source embedding. Reuse this reference to draw curves on a separate display space. pseudotime — Cell ordering along each lineage. Values are relative progression coordinates without physical time units. lineage_weights — Cell-by-lineage weights quantifying support for each fitted curve.",
     "computation": "Fit curves in memory on CPU with the R Slingshot package.",
-    "reproducibility": "Record cell and cluster ordering, endpoint choices, fit controls, R random state and Slingshot version.",
+    "reproducibility": "Supply seed for scoped, replayable R initialization. Omission uses the current RNG. Record cell and cluster order, endpoints and Slingshot version. Compare fit$model$parameters() with slingshot::slingParams(wb$load(fit$model)$model_obj) only for trusted models.",
     "compatibility": "Use slingshot_project with this model and a separate display embedding.",
     "limitations": "Cluster and endpoint choices constrain the topology. Neither curve weights nor pseudotime measure actual transition rates.",
     "references": "Street et al., Slingshot, BMC Genomics (2018). R slingshot::slingshot.",

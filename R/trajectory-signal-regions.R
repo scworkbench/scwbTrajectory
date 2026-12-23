@@ -59,7 +59,7 @@
   as.integer((as.double(seed) + offset) %% 2147483646 + 1)
 }
 
-.trajectory_regions_with_seed <- function(seed, expression) {
+.trajectory_regions_with_seed <- function(seed, expression, ...) {
   had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   if (had_seed) old_seed <- get(".Random.seed", envir = .GlobalEnv,
     inherits = FALSE)
@@ -71,7 +71,7 @@
       rm(".Random.seed", envir = .GlobalEnv)
     }
   }, add = TRUE)
-  set.seed(seed)
+  set.seed(seed, ...)
   force(expression)
 }
 

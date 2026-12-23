@@ -21,7 +21,7 @@ group <- wb$ops$core$metadata_cell_vector(
 )$vector
 fit <- op$slingshot_fit(
   fit_space = "latent", clusters = group, start.clus = "A",
-  model_id_out = "lineage", cell_ids = reviewed_ids
+  model_id_out = "lineage", cell_ids = reviewed_ids, seed = 4L
 )
 stopifnot(setequal(fit$lineage_weights$cells(), reviewed_ids),
           all(fit$pseudotime$cells() %in% reviewed_ids))
@@ -37,6 +37,23 @@ reviewed endpoints, inspect the first and last cluster of each native
 lineage and proceed only when the intended path is unambiguous. Keep
 the `lineages` table with the fit for the next analyst (`wb$keep(fit, paths)`
 after completing downstream calculations).
+
+## Record the fit settings
+
+With `seed = 4L`, the invocation records the integer for replay and sets R's
+Mersenne-Twister, Inversion and Rejection generators around the Slingshot call.
+Omit `seed` to use the current R random state as before. A separate
+`set.seed()` call leaves no seed in the operation parameters. Keep the same
+software versions, cell order, cluster labels and endpoints for reproduction.
+
+The pack filters cells before fitting and supplies `clusterLabels` and
+`reducedDim = "space"`. Both `start.clus` and `end.clus` default to `NULL`.
+The pack defaults to `stretch = 2`, `reweight = TRUE`, `shrink = 1` and
+`maxit = 10L`. If supplied, `omega` or `omega_distance` sets Slingshot's
+`omega`. The pack forwards `omega_scale` only when supplied.
+Other settings such as `extend`, `reassign`, `thresh`, `smoother`,
+`shrink.method` and `allow.breaks` follow the installed backend. Inspect the
+values Slingshot saved with `slingParams()` below.
 
 ## Project the fitted curves and order one lineage
 
@@ -80,6 +97,42 @@ saved_keys <- wb$keys(saved)
 wb$close()
 ```
 
+## Inspect the authenticated native model after reopening
+
+Use the saved result keys from the preceding example. Only load a model if
+you trust the producer, bundle and R packages. Authentication checks the
+stored bytes and provenance. Deserializing untrusted R objects can be unsafe.
+Keep the model reference for downstream operations. Inspect its native object
+without refitting or modifying the bundle.
+
+```r
+wb <- scwbClient::scwb_open(path, read_only = TRUE, packs = "scwbTrajectory")
+fit <- wb$reopen(saved_keys)
+controls <- fit$model$parameters()
+stopifnot(controls$seed == 4L, length(controls$seed) == 1L)
+native <- wb$load(fit$model)$model_obj
+stopifnot(inherits(native, "SingleCellExperiment"))
+times <- slingshot::slingPseudotime(native, na = TRUE)
+weights <- slingshot::slingCurveWeights(native, as.probs = FALSE)
+paths <- slingshot::slingLineages(native)
+labels <- slingshot::slingClusterLabels(native)
+coordinates <- slingshot::slingReducedDim(native)
+stopifnot(identical(rownames(times), reviewed_ids),
+          identical(rownames(weights), reviewed_ids),
+          identical(rownames(labels), reviewed_ids),
+          identical(rownames(coordinates), reviewed_ids),
+          length(paths) == ncol(times), ncol(weights) == ncol(times))
+print(controls)
+print(slingshot::slingParams(native))
+wb$close()
+```
+
+Here the fit used every reviewed cell. After additional exclusions compare the
+rows with the filtered fitting axis. Native column `i` corresponds to pack
+key `paste0("L", i)` within this fit. Preserve missing pseudotimes and the
+original curve weights. For an older fit without a recorded seed, omit the
+seed assertion. Record the Slingshot version in the fitting environment.
+
 ## Fit Identity
 
 Trajectory-producing ops should record a `trajectory_fit_id` on run params and
@@ -92,7 +145,7 @@ trajectory-derived primitives/artifacts. For Slingshot this identity binds:
 
 New Slingshot fits are produced by the explicitly activated scwbTrajectory
 operation pack. Its `scwbtrajectory::slingshot_fit` operation derives the fit
-identity from the contained fitted model bytes; the same identity is
+identity from the fitted SlingshotDataSet representation. The same identity is
 propagated by `scwbtrajectory::slingshot_project` and
 `scwbtrajectory::slingshot_lineage_weights`. Historical core runs remain
 inspectable without activating the pack; they are not reinterpreted as pack

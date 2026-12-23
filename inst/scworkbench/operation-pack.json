@@ -6449,6 +6449,12 @@
       "params_schema": {
         "type": "object",
         "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Optional scoped R seed recorded for replay. Omission uses the caller's RNG."
+          },
           "start.clus": {
             "type": [
               "string",
@@ -6621,7 +6627,14 @@
       "public_interface": {
         "intent": [
           "slingshot",
-          "fit"
+          "fit",
+          "minimum spanning tree",
+          "MST",
+          "simultaneous principal curves",
+          "getLineages",
+          "getCurves",
+          "slingPseudotime",
+          "slingCurveWeights"
         ],
         "inputs": [
           {
@@ -6636,6 +6649,11 @@
           }
         ],
         "parameters": [
+          {
+            "name": "seed",
+            "type": "int",
+            "help": "Optional R seed (0 to 2147483647) recorded for replay. The seeded fit uses Mersenne-Twister, Inversion and Rejection and restores the caller's random state. Omit to use the current R RNG."
+          },
           {
             "name": "exclude_clusters",
             "type": "string_vec",
@@ -8400,6 +8418,9 @@
         "intent": [
           "trajectory",
           "changepoint",
+          "ruptures",
+          "Window",
+          "L1",
           "pseudotime"
         ],
         "inputs": [

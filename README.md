@@ -85,6 +85,9 @@ a branch for `trajectory_order`. See the [worked example](inst/examples/native_l
 `slingshot_fit` requires `model_id_out`, a distinct operational identifier for
 each independent fit (for example `endpoint_fit` and `root_only_fit`). The
 identifier is recorded with invocation parameters and preserved for replay.
+Supply `seed = 4L` to record a scoped R seed for replay. Omission uses the caller's
+random state. See the [fit guide](inst/scworkbench/guides/slingshot_fit.md)
+for backend defaults and authenticated native-model inspection.
 The source space remains `in_space_id`/`fit_space_id`. Scientific sibling
 families use versioned `trajfit_slingshot_v2_` identifiers: SHA-256 of Slingshot's
 existing `SlingshotDataSet` scientific representation under a v2 domain. This

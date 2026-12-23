@@ -1,5 +1,8 @@
 # scwbTrajectory 0.1.13
 
+- Record an optional R seed for Slingshot fit replay. The installed guide
+  covers trusted native-model inspection and backend defaults. Search intent
+  includes Slingshot algorithms and ruptures Window.
 - Add optional parallel workers, restartable feature batches and phase messages
   to `trajectory_single_changepoint_regions`. The default remains serial.
   The run summary records requested workers, checkpoint use and reused features.
