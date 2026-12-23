@@ -3,6 +3,22 @@
 Use the [synthetic example](../../examples/transitions.R) to follow the two
 operations from one retained changepoint fit through two cutoffs.
 
+## Resume a large fit
+
+For `trajectory_single_changepoint_regions`, set
+`options(scwbTrajectory.changepoint_checkpoint_dir = "~/scratch/l1-events")`
+to a trusted, private location outside the bundle. Pass `workers = 2L`,
+`checkpoint = TRUE` and `progress = TRUE` to fit selected features in parallel.
+Use fewer processes for small batches or limited RAM. The default is serial
+with no checkpoint files or extra messages.
+
+After an interruption repeat the fit with the same inputs, fit settings and
+`chunk_size`. The worker count can change. Each matrix block is read again to
+validate selected values. Completed matching batches count toward
+`run_summary$n_features_reused`. The global density calculation always runs
+once. Keep the four final outputs together. Delete the private checkpoint files
+afterwards as they contain feature IDs and fit results.
+
 ## Extract intervals
 
 Supply the reviewed `trajectory_order` table and the `trend_density` and

@@ -1,3 +1,9 @@
+# scwbTrajectory 0.1.13
+
+- Add optional parallel workers, restartable feature batches and phase messages
+  to `trajectory_single_changepoint_regions`. The default remains serial.
+  The run summary records requested workers, checkpoint use and reused features.
+
 # scwbTrajectory 0.1.12
 
 - Rank one reviewed lineage or path, preserving unassigned cells and exact tie diagnostics.

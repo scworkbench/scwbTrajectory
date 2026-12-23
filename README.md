@@ -1,7 +1,7 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 38 methods at version
-0.1.12 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+This explicitly activated R operation pack declares 39 methods at version
+0.1.13 under `scworkbench.operation_pack.current`. Installation is inert. Load it
 with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
@@ -172,6 +172,48 @@ Run `Rscript tools/test_retained_selection.R` in the full-stack environment
 with scwbClient, scwbRNA and scwbATAC installed. The test reopens the bundle
 between producers and checks the dependency graph. Run
 `Rscript tools/test_lineage_member.R` for the Slingshot precision check.
+
+### Parallel and restartable changepoints
+
+For a large ranked peak selection, choose a private, persistent scratch directory
+outside the bundle. This example uses two worker processes and reports progress.
+
+```r
+options(scwbTrajectory.changepoint_checkpoint_dir = "~/scratch/l1-events")
+events <- tr$trajectory_single_changepoint_regions(
+  matrix = wb$get(matrix_key), pseudotime = wb$get(time_key),
+  selection = wb$get(ranking_key), cell_ids = cells,
+  chunk_size = 1024L, workers = 2L, checkpoint = TRUE, progress = TRUE)
+```
+
+The defaults are serial (`workers = 1L`), with checkpointing and progress off.
+Choose 1–61 processes within your CPU and memory allocation. Every nonempty
+matrix partition starts a Python request, using at most one worker per selected
+feature. Allow memory for the dense selected block, JSON and worker processes.
+For small batches process startup can outweigh the savings. Limit threaded
+math libraries separately if needed, for example with `OPENBLAS_NUM_THREADS=1`.
+`chunk_size` counts matrix rows before selection. Progress messages count
+selected features, including dropped records, and identify the probe, feature
+scan, global aggregation and output writes. The client heartbeat can also show these
+phases between raw matrix reader counts.
+
+To resume, repeat the call with the same directory, inputs, fit settings and
+chunk size. You can change `workers` and `progress`. Each completed nonempty
+partition saves one checksummed file by atomic rename. Interrupted temporary
+files are ignored. The pack always probes Python and reads the matrix again.
+It keys reuse on the matrix ID, ordered cells and times, selection, fit policies,
+chunk size, pack and bridge versions, probed runtime and exact selected batch
+values. Changed batches and corrupt files are recomputed. The global pass
+always runs once over all records using the current density settings, threshold
+and region windows. Inspect `run_summary` for `workers`, `checkpoint` and
+`n_features_reused`.
+
+The directory can also be set via `SCWB_TRAJECTORY_CHECKPOINT_DIR`. The R
+option takes precedence. Configure it again on a new host. Checkpoints contain
+feature identifiers and fitted records. Use trusted storage with atomic renames.
+Checksums detect damage and do not authenticate the writer. Remove the directory
+when finished or after local changes to dependencies without a version change.
+These files are disposable and separate from retained results and provenance.
 
 ### Palantir
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Single-change-point numeric core for scwbtrajectory.
 
-Phases (one process each, JSON file in / JSON file out):
+Phases (JSON file in / JSON file out):
   probe    - verify the ruptures API behaves as this operation uses it
   features - per-feature smoothing, one-breakpoint detection, delta, direction
   global   - cross-feature breakpoint histogram, density, threshold rank set
@@ -26,6 +26,10 @@ class CoreError(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+    def __reduce__(self):
+        # ProcessPoolExecutor must reconstruct both fields in the parent.
+        return type(self), (self.code, self.message)
 
 
 def _core_sha256():
@@ -181,6 +185,16 @@ def phase_probe(request):
         }
     }
     response.update(runtime_identity())
+    # Detect a shadowed or locally edited Window even with unchanged metadata.
+    import inspect
+    try:
+        source = inspect.getsourcefile(_window_class())
+        if source:
+            with open(source, "rb") as handle:
+                response["window_source_sha256"] = hashlib.sha256(handle.read()).hexdigest()
+    except (OSError, TypeError):
+        # Compiled implementations may expose no readable Python source.
+        pass
     return response
 
 
@@ -206,6 +220,27 @@ def _record(feature_id, b=None, delta=None, direction=None, analysed=False,
 
 
 def phase_features(request):
+    workers = request.get("workers", 1)
+    if type(workers) is not int or not 1 <= workers <= 61:
+        raise CoreError(EXIT_REQUEST, "workers must be an integer from 1 to 61")
+    features = request.get("features")
+    if workers == 1 or not isinstance(features, list) or len(features) < 2:
+        return _feature_batch(request)
+
+    # No R handles, bundle paths or terminal writers cross this boundary.
+    # map yields in submission order, including the first failing shard.
+    from concurrent.futures import ProcessPoolExecutor
+    count = len(features)
+    workers = min(workers, count)
+    shards = (dict(request, features=features[i * count // workers:
+                                              (i + 1) * count // workers])
+              for i in range(workers))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return {"records": [row for result in pool.map(_feature_batch, shards)
+                            for row in result["records"]]}
+
+
+def _feature_batch(request):
     cells = request.get("cells")
     features = request.get("features")
     params = request.get("params")

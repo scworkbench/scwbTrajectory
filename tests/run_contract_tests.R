@@ -4,9 +4,9 @@ test_dir <- if (file.exists("helper_trajectory_fixture.R")) "." else "tests"
 source(file.path(test_dir, "helper_trajectory_fixture.R"), local = .GlobalEnv)
 for (file in c("test_current_trajectory_contract.R", "test_slingshot_focused_repairs.R", "test_slingshot_lineages.R",
   "test_output_columns_contract.R", "test_transitions_contract.R", "test_typed_selection_contract.R", "test_s2_preparation_contract.R",
-  "test_single_changepoint_contract.R", "test_pseudotime_adapter_contract.R"))
+  "test_single_changepoint_contract.R", "test_changepoint_parallel.R", "test_pseudotime_adapter_contract.R"))
   source(file.path(test_dir, file), local = .GlobalEnv)
-cases <- c("test_trajectory_rank_window_evidence", "test_trajectory_single_changepoint_rejection_contract",
+cases <- c("test_changepoint_parallel", "test_trajectory_rank_window_evidence", "test_trajectory_single_changepoint_rejection_contract",
   "test_slingshot_lineages", "test_trajectory_table_columns", "test_transitions_contract", "test_typed_selection_contract",
   "test_trajectory_discovery_contract",
   "test_current_trajectory_complete_scientific_surface_contract",

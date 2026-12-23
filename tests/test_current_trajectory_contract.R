@@ -5,10 +5,10 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
-    identical(actual$package$version, "0.1.12"),
+    identical(actual$package$version, "0.1.13"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "9d8f08c2aeca9e5acab57c6c78b9632891ef26e0ea1913fe0a4fb270546abc82"))
+      "a619bae19962c44dcc8f27a86616fa9d370cd9c2c2263215ee08441db5756a81"))
   pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
   stopifnot(identical(pseudotime$kind, "cell_vector_family"),
     identical(pseudotime$vector_selection$role, "pseudotime"),

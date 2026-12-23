@@ -31,7 +31,7 @@
   normalizePath(path, mustWork = TRUE)
 }
 
-.trajectory_cp_call <- function(phase, request, python, script) {
+.trajectory_cp_call <- function(phase, request, python, script, capture_json = FALSE) {
   .trajectory_cp_assert(requireNamespace("jsonlite", quietly = TRUE),
     "the private-compute bridge requires jsonlite.")
   stage <- tempfile("scwb-changepoint-")
@@ -79,7 +79,64 @@
       "' failed [", .trajectory_cp_codes[[code]] %||% paste0("EXIT_", code),
       "]: ", as.character(response$message %||% "no message")[1L]))
   }
+  .trajectory_cp_assert(status == 0L,
+    paste0("private numeric core phase '", phase, "' exited with status ", status, "."))
+  if (capture_json) response$json <- readBin(response_path, "raw", file.size(response_path))
   response
+}
+
+# Checkpoints contain the exact JSON emitted by Python, never an R object or
+# matrix values. Bind its checksum to the request key to catch swapped files.
+.trajectory_cp_checkpoint_dir <- function() {
+  path <- getOption("scwbTrajectory.changepoint_checkpoint_dir",
+    Sys.getenv("SCWB_TRAJECTORY_CHECKPOINT_DIR"))
+  .trajectory_cp_assert(is.character(path) && length(path) == 1L &&
+    !is.na(path) && nzchar(trimws(path)),
+    "checkpoint requires a trusted local scwbTrajectory.changepoint_checkpoint_dir.")
+  if (!dir.exists(path)) dir.create(path, recursive = TRUE, mode = "0700",
+    showWarnings = FALSE)
+  .trajectory_cp_assert(dir.exists(path) && file.access(path, 3L) == 0L,
+    "checkpoint directory must be writable and accessible.")
+  normalizePath(path, mustWork = TRUE)
+}
+
+.trajectory_cp_checksum <- function(key, bytes)
+  charToRaw(digest::digest(c(charToRaw(key), bytes), algo = "sha256", serialize = FALSE))
+
+.trajectory_cp_save <- function(path, key, bytes) {
+  stage <- tempfile(".batch-", tmpdir = dirname(path))
+  on.exit(unlink(stage), add = TRUE)
+  writeBin(c(.trajectory_cp_checksum(key, bytes), bytes), stage)
+  .trajectory_cp_assert(file.size(stage) == 64L + length(bytes) &&
+    file.rename(stage, path), "could not publish complete feature checkpoint.")
+}
+
+.trajectory_cp_records <- function(response, ids) {
+  part <- .trajectory_cp_rows(response$records,
+    c("feature_id", "b", "delta", "direction", "analysed", "reason",
+      "missing_values"), "feature records")
+  .trajectory_cp_assert(identical(vapply(part,
+    function(row) as.character(row$feature_id), character(1)), ids),
+    "the private numeric core did not return one record per submitted feature.")
+  part
+}
+
+.trajectory_cp_load <- function(path, key, ids) {
+  if (!file.exists(path)) return(NULL)
+  tryCatch({
+    bytes <- readBin(path, "raw", file.size(path))
+    json <- bytes[-seq_len(64L)]
+    if (!identical(bytes[seq_len(64L)], .trajectory_cp_checksum(key, json)))
+      stop("checksum mismatch")
+    response <- jsonlite::parse_json(rawToChar(json), simplifyVector = FALSE)
+    stopifnot(identical(response$schema, .trajectory_cp_schema),
+      identical(response$phase, "features"), identical(response$ok, TRUE))
+    .trajectory_cp_records(response, ids)
+  }, error = function(error) {
+    message("Ignoring invalid changepoint checkpoint ", basename(path),
+      " (", conditionMessage(error), ").")
+    NULL
+  })
 }
 
 # The sort exists in exactly one place: Python never re-orders a vector. Ties
@@ -254,6 +311,13 @@
   density_scale <- as.numeric(params$density_scale %||% 20)[1L]
   change_threshold <- as.numeric(params$change_threshold %||% 30)[1L]
   chunk_size <- as.integer(params$chunk_size %||% 256L)[1L]
+  workers <- params$workers %||% 1L
+  .trajectory_cp_assert(is.numeric(workers) && length(workers) == 1L &&
+    is.finite(workers) && workers >= 1 && workers <= 61 && workers == floor(workers),
+    "workers must be an integer from 1 to 61.")
+  workers <- as.integer(workers)
+  checkpoint <- isTRUE(params$checkpoint)
+  if (checkpoint) directory <- .trajectory_cp_checkpoint_dir()
   non_finite_policy <- as.character(params$non_finite_policy %||% "error")[1L]
   degenerate_policy <- as.character(params$degenerate_bkp_policy %||%
     "error")[1L]
@@ -299,6 +363,21 @@
   n <- axis$n_cells
   regions <- .trajectory_cp_windows(params$region_windows, n)
 
+  reused <- 0L
+  records <- list()
+  progress <- function(phase, report = TRUE) {
+    # Mirror the synchronous observation used by scwbClient's live monitor.
+    # After a matrix read, replace its raw-row count before long numerical work.
+    label <- paste("changepoint", phase, "| completed")
+    signalCondition(structure(list(message = label, call = NULL, phase = label,
+      completed = as.character(length(records)), total = as.character(length(features)),
+      unit = "selected features", source = "changepoint"),
+      class = c("scwb_progress_units", "condition")))
+    if (report && isTRUE(params$progress))
+      message(.trajectory_cp_prefix, " | ", phase, " | selected features completed ",
+        length(records), "/", length(features), " | reused ", reused)
+  }
+  progress("probe")
   probe <- .trajectory_cp_call("probe", list(schema = .trajectory_cp_schema,
     phase = "probe", params = list(window_width = window_width,
       window_jump = window_jump, window_min_size = window_min_size)),
@@ -315,11 +394,22 @@
     direction_window = direction_window, non_finite_policy = non_finite_policy,
     degenerate_bkp_policy = degenerate_policy)
   partitions <- scworkbench::wb_partition_axis(all_features, chunk_size)
-  records <- list()
+  if (checkpoint) {
+    # Execution controls and downstream aggregation settings cannot affect
+    # a feature fit. Hash the analysed axis and selection once per scan.
+    scope <- digest::digest(list(format = 1L, runtime = probe, python = python,
+      matrix_id = matrix_id, axis = axis, direction = direction, compartment = compartment,
+      features = features, method = method, chunk_size = chunk_size,
+      pack = as.character(utils::packageVersion("scwbTrajectory")),
+      jsonlite = as.character(utils::packageVersion("jsonlite"))), algo = "sha256")
+  }
+  progress("features")
   for (partition in partitions) {
     block <- readers$matrix_chunks(features = partition,
       cells = effective_cells)$values
     keep <- partition %in% features
+    if (!any(keep)) next
+    progress("features", report = FALSE)
     block <- block[keep, , drop = FALSE]
     names <- as.character(rownames(block) %||% partition[keep])
     .trajectory_cp_assert(identical(names, as.character(partition[keep])),
@@ -330,17 +420,24 @@
     payload <- lapply(seq_along(names), function(i) list(
       feature_id = names[i],
       values = I(as.numeric(block[i, index, drop = FALSE]))))
-    response <- .trajectory_cp_call("features", list(
-      schema = .trajectory_cp_schema, phase = "features",
-      cells = I(as.list(cells)), features = I(payload), params = method),
-      python, script)
-    part <- .trajectory_cp_rows(response$records,
-      c("feature_id", "b", "delta", "direction", "analysed", "reason",
-        "missing_values"), "feature records")
-    .trajectory_cp_assert(identical(vapply(part,
-      function(row) as.character(row$feature_id), character(1)), names),
-      "the private numeric core did not return one record per submitted feature.")
+    part <- NULL
+    if (checkpoint) {
+      key <- digest::digest(list(scope, payload), algo = "sha256")
+      path <- file.path(directory, paste0(key, ".batch"))
+      part <- .trajectory_cp_load(path, key, names)
+    }
+    if (is.null(part)) {
+      response <- .trajectory_cp_call("features", list(
+        schema = .trajectory_cp_schema, phase = "features", workers = workers,
+        cells = I(as.list(cells)), features = I(payload), params = method),
+        python, script, capture_json = checkpoint)
+      part <- .trajectory_cp_records(response, names)
+      if (checkpoint) .trajectory_cp_save(path, key, response$json)
+    } else {
+      reused <- reused + length(part)
+    }
     records <- c(records, part)
+    progress("features")
   }
   .trajectory_cp_assert(length(records) == length(features), paste0(
     "collected ", length(records), " feature records for ", length(features),
@@ -354,6 +451,7 @@
     records <- records[idx]
   }
 
+  progress("global aggregation")
   counts <- list(all = integer(n + 1L), up = integer(n + 1L),
     down = integer(n + 1L))
   analysed <- vapply(records, function(row) identical(row$analysed, TRUE),
@@ -559,6 +657,9 @@
     list("non_finite_policy", non_finite_policy),
     list("degenerate_bkp_policy", degenerate_policy),
     list("chunk_size", chunk_size),
+    list("workers", workers),
+    list("checkpoint", checkpoint),
+    list("n_features_reused", reused),
     list("partition_count", as.integer(length(partitions))),
     list("region_window_count", as.integer(length(regions))),
     list("rank_convention", paste0("boundary rank b sits before the cell at ",
@@ -630,6 +731,7 @@
     list("change_point_pseudotime_max", if (length(pseudotime_at_boundary))
       max(pseudotime_at_boundary) else NA_real_)))
 
+  progress("writing outputs")
   writers$write_terminal_primitive("feature_single_changepoints",
     scworkbench::wb_prim_feature_table(feature_table,
       table_type = "trajectory_single_changepoints",

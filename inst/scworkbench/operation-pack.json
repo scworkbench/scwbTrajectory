@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.12"
+    "version": "0.1.13"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -8505,6 +8505,21 @@
             "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           },
           {
+            "name": "workers",
+            "type": "int",
+            "help": "Maximum Python processes per selected feature batch (1 to 61, default 1). Allow memory for each process."
+          },
+          {
+            "name": "checkpoint",
+            "type": "bool",
+            "help": "Save and reuse completed feature batches in the trusted local directory set by options(scwbTrajectory.changepoint_checkpoint_dir = path) or SCWB_TRAJECTORY_CHECKPOINT_DIR. Repeat the call to resume."
+          },
+          {
+            "name": "progress",
+            "type": "bool",
+            "help": "Emit phase messages with completed and reused selected features."
+          },
+          {
             "name": "region_windows",
             "type": "list",
             "help": "List of records with region_id, direction (up or down along the chosen pseudotime order) and zero-based half-open ranks [rank_start, rank_end). Each region_id and direction pair must be unique. Require 0 <= rank_start <= rank_end <= the analysed cell count. Omit for the whole axis in both directions. See trend_regions for resolved windows and run_summary for axis settings."
@@ -8587,6 +8602,9 @@
               {"name": "non_finite_policy", "type": "character", "description": "Policy for nonfinite expression."},
               {"name": "degenerate_bkp_policy", "type": "character", "description": "Handling of degenerate breakpoint fits."},
               {"name": "chunk_size", "type": "integer", "description": "Requested size of each feature batch."},
+              {"name": "workers", "type": "integer", "description": "Requested maximum Python worker processes per batch."},
+              {"name": "checkpoint", "type": "logical", "description": "Whether local feature batch checkpoints were enabled."},
+              {"name": "n_features_reused", "type": "integer", "description": "Selected feature records reused from validated checkpoints."},
               {"name": "partition_count", "type": "integer", "description": "Number of processed feature partitions."},
               {"name": "region_window_count", "type": "integer", "description": "Number of directional rank windows."},
               {"name": "rank_convention", "type": "character", "description": "Interpretation of boundary and window ranks."},
@@ -8767,6 +8785,20 @@
             "default": 256,
             "minimum": 1,
             "maximum": 1000000
+          },
+          "workers": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 61
+          },
+          "checkpoint": {
+            "type": "boolean",
+            "default": false
+          },
+          "progress": {
+            "type": "boolean",
+            "default": false
           },
           "region_windows": {
             "type": [
