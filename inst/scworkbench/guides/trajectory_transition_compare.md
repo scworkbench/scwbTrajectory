@@ -2,6 +2,11 @@
 
 Use the [synthetic example](../../examples/transitions.R) to compare two density cutoffs.
 
+For each side, take the three tables (`intervals`, `features` and
+`membership`) from a single staged or retained extraction. Reopen them
+together even when a repeated extraction produced identical values. The
+two sides can use different extractions, thresholds and scans.
+
 Pass each side's order, intervals, features and membership to
 `scwbtrajectory::trajectory_transition_compare`. Use `axis = "rank"` for
 identical ordered cell IDs. Use `axis = "relative"` for reviewed, comparably

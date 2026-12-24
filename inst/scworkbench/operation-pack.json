@@ -12545,6 +12545,7 @@
         {
           "name": "feature_single_changepoints",
           "kind": "feature_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12562,6 +12563,13 @@
               }
             }
           ]
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "density_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "trend_density"
         }
       ],
       "outputs": [
@@ -12792,6 +12800,7 @@
         {
           "name": "left_intervals",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12811,6 +12820,7 @@
         {
           "name": "left_features",
           "kind": "feature_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12835,6 +12845,7 @@
         {
           "name": "left_membership",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12870,6 +12881,7 @@
         {
           "name": "right_intervals",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12889,6 +12901,7 @@
         {
           "name": "right_features",
           "kind": "feature_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12913,6 +12926,7 @@
         {
           "name": "right_membership",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [

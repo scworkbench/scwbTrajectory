@@ -615,11 +615,16 @@
       list(key = "up", values = density$up, position = 2L),
       list(key = "down", values = density$down, position = 3L)))
     value[(block$position - 1L) * axis_count + slots] <- block$values
+  # Bind staged siblings to the same numerical method and complete results.
+  # Exclude scheduling, cache state and transient run IDs for exact replay.
+  scan_digest <- digest::digest(list(matrix_id, cells, axis$pseudotime, method,
+    density_smooth, density_scale, change_threshold, feature_table, density),
+    algo = "sha256")
   family <- scworkbench::wb_prim_cell_vector_family(
     rep(c("all", "up", "down"), each = axis_count),
     rep(effective_cells, 3L), value, value_type = "continuous",
     meta = list(matrix_id = matrix_id,
-      density_scale = density_scale, axis_digest = .transition_digest(cells, axis$pseudotime),
+      scan_digest = scan_digest, density_scale = density_scale, axis_digest = .transition_digest(cells, axis$pseudotime),
       rank_axis = "analysed pseudotime order over effective_cells_v1"))
 
   alignment <- globals$alignment %||% list()
@@ -740,7 +745,7 @@
       table_type = "trajectory_single_changepoints",
       meta = list(matrix_id = matrix_id, pseudotime_direction = direction,
         axis_digest = .transition_digest(cells, axis$pseudotime),
-        n_cells = n, smooth_window = smooth_window, width = window_width,
+        scan_digest = scan_digest, n_cells = n, smooth_window = smooth_window, width = window_width,
         jump = window_jump, min_size = window_min_size,
         change_threshold = change_threshold, density_scale = density_scale)))
   writers$write_terminal_primitive("trend_regions",

@@ -1,3 +1,10 @@
+# Development version
+
+- Require one completed scan for density and changepoints, and one
+  extraction per comparison side for intervals, features and membership.
+  Staged and retained references are supported. Each comparison side
+  can still use a different run.
+
 # scwbTrajectory 0.1.13
 
 - Record an optional R seed for Slingshot fit replay. The installed guide

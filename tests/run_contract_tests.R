@@ -7,7 +7,7 @@ for (file in c("test_current_trajectory_contract.R", "test_slingshot_focused_rep
   "test_single_changepoint_contract.R", "test_changepoint_parallel.R", "test_pseudotime_adapter_contract.R"))
   source(file.path(test_dir, file), local = .GlobalEnv)
 cases <- c("test_changepoint_parallel", "test_trajectory_rank_window_evidence", "test_trajectory_single_changepoint_rejection_contract",
-  "test_slingshot_lineages", "test_trajectory_table_columns", "test_transitions_contract", "test_typed_selection_contract",
+  "test_slingshot_lineages", "test_trajectory_table_columns", "test_transitions_contract", "test_transition_scan_siblings", "test_typed_selection_contract",
   "test_trajectory_discovery_contract",
   "test_current_trajectory_complete_scientific_surface_contract",
   "test_current_bridge_optional_paths",

@@ -8,7 +8,7 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
     identical(actual$package$version, "0.1.13"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "08d5b0a8e28965acaedcb114af3d75a3dd2f23424963f272e20bbe47b96ce5e0"))
+      "c3b6c5c5a9f7f6f195db277f3ec8f1350c64791bd4b1b7e88aa0ad67bf1d3260"))
   pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
   stopifnot(identical(pseudotime$kind, "cell_vector_family"),
     identical(pseudotime$vector_selection$role, "pseudotime"),
