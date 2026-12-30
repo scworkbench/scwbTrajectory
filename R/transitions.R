@@ -35,11 +35,37 @@
     peak_pseudotime = axis$pseudotime[peaks], row.names = NULL)
 }
 
+# Core authenticates each completed producer reference. Compare occurrences
+# within a sibling group only, never across comparison sides or against order.
+.transition_siblings <- function(context, ports, producer) {
+  occurrences <- lapply(ports, function(port)
+    context$inputs[[port]]$reference$producer_occurrence)
+  first <- occurrences[[1L]]
+  .trajectory_assert(isTRUE(nzchar(first$source_run_id, keepNA = TRUE)) &&
+    all(vapply(occurrences, identical, logical(1), first)),
+    paste0("Supply ", paste(ports, collapse = ", "), " from the same ",
+      producer, " run. Reopen the sibling outputs together."))
+}
+
 .run_trajectory_density_intervals <- function(readers, writers, params, context) {
   axis <- .transition_axis(readers$order())
   n <- nrow(axis)
   cp <- readers$feature_single_changepoints()
   family <- readers$trend_density()
+  # Core exposes retained family ancestry. Staged families have no artifact
+  # yet, so use deterministic scan evidence that also survives replay.
+  ref <- context$inputs$feature_single_changepoints$reference
+  source <- if (is.function(readers$density_ancestry)) readers$density_ancestry()
+  same <- if (!is.null(source)) {
+    identical(ref$status, "verified") &&
+      identical(source$source_snapshot_id, ref$producer_occurrence$source_snapshot_id) &&
+      identical(source$source_run_id, ref$producer_occurrence$source_run_id)
+  } else {
+    identical(ref$status, "verified_staged") && !is.null(cp$meta$scan_digest) &&
+      identical(cp$meta$scan_digest, family$meta$scan_digest)
+  }
+  .trajectory_assert(same, paste0("Supply trend_density and feature_single_changepoints ",
+    "from the same trajectory_single_changepoint_regions run. Reopen the sibling outputs together."))
   threshold <- params$threshold
   scale <- cp$meta$density_scale
   signature <- .transition_digest(axis$cell_id, axis$pseudotime)
@@ -216,6 +242,9 @@
 }
 
 .run_trajectory_transition_compare <- function(readers, writers, params, context) {
+  for (side in c("left", "right"))
+    .transition_siblings(context, paste0(side, c("_intervals", "_features", "_membership")),
+      "trajectory_density_intervals")
   left <- .transition_read(readers, "left")
   right <- .transition_read(readers, "right")
   relative <- identical(params$axis, "relative")

@@ -3,7 +3,7 @@
   "namespace": "scwbtrajectory",
   "package": {
     "name": "scwbTrajectory",
-    "version": "0.1.12"
+    "version": "0.1.14"
   },
   "backend": "R",
   "entry_point": "scwbTrajectory::register_operation_pack",
@@ -6449,6 +6449,12 @@
       "params_schema": {
         "type": "object",
         "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Optional scoped R seed recorded for replay. Omission uses the caller's RNG."
+          },
           "start.clus": {
             "type": [
               "string",
@@ -6621,7 +6627,14 @@
       "public_interface": {
         "intent": [
           "slingshot",
-          "fit"
+          "fit",
+          "minimum spanning tree",
+          "MST",
+          "simultaneous principal curves",
+          "getLineages",
+          "getCurves",
+          "slingPseudotime",
+          "slingCurveWeights"
         ],
         "inputs": [
           {
@@ -6636,6 +6649,11 @@
           }
         ],
         "parameters": [
+          {
+            "name": "seed",
+            "type": "int",
+            "help": "Optional R seed (0 to 2147483647) recorded for replay. The seeded fit uses Mersenne-Twister, Inversion and Rejection and restores the caller's random state. Omit to use the current R RNG."
+          },
           {
             "name": "exclude_clusters",
             "type": "string_vec",
@@ -8400,6 +8418,9 @@
         "intent": [
           "trajectory",
           "changepoint",
+          "ruptures",
+          "Window",
+          "L1",
           "pseudotime"
         ],
         "inputs": [
@@ -8505,6 +8526,21 @@
             "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           },
           {
+            "name": "workers",
+            "type": "int",
+            "help": "Maximum Python processes per selected feature batch (1 to 61, default 1). Allow memory for each process."
+          },
+          {
+            "name": "checkpoint",
+            "type": "bool",
+            "help": "Save and reuse completed feature batches in the trusted local directory set by options(scwbTrajectory.changepoint_checkpoint_dir = path) or SCWB_TRAJECTORY_CHECKPOINT_DIR. Repeat the call to resume. Without a configured directory, recompute all batches."
+          },
+          {
+            "name": "progress",
+            "type": "bool",
+            "help": "Emit phase messages with completed and reused selected features."
+          },
+          {
             "name": "region_windows",
             "type": "list",
             "help": "List of records with region_id, direction (up or down along the chosen pseudotime order) and zero-based half-open ranks [rank_start, rank_end). Each region_id and direction pair must be unique. Require 0 <= rank_start <= rank_end <= the analysed cell count. Omit for the whole axis in both directions. See trend_regions for resolved windows and run_summary for axis settings."
@@ -8587,6 +8623,8 @@
               {"name": "non_finite_policy", "type": "character", "description": "Policy for nonfinite expression."},
               {"name": "degenerate_bkp_policy", "type": "character", "description": "Handling of degenerate breakpoint fits."},
               {"name": "chunk_size", "type": "integer", "description": "Requested size of each feature batch."},
+              {"name": "workers", "type": "integer", "description": "Requested maximum Python worker processes per batch."},
+              {"name": "checkpoint", "type": "logical", "description": "Whether the invocation requested local feature batch checkpoints."},
               {"name": "partition_count", "type": "integer", "description": "Number of processed feature partitions."},
               {"name": "region_window_count", "type": "integer", "description": "Number of directional rank windows."},
               {"name": "rank_convention", "type": "character", "description": "Interpretation of boundary and window ranks."},
@@ -8767,6 +8805,20 @@
             "default": 256,
             "minimum": 1,
             "maximum": 1000000
+          },
+          "workers": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 61
+          },
+          "checkpoint": {
+            "type": "boolean",
+            "default": false
+          },
+          "progress": {
+            "type": "boolean",
+            "default": false
           },
           "region_windows": {
             "type": [
@@ -12493,6 +12545,7 @@
         {
           "name": "feature_single_changepoints",
           "kind": "feature_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12510,6 +12563,13 @@
               }
             }
           ]
+        }
+      ],
+      "registry_reads": [
+        {
+          "name": "density_ancestry",
+          "kind": "artifact_ancestry",
+          "input": "trend_density"
         }
       ],
       "outputs": [
@@ -12740,6 +12800,7 @@
         {
           "name": "left_intervals",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12759,6 +12820,7 @@
         {
           "name": "left_features",
           "kind": "feature_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12783,6 +12845,7 @@
         {
           "name": "left_membership",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12818,6 +12881,7 @@
         {
           "name": "right_intervals",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12837,6 +12901,7 @@
         {
           "name": "right_features",
           "kind": "feature_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [
@@ -12861,6 +12926,7 @@
         {
           "name": "right_membership",
           "kind": "obs_table",
+          "reference_policy": "completed_producer_bound_v1",
           "required": true,
           "participation": "reference",
           "table_selection": [

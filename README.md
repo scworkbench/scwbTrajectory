@@ -1,8 +1,21 @@
 # scwbTrajectory
 
-This explicitly activated R operation pack declares 38 methods at version
-0.1.12 under `scworkbench.operation_pack.current`. Installation is inert. Load it
-with `wb_operation_pack_load("scwbTrajectory")`, then inspect each
+## Start with scwbClient
+
+Open an existing bundle and inspect a method. The example uses its own synthetic data.
+
+```r
+wb <- scwbClient::scwb_open(path, packs = "scwbTrajectory")
+wb$guide("slingshot_fit")
+wb$example("slingshot_fit")
+wb$close()
+```
+
+## Pack reference
+
+This explicitly activated R operation pack declares 39 methods at version
+0.1.14 under `scworkbench.operation_pack.current`. Installation is inert. Load it
+with `wb$activate("scwbTrajectory")`, then inspect each
 `scwbtrajectory::` interface before execution. The distribution manifest and installation receipt identify the exact
 qualified source; method counts and package versions alone do not establish
 replay or numerical equivalence.
@@ -85,6 +98,9 @@ a branch for `trajectory_order`. See the [worked example](inst/examples/native_l
 `slingshot_fit` requires `model_id_out`, a distinct operational identifier for
 each independent fit (for example `endpoint_fit` and `root_only_fit`). The
 identifier is recorded with invocation parameters and preserved for replay.
+Supply `seed = 4L` to record a scoped R seed for replay. Omission uses the caller's
+random state. See the [fit guide](inst/scworkbench/guides/slingshot_fit.md)
+for backend defaults and authenticated native-model inspection.
 The source space remains `in_space_id`/`fit_space_id`. Scientific sibling
 families use versioned `trajfit_slingshot_v2_` identifiers: SHA-256 of Slingshot's
 existing `SlingshotDataSet` scientific representation under a v2 domain. This
@@ -99,8 +115,8 @@ Historical `trajfit_slingshot_` IDs used serialized model bytes and remain a
 separate version. Existing artifacts are not rewritten. New consumers of an
 older retained model compute v2 families; do not mix those with historical v1
 siblings. Use the original pinned pack for historical family associations/replay. Select
-the desired model with `wb_ref_run(fit$run$run_id, "model")` for staged chaining
-or `wb_ref_artifact(model_artifact_id, "model")` after promotion. Use retained
+the desired model with `fit$model` for staged chaining
+or `wb$get(model_key)` after promotion. Use retained
 cluster-vector references (for example from `metadata_cell_vector`) when the
 fit must support public provenance replay. Existing
 retained models remain readable, but old invocations without `model_id_out`
@@ -172,6 +188,62 @@ Run `Rscript tools/test_retained_selection.R` in the full-stack environment
 with scwbClient, scwbRNA and scwbATAC installed. The test reopens the bundle
 between producers and checks the dependency graph. Run
 `Rscript tools/test_lineage_member.R` for the Slingshot precision check.
+
+### Parallel and restartable changepoints
+
+For a large ranked peak selection, choose a private, persistent scratch directory
+outside the bundle. This example uses two worker processes and reports progress.
+
+```r
+options(scwbTrajectory.changepoint_checkpoint_dir = "checkpoints/l1-events")
+events <- tr$trajectory_single_changepoint_regions(
+  matrix = wb$get(matrix_key), pseudotime = wb$get(time_key),
+  selection = wb$get(ranking_key), cell_ids = cells,
+  chunk_size = 1024L, workers = 2L, checkpoint = TRUE, progress = TRUE)
+```
+
+Inspect `events$run_summary$data()` for the analysed and dropped cell counts.
+A missing pseudotime excludes that cell from the fit. Its slot in
+`events$trend_density` stays missing on the requested axis. Explicitly
+restricting the input to assigned cells changes that output axis. Keep
+`feature_single_changepoints`, `trend_regions`, `trend_density` and
+`run_summary` together. For scans made before 0.1.14 with missing times
+on the selected axis, recompute from the inputs even if the run succeeded.
+
+The defaults are serial (`workers = 1L`), with checkpointing and progress off.
+Choose 1–61 processes within your CPU and memory allocation. Every nonempty
+matrix partition starts a Python request, using at most one worker per selected
+feature. Allow memory for the dense selected block, JSON and worker processes.
+For small batches process startup can outweigh the savings. Limit threaded
+math libraries separately if needed, for example with `OPENBLAS_NUM_THREADS=1`.
+`chunk_size` counts matrix rows before selection. Progress messages count
+selected features, including dropped records, and identify the probe, feature
+scan, global aggregation and output writes. The client heartbeat can also show these
+phases between raw matrix reader counts.
+
+To resume, repeat the call with the same directory, inputs, fit settings and
+chunk size. You can change `workers` and `progress`. Each completed nonempty
+partition saves one checksummed file by atomic rename. Interrupted temporary
+files are ignored. The pack always probes Python and reads the matrix again.
+It keys reuse on the matrix ID, ordered cells and times, selection, fit policies,
+chunk size, pack and bridge versions, probed runtime and exact selected batch
+values. Changed batches and corrupt files are recomputed. The global pass
+always runs once over all records using the current density settings, threshold
+and region windows. The run summary records requested `workers` and
+`checkpoint` settings. Reuse counts appear only in live progress. Without a
+configured directory the same call recomputes all batches, including during
+replay. A configured directory must be writable.
+
+The directory can also be set via `SCWB_TRAJECTORY_CHECKPOINT_DIR`. The R
+option takes precedence. Configure it again on a new host. Checkpoints contain
+feature identifiers and fitted records. Use trusted storage with atomic renames.
+Checksums detect damage and do not authenticate the writer. Remove the directory
+when finished or after local changes to dependencies without a version change.
+There is no automatic eviction. Remove unused batches and leftover temporary
+files after confirming the job and its workers have stopped. Worker errors
+can take time to surface while other tasks finish. Abruptly killing a parent
+process can leave workers running and temporary bridge files containing matrix
+values. Use private temporary storage and manage the entire job together.
 
 ### Palantir
 

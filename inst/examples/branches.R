@@ -1,6 +1,5 @@
 # Compare two branches and smooth a probability-weighted route.
 library(scworkbench)
-wb_operation_pack_load("scwbTrajectory")
 
 trajectory_fixture <- function() {
   root <- tempfile("scwbTrajectory-test-")
@@ -44,34 +43,20 @@ trajectory_fixture <- function() {
     pseudotime = pseudotime, route = route)
 }
 
-trajectory_close <- function(x) {
-  try(wb_close_bundle(x$bundle), silent = TRUE)
-  unlink(x$root, recursive = TRUE, force = TRUE)
-}
-
-compare_branches <- function(x, operation) {
-  run <- function(op, inputs) wb_session_run_op(wb_session_new(), x$bundle,
-    op, inputs = inputs)
-  switch(operation,
-    trajectory_branch_compare = run(
-      "scwbtrajectory::trajectory_branch_compare", list(matrix = "RNA",
-        pseudotime = x$pseudotime_family,
-        branch_membership = x$branches, branch_a = "A", branch_b = "B",
-        features = x$features, min_pct = 0, p_adjust_method = "BH",
-        min_cells = 1L)),
-    trajectory_route_smooth = run(
-      "scwbtrajectory::trajectory_route_smooth", list(matrix = "RNA",
-        pseudotime = x$pseudotime, branch_membership = x$route,
-        route_key = "A", features = x$features[1:2], n_bins = 5L,
-        min_cells_per_bin = 1L, weight_mode = "probability", prob_min = 0,
-        chunk_size = 128L, min_cells = 1L)),
-    stop("Unknown trajectory operation: ", operation, call. = FALSE))
-}
-
 x <- trajectory_fixture()
-for (op in c("trajectory_branch_compare", "trajectory_route_smooth")) {
-  result <- compare_branches(x, op)
-  print(names(result$run$outputs))
-  wb_session_discard(result$session)
-}
-trajectory_close(x)
+wb_close_bundle(x$bundle)
+wb <- scwbClient::scwb_open(x$root, packs = "scwbTrajectory")
+comparison <- wb$ops$trajectory_branch_compare(
+  matrix = "RNA",
+  pseudotime = x$pseudotime_family,
+  branch_membership = x$branches, branch_a = "A", branch_b = "B",
+  features = x$features, min_pct = 0, p_adjust_method = "BH",
+  min_cells = 1L)
+smooth <- wb$ops$trajectory_route_smooth(
+  matrix = "RNA",
+  pseudotime = x$pseudotime, branch_membership = x$route,
+  route_key = "A", features = x$features[1:2], n_bins = 5L,
+  min_cells_per_bin = 1L, weight_mode = "probability", prob_min = 0,
+  chunk_size = 128L, min_cells = 1L)
+saved <- wb$keep(smooth)
+wb$close()

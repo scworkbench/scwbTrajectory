@@ -1,3 +1,25 @@
+# scwbTrajectory 0.1.14
+
+- Keep cell identifiers paired with their pseudotimes when a changepoint
+  scan excludes missing times. Earlier scans with missing times on the
+  selected axis may have failed late or reported incorrect finite times.
+  Recompute affected scans and dependent intervals.
+
+- Require one completed scan for density and changepoints, and one
+  extraction per comparison side for intervals, features and membership.
+  Staged and retained references are supported. Each comparison side
+  can still use a different run.
+
+# scwbTrajectory 0.1.13
+
+- Record an optional R seed for Slingshot fit replay. The installed guide
+  covers trusted native-model inspection and backend defaults. Search intent
+  includes Slingshot algorithms and ruptures Window.
+- Add optional parallel workers, restartable feature batches and phase messages
+  to `trajectory_single_changepoint_regions`. The default remains serial.
+  The run summary records requested workers and checkpoint settings.
+  Reuse counts appear only in live progress for consistent replay.
+
 # scwbTrajectory 0.1.12
 
 - Rank one reviewed lineage or path, preserving unassigned cells and exact tie diagnostics.

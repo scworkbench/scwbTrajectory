@@ -826,3 +826,69 @@ test_trajectory_rank_window_evidence <- function() {
   }
   TRUE
 }
+
+# Missing pseudotime must remove the same rows from both columns before sorting.
+test_changepoint_filtered_axis <- function() {
+  library(scworkbench)
+  axis <- getFromNamespace(".trajectory_cp_axis", "scwbTrajectory")
+  times <- c(b = 0, f = 2, c = NA_real_, e = 1, a = 0, d = NA_real_)
+  vector <- function(x) wb_prim_cell_vector(x, "continuous")
+  order_axis <- function(x, direction = "ascending", membership = NULL) {
+    axis(vector(x), membership, c("d", "f", "b", "c", "a", "e"),
+      direction, if (is.null(membership)) "" else "in")
+  }
+  up <- order_axis(times)
+  member <- wb_prim_cell_vector(c(b = "in", c = "in", a = "in",
+    f = "out", e = "in", d = "in"), "categorical")
+  down <- order_axis(times, "descending", member)
+  stopifnot(identical(up$cell_id, c("a", "b", "e", "f")),
+    identical(up$pseudotime, c(0, 0, 1, 2)), up$n_dropped_cells == 2L,
+    identical(down$cell_id, c("e", "a", "b")),
+    identical(down$pseudotime, c(1, 0, 0)), down$n_dropped_cells == 2L)
+  reject <- function(x, pattern) {
+    err <- tryCatch(order_axis(x), error = identity)
+    stopifnot(inherits(err, "error"), grepl(pattern, conditionMessage(err)))
+  }
+  reject(times * NA_real_, "no selected cell")
+  reject(c(a = 0), "at least two")
+  reject(c(a = 0, b = Inf), "finite pseudotime")
+  TRUE
+}
+
+# On the unfiltered 45-cell input the previous code retained 15 missing times
+# and failed after processing every feature. The control explicitly selects
+# the same 30 finite cells, so only the effective output axis should differ.
+test_changepoint_missing_prefix_parity <- function() {
+  x <- cp_matrix_fixture(list(step = cp_step(45L, 31L, 0, 9),
+    flat = rep(4, 45L)), 45L)
+  on.exit(trajectory_close(x), add = TRUE)
+  x$pseudotime <- wb_prim_cell_vector(setNames(c(rep(NA_real_, 15L), 1:30),
+    x$cells), "continuous")
+  params <- list(workers = 1L, non_finite_policy = "error")
+  full <- cp_run(x, params)
+  ref <- cp_run(x, c(params, list(cell_ids = x$cells[16:45])))
+  # A single missing time previously produced a plausible finite answer
+  # at the wrong rank. Check against the same explicitly filtered control.
+  one <- cp_run(x, c(params, list(cell_ids = x$cells[15:45])))
+  stopifnot(identical(one$feature_single_changepoints, ref$feature_single_changepoints),
+    identical(one$trend_regions, ref$trend_regions),
+    one$run_summary$n_cells_dropped_non_finite_pseudotime == 1L)
+  ft <- full$feature_single_changepoints
+  summary <- full$run_summary
+  stopifnot(identical(ft, ref$feature_single_changepoints),
+    identical(full$trend_regions, ref$trend_regions),
+    identical(ft$boundary_rank, c(15L, NA_integer_)),
+    identical(ft$change_point_pseudotime, c(16, NA_real_)),
+    ft$boundary_after_cell_id[1] == "c31", ft$reason[2] == "degenerate",
+    summary$n_cells_input == 45L, summary$n_cells_analysed == 30L,
+    summary$n_cells_dropped_non_finite_pseudotime == 15L,
+    summary$change_point_pseudotime_min == 16,
+    summary$change_point_pseudotime_median == 16,
+    summary$change_point_pseudotime_max == 16)
+  for (key in c("all", "up", "down")) {
+    density <- cp_key(full$trend_density, key)
+    stopifnot(identical(which(is.na(density)), 1:15),
+      identical(density[16:45], cp_key(ref$trend_density, key)))
+  }
+  TRUE
+}

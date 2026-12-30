@@ -21,7 +21,7 @@ group <- wb$ops$core$metadata_cell_vector(
 )$vector
 fit <- op$slingshot_fit(
   fit_space = "latent", clusters = group, start.clus = "A",
-  model_id_out = "lineage", cell_ids = reviewed_ids
+  model_id_out = "lineage", cell_ids = reviewed_ids, seed = 4L
 )
 stopifnot(setequal(fit$lineage_weights$cells(), reviewed_ids),
           all(fit$pseudotime$cells() %in% reviewed_ids))
@@ -37,6 +37,23 @@ reviewed endpoints, inspect the first and last cluster of each native
 lineage and proceed only when the intended path is unambiguous. Keep
 the `lineages` table with the fit for the next analyst (`wb$keep(fit, paths)`
 after completing downstream calculations).
+
+## Record the fit settings
+
+With `seed = 4L`, the invocation records the integer for replay and sets R's
+Mersenne-Twister, Inversion and Rejection generators around the Slingshot call.
+Omit `seed` to use the current R random state as before. A separate
+`set.seed()` call leaves no seed in the operation parameters. Keep the same
+software versions, cell order, cluster labels and endpoints for reproduction.
+
+The pack filters cells before fitting and supplies `clusterLabels` and
+`reducedDim = "space"`. Both `start.clus` and `end.clus` default to `NULL`.
+The pack defaults to `stretch = 2`, `reweight = TRUE`, `shrink = 1` and
+`maxit = 10L`. If supplied, `omega` or `omega_distance` sets Slingshot's
+`omega`. The pack forwards `omega_scale` only when supplied.
+Other settings such as `extend`, `reassign`, `thresh`, `smoother`,
+`shrink.method` and `allow.breaks` follow the installed backend. Inspect the
+values Slingshot saved with `slingParams()` below.
 
 ## Project the fitted curves and order one lineage
 
@@ -57,8 +74,8 @@ ordered <- op$trajectory_order(
   pseudotime = fit, weights = fit, key = key, cell_ids = reviewed_ids
 )
 stopifnot(setequal(ordered$order$data()$cell_id, reviewed_ids))
-projection$curves$data()
-ordered$summary$data()
+projection$curves$preview()
+ordered$summary$preview()
 ```
 
 No intermediate `keep()` is needed. To save all these results, review the
@@ -68,17 +85,47 @@ projected curves separately. Saving ends the staging session, so use the
 returned references after publication and save their keys for reopening.
 
 ```r
-wb$plan_keep(fit, group = group, curves = projection$curves,
-  order = ordered$order, time = ordered$pseudotime,
-  membership = ordered$membership, rank = ordered$relative_rank,
-  summary = ordered$summary)
-saved <- wb$keep(fit, group = group, curves = projection$curves,
+saved <- wb$keep(fit, paths, group = group, curves = projection$curves,
   order = ordered$order, time = ordered$pseudotime,
   membership = ordered$membership, rank = ordered$relative_rank,
   summary = ordered$summary)
 saved_keys <- wb$keys(saved)
 wb$close()
 ```
+
+## Inspect the authenticated native model after reopening
+
+Use the saved result keys from the preceding example. Only load a model if
+you trust the producer, bundle and R packages. Authentication checks the
+stored bytes and provenance. Deserializing untrusted R objects can be unsafe.
+Keep the model reference for downstream operations. Inspect its native object
+without refitting or modifying the bundle.
+
+```r
+wb <- scwbClient::scwb_open(path, read_only = TRUE, packs = "scwbTrajectory")
+fit <- wb$reopen(saved_keys)
+controls <- fit$model$parameters()
+controls$seed
+native <- wb$load(fit$model)$model_obj
+times <- slingshot::slingPseudotime(native, na = TRUE)
+weights <- slingshot::slingCurveWeights(native, as.probs = FALSE)
+paths <- slingshot::slingLineages(native)
+stopifnot(identical(rownames(times), reviewed_ids),
+          identical(rownames(weights), reviewed_ids),
+          length(paths) == ncol(times), ncol(weights) == ncol(times))
+names(slingshot::slingParams(native))
+wb$close()
+```
+
+Inspect individual settings by name. Printing all parameters can include
+the entire cell selection. For cluster labels and coordinates, use
+`slingshot::slingClusterLabels(native)` and `slingshot::slingReducedDim(native)`
+and verify their row names against the fitting axis.
+
+Here the fit used every reviewed cell. After additional exclusions compare the
+rows with the filtered fitting axis. Native column `i` corresponds to pack
+key `paste0("L", i)` within this fit. Preserve missing pseudotimes and the
+original curve weights. Record the Slingshot version in the fitting environment.
 
 ## Fit Identity
 
@@ -92,7 +139,7 @@ trajectory-derived primitives/artifacts. For Slingshot this identity binds:
 
 New Slingshot fits are produced by the explicitly activated scwbTrajectory
 operation pack. Its `scwbtrajectory::slingshot_fit` operation derives the fit
-identity from the contained fitted model bytes; the same identity is
+identity from the fitted SlingshotDataSet representation. The same identity is
 propagated by `scwbtrajectory::slingshot_project` and
 `scwbtrajectory::slingshot_lineage_weights`. Historical core runs remain
 inspectable without activating the pack; they are not reinterpreted as pack
@@ -130,12 +177,11 @@ Do not backfill accepted lineage weights by refitting. Use the existing accepted
 Slingshot `model_ref`:
 
 ```r
-wb_session_run_op(
-  session,
-  bundle,
-  "scwbtrajectory::slingshot_lineage_weights",
-  inputs = list(model = wb_ref_artifact(model_artifact_id, "model"))
-)
+# Use the full retained model key from wb$results().
+wb <- scwbClient::scwb_open(path, packs = "scwbTrajectory")
+weights <- wb$ops$slingshot_lineage_weights(model = wb$get(model_key))
+saved <- wb$keep(weights)
+wb$close()
 ```
 
 This extracts `slingshot::slingCurveWeights()` from the accepted model payload,

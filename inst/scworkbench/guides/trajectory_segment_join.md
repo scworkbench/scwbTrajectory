@@ -73,15 +73,17 @@ Each segment may also provide:
   display path QC.
 - `display_space_id`: 2D space used to summarize endpoint cell sets.
 
-Example:
+Use two retained fits. Replace each key with a full key from `wb$results()`.
+See `wb$example("trajectory_segment_join")` for a complete synthetic example.
 
 ```r
+wb <- scwbClient::scwb_open(path, packs = "scwbTrajectory")
 segments <- list(
   list(
     segment_id = "segment1_sthsc_to_dn3",
-    model = wb_ref_artifact("model_artifact_1", "model"),
-    pseudotime = wb_ref_artifact("pseudotime_artifact_1", "pseudotime"),
-    lineage_weights = wb_ref_artifact("weights_artifact_1", "lineage_weights"),
+    model = wb$get("model_artifact_1"),
+    pseudotime = wb$get("pseudotime_artifact_1"),
+    lineage_weights = wb$get("weights_artifact_1"),
     lineage = "L1",
     order = 1,
     start_label = "STHSC/root",
@@ -89,15 +91,17 @@ segments <- list(
   ),
   list(
     segment_id = "segment2_dn3_to_cd4",
-    model = wb_ref_artifact("model_artifact_2", "model"),
-    pseudotime = wb_ref_artifact("pseudotime_artifact_2", "pseudotime"),
-    lineage_weights = wb_ref_artifact("weights_artifact_2", "lineage_weights"),
+    model = wb$get("model_artifact_2"),
+    pseudotime = wb$get("pseudotime_artifact_2"),
+    lineage_weights = wb$get("weights_artifact_2"),
     lineage = "L1",
     order = 2,
     start_label = "DN3",
     end_label = "distal CD4 endpoint"
   )
 )
+joined <- wb$ops$trajectory_segment_join(segments = segments,
+  composite_id = "two_segments", composite_key = "t_sthsc_dn3_distal_cd4")
 ```
 
 ## Fit-Family Compatibility
@@ -270,19 +274,14 @@ counterparts require `model`; do not pass `pseudotime` to those interfaces.
 For explicit mode, use `pseudotime` plus `pseudotime_key`:
 
 ```r
-wb_session_run_op(
-  session = s,
-  bundle = b,
-  op_name = "scwbtrajectory::trajectory_geneset_dynamics_explicit",
-  inputs = list(
-    matrix = "RNA_log_norm",
-    pseudotime = wb_ref_artifact("cell_vector_family_...", "composite_pseudotime_unit_segment"),
-    pseudotime_key = "t_sthsc_dn3_distal_cd4",
-    membership = wb_ref_artifact("cell_vector_...", "composite_membership"),
-    namespace = "immune_gene_sets",
-    n_bins = 50L
-  )
-)
+dynamics <- wb$ops$trajectory_geneset_dynamics_explicit(
+  matrix = "RNA_log_norm",
+  pseudotime = joined$composite_pseudotime_unit_segment,
+  pseudotime_key = "t_sthsc_dn3_distal_cd4",
+  membership = joined$composite_membership,
+  namespace = "immune_gene_sets", n_bins = 50L)
+saved <- wb$keep(dynamics)
+wb$close()
 ```
 
 The dynamics outputs record:

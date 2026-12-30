@@ -5,10 +5,10 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   expected <- jsonlite::read_json(file.path(test_dir, "fixtures",
     "trajectory_scientific_surface_original_26.json"), simplifyVector = FALSE)
   stopifnot(identical(actual$schema_version, "scworkbench.operation_pack.current"),
-    identical(actual$package$version, "0.1.12"),
+    identical(actual$package$version, "0.1.14"),
     identical(digest::digest(file = system.file("scworkbench", "operation-pack.json",
       package = "scwbTrajectory"), algo = "sha256"),
-      "9d8f08c2aeca9e5acab57c6c78b9632891ef26e0ea1913fe0a4fb270546abc82"))
+      "038145256bb635f9e291be7a776fc9260e773d38ecee4e0c768c16e576d0065d"))
   pseudotime <- wb_op_interface("scwbtrajectory::trajectory_segment_from_artifacts")$inputs$pseudotime
   stopifnot(identical(pseudotime$kind, "cell_vector_family"),
     identical(pseudotime$vector_selection$role, "pseudotime"),
@@ -30,6 +30,10 @@ test_current_trajectory_complete_scientific_surface_contract <- function() {
   path <- roles("trajectory_space_path_segment")
   stopifnot(isTRUE(path$start_endpoint$exclusive), isTRUE(path$end_endpoint$exclusive))
   cp <- wb_op_interface("scwbtrajectory::trajectory_single_changepoint_regions")
+  sling <- wb_op_interface("scwbtrajectory::slingshot_fit")
+  stopifnot(all(c("ruptures", "Window", "L1") %in% cp$intent),
+    all(c("getLineages", "getCurves", "simultaneous principal curves") %in% sling$intent),
+    any(vapply(sling$params, function(p) p$name == "seed", logical(1))))
   windows <- Filter(function(p) p$name == "region_windows", cp$params)[[1L]]
   stopifnot(is.null(cp$scientific_arguments$region_windows),
     identical(unlist(windows$schema$items$properties$direction$enum), c("up", "down")),
